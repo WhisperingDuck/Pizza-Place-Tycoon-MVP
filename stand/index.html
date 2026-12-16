@@ -47,7 +47,7 @@ h3{margin:0 0 10px;font-size:16px}
 .tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .t{background:#faf4d9;border:1px solid #bbb69b;padding:8px 10px}.t b{display:block;font-size:22px}.t span{font-size:12px;color:var(--sub)}
 .t.good b{color:#2f6b32}.t.bad b{color:#9d4431}
-.log{list-style:none;margin:0;padding:0;max-height:170px;overflow:auto;font-size:13px}
+.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:13px}
 .log li{border-top:1px dotted var(--line);padding:4px 0}.log li.ev{font-weight:700;color:#7a3b24}
 .bar{height:8px;background:#d5d9bc;border:1px solid #a4ad91;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--green);width:0}
 .overlay{position:fixed;inset:0;background:#1b2c24c4;display:grid;place-items:start center;z-index:5;padding:20px 10px;overflow:auto}
@@ -115,6 +115,7 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .clockrow{font-size:13px}
 .faces{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;font-weight:700;font-size:14px}.faces span{display:flex;align-items:center;gap:4px}
 img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:5px}
+.t b small{font-size:13px;font-weight:400;color:var(--sub)}
 .chip small{font-weight:400;color:var(--sub)}
 .wait{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.wait i{display:block;height:8px;border:1px solid #a4ad91;background:#d5d9bc}.wait i b{display:block;height:100%}
 @media(min-width:821px){.live{grid-template-columns:1.1fr 1fr}}
@@ -179,16 +180,16 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
     <div id="ovens"></div>
     <div class="bakes" id="bakes"></div>
     <div class="cleanrow"><span id="cleanLive"></span><button class="btn" id="wipe">Wipe down · +40, ovens stop 3s</button></div>
+    <div class="sum board" id="chanceLive"></div>
     <h3 style="margin-top:12px">On the counter</h3>
     <div class="counter" id="counter"></div>
     <h3 style="margin-top:12px">Waiting in line <span class="hint" id="spots"></span></h3>
     <div id="line"></div>
    </section>
    <section>
-    <div class="sum board" id="chanceLive"></div>
-    <div class="tally" id="tally" style="margin-top:10px"></div>
-    <div class="faces" id="faces"></div>
+    <div class="tally" id="tally"></div>
     <h3 style="margin-top:12px">Today</h3>
+    <div class="faces" id="faces"></div>
     <ul class="log" id="log"></ul>
    </section>
   </div>
@@ -570,12 +571,13 @@ function header(){
   $('rep').innerHTML=`${Math.round(live?live.rep:run.rep)}<span class="stars">${stars(live?live.rep:run.rep)}</span>`;
   $('sold').textContent=(live&&res?run.sold+live.c.bought:run.sold);
 }
+// Ranges shown in the morning (and counted against during the day).
+const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
 function renderPrep(){
   phase='prep';fc=Sim.forecast(run);live=null;sprites=[];
   $('prepPanel').hidden=false;$('livePanel').hidden=true;$('banner').hidden=true;
   const t=Sim.today(run),going=Sim.goingRate(run,fc);
   const vis=Sim.visitors(run,fc),ch=Sim.buyChance(run,fc);
-  const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
   const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
   // 1. The day: weather, events and who's coming.
   const i=WEATHER.indexOf(fc.wx),alt=[WEATHER[i-1],WEATHER[i+1]].filter(Boolean).map(w=>w.name.toLowerCase()).join(' or ');
@@ -675,7 +677,8 @@ function showNotebook(){
 let paused=false;
 const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left'};
 $('open').onclick=()=>{
-  res=Sim.startDay(run);res.auto=!!run.autoRun;
+  const vis=Sim.visitors(run,Sim.forecast(run));
+  res=Sim.startDay(run);res.auto=!!run.autoRun;res.range=[lo(vis),hi(vis)];
   phase='open';paused=false;sprites=[];
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
@@ -727,7 +730,7 @@ function renderLive(force){
   $('spots').textContent=`(${D.line.length}/${Sim.lineSpots(run)} spots)`;
   $('line').innerHTML=D.line.length?D.line.map(a=>{const f=1-a.waited/a.patience;return`<div class="wait"><span>${a.critic?'Critic':'Customer'} wants <b>${recipeOf(a.want).name}</b></span><i><b style="width:${f*100}%;background:${f>0.5?'#31593e':f>0.25?'#c59a3a':'#9d4431'}"></b></i></div>`}).join(''):'<p class="hint" style="margin:0">Nobody waiting.</p>';
   const v=live.c;
-  $('tally').innerHTML=[['Visitors',D.arrived,''],['Slices sold',v.bought,'good'],['Pops sold',v.pops,'good'],['Walked on',v.passed,''],['Gave up waiting',v.gaveup,'bad'],['Line full',v.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('tally').innerHTML=[['Visitors',`${D.arrived}<small> of ${D.range[0]}–${D.range[1]}</small>`,''],['Slices sold',v.bought,'good'],['Pops sold',v.pops,'good'],['Walked on',v.passed,''],['Gave up waiting',v.gaveup,'bad'],['Line full',v.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
   $('faces').innerHTML=facesRow(null,live.faces);
 }
 function stepOpen(dt){
