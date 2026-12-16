@@ -104,11 +104,18 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}
 .job b{font-size:14px}.job small{display:block;color:var(--sub);font-size:11px}.job .done{color:#2f6b32;font-weight:700;font-size:12px}
 .going{background:#faf4d9;border:1px solid #bbb69b;padding:8px 10px;font-size:13px;margin-bottom:6px}.going b{font-size:18px}
+.mixbox{margin-top:12px;border-top:1px dotted var(--line);padding-top:8px}.mixbox>small{display:block;font-size:11px;color:var(--sub);margin:2px 0 4px}
+.mixrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 0;font-weight:700;font-size:13px}.mixrow .step b{min-width:1.6em;font-size:15px}.mixrow .sq{width:30px;min-height:30px}
 .cov{font-size:12px;display:flex;justify-content:space-between}.cov .ok{color:#2f6b32}.cov .low{color:#9d4431;font-weight:700}
 .oven{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700}
 .ovenbar{height:26px;border:1px solid var(--ink);background:#d5d9bc;position:relative}.ovenbar i{position:absolute;inset:0 auto 0 0;background:#d47a3a}.ovenbar span{position:relative;display:block;padding:5px 8px;font-size:12px}
 .bakes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bakes .btn{background:var(--green);color:#fff5cf;border-color:#29462e;text-align:left}.bakes .btn small{display:block;font-weight:400;font-size:11px;opacity:.85}
 .counter{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}.chip{background:#faf4d9;border:1px solid #bbb69b;padding:5px 9px;font-weight:700;font-size:13px}.chip.empty{color:var(--sub);font-weight:400;border-style:dashed}
+.ctrls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}#auto.on{background:#f0d27a;border-color:var(--ink)}
+.clockrow{font-size:13px}
+.faces{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;font-weight:700;font-size:14px}.faces span{display:flex;align-items:center;gap:4px}
+img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:5px}
+.chip small{font-weight:400;color:var(--sub)}
 .wait{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.wait i{display:block;height:8px;border:1px solid #a4ad91;background:#d5d9bc}.wait i b{display:block;height:100%}
 @media(min-width:821px){.live{grid-template-columns:1.1fr 1fr}}
 </style>
@@ -152,6 +159,9 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
      <div class="pricerow"><div><label>Base price</label><small id="going"></small></div><div class="step"><button class="btn sq" data-price="-25" aria-label="Lower price">−</button><b id="vPrice"></b><button class="btn sq" data-price="25" aria-label="Raise price">+</button></div></div>
      <div id="menu"></div>
      <div class="sum board" id="board"></div>
+     <div class="pricerow" style="margin-top:10px"><div><label>Pop price</label><small id="popNote"></small></div><div class="step"><button class="btn sq" data-pop="-25" aria-label="Lower pop price">−</button><b id="vPop"></b><button class="btn sq" data-pop="25" aria-label="Raise pop price">+</button></div></div>
+     <div class="sum board" id="popBoard"></div>
+     <div id="mix"></div>
     </div>
    </section>
    <div class="openbar">
@@ -162,19 +172,23 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 
   <div class="panel live" id="livePanel" hidden>
    <section>
-    <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">Kitchen <span><button class="btn" id="pause">Pause</button> <button class="btn" id="speed">Speed: 1×</button></span></h3>
+    <div class="ctrls"><div class="seg" id="speeds"></div><button class="btn" id="auto">Auto-run: off</button></div>
+    <div class="clockrow" id="clockLabel"></div>
     <div class="bar"><i id="clock"></i></div>
+    <h3>Ovens</h3>
     <div id="ovens"></div>
     <div class="bakes" id="bakes"></div>
-    <div class="cleanrow"><span id="cleanLive"></span><button class="btn" id="wipe">Wipe down (3s)</button></div>
+    <div class="cleanrow"><span id="cleanLive"></span><button class="btn" id="wipe">Wipe down · +40, ovens stop 3s</button></div>
     <h3 style="margin-top:12px">On the counter</h3>
     <div class="counter" id="counter"></div>
     <h3 style="margin-top:12px">Waiting in line <span class="hint" id="spots"></span></h3>
     <div id="line"></div>
    </section>
    <section>
-    <div class="tally" id="tally"></div>
-    <h3 style="margin-top:12px">What's happening</h3>
+    <div class="sum board" id="chanceLive"></div>
+    <div class="tally" id="tally" style="margin-top:10px"></div>
+    <div class="faces" id="faces"></div>
+    <h3 style="margin-top:12px">Today</h3>
     <ul class="log" id="log"></ul>
    </section>
   </div>
@@ -184,75 +198,88 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
  <div class="foot"><span>Pizza Place Tycoon · prep, then open</span><button id="newGame">New game</button></div>
 </div>
 <script>
-{
+// =================== Rules: config + simulation. No DOM here, so it can run headless for play-tests. ===================
+(function(){
 'use strict';
-// =================== Tuning (money in cents) ===================
+// ---- Tuning (money in cents) ----
 const CFG={
-  days:14, goal:75000, startCash:4000, startRep:20, saveKey:'ppt.stand.v2',
+  days:14, goal:75000, startCash:4000, startRep:20, saveKey:'ppt.stand.v3',
   slicesPerBatch:8, priceMin:100, priceMax:800, startPrice:300, refPrice:300,
-  dayLength:60, bakeTime:6, patience:12, lineSpots:3, forecastSure:0.7,
-  visitors:{base:16, perRep:0.12, sign:1.15},
-  buy:{base:0.50, perDollar:0.15, perRep:0.003, refRep:20, perSpecial:0.03, napkins:0.04, min:0.05, max:0.95},
-  capacity:{base:16, microwave2:16, table:8},
-  mood:{delight:0.12, perRep:0.001, disgust:0.03, stale:0.2, fallback:0.1, noNapkins:0.05},
+  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2, forecastSure:0.7,
+  speeds:[1,2,4],
+  visitors:{base:16, perRep:0.12, sign:1.15, flyers:1.25},
+  buy:{base:0.50, perRep:0.003, refRep:20, perSpecial:0.03, napkins:0.04, plates:0.03, perSkill:0.01, min:0.05, max:0.95},
+  price:{over:0.30, under:0.12}, // buy chance change per $1 above / below the going rate
+  // A customer who buys a slice may add a pop. Weather adds to this (WEATHER.pop).
+  pop:{base:0.40, refPrice:100, startPrice:100, priceMin:25, priceMax:300, over:0.30, under:0.12, min:0.05, max:0.95},
+  // A customer whose slice isn't on the counter: chance they take another type right away, or after running out of patience.
+  switchOnArrival:0.4, switchAfterWait:0.6,
+  mood:{delight:0.12, perRep:0.001, perSkill:0.02, bargain:0.08, fast:0.05, disgust:0.03, stale:0.2, fallback:0.1, dirty:0.05},
   rep:{delighted:0.6, satisfied:0.1, neutral:0, disgusted:-2, gaveup:-0.75, busy:-0.5},
   slots:[[0,1],[40,2],[100,3]], // lifetime slices sold -> specialty menu slots
   fridgeDays:3,
   hours:3, earlyPerHour:0.08, specialVisitors:0.05, maxSkill:5,
-  clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100
-  price:{over:0.30, under:0.12} // buy chance change per $1 above / below the going rate
+  clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100; a wipe stops the ovens for wipeTime seconds
+  auto:{low:4, stopAt:0.9}, // auto-run bakes when slices on the counter + in the ovens <= low + people in line; no new pies after stopAt of the day
+  recycle:{pay:5, every:7, dirtPer:10} // cents per can; Recycling Day every N days; cleanliness -1 per dirtPer cans held, each night
 };
 // Packs you buy in the stockroom. fresh = days a pack stays usable.
 const STOCK=[
-  {id:'flour',name:'Flour',pack:4,cost:400,fresh:10,base:true,note:'1 per pie (8 slices)'},
-  {id:'sauce',name:'Sauce',pack:4,cost:400,fresh:6,base:true,note:'1 per pie'},
-  {id:'cheese',name:'Cheese',pack:4,cost:800,fresh:4,base:true,cold:true,note:'1 per pie'},
-  {id:'napkins',name:'Napkins',pack:40,cost:200,fresh:999,note:'1 per sale, +4% buy chance'},
-  {id:'pepperoni',name:'Pepperoni',pack:2,cost:600,fresh:3,top:true,cold:true,unlock:0},
-  {id:'mushroom',name:'Mushroom',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:15},
-  {id:'onion',name:'Onion',pack:2,cost:300,fresh:3,top:true,cold:true,unlock:30},
-  {id:'pickles',name:'Pickles',pack:2,cost:400,fresh:3,top:true,cold:true,unlock:30},
-  {id:'green_peppers',name:'Green Peppers',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:60},
-  {id:'pineapple',name:'Pineapple',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:90},
-  {id:'ham',name:'Ham',pack:2,cost:700,fresh:3,top:true,cold:true,unlock:120}
+  {id:'flour',name:'Flour',pack:4,cost:400,fresh:10,base:true},
+  {id:'sauce',name:'Sauce',pack:4,cost:400,fresh:6,base:true},
+  {id:'cheese',name:'Cheese',pack:4,cost:800,fresh:4,base:true,cold:true},
+  {id:'pop',name:'Pop',pack:12,cost:300,fresh:30,drink:true},
+  {id:'napkins',name:'Napkins',pack:40,cost:200,fresh:999,supply:true},
+  {id:'plates',name:'Plates',pack:40,cost:200,fresh:999,supply:true},
+  {id:'pepperoni',name:'Pepperoni',pack:2,cost:600,fresh:3,top:true,cold:true},
+  {id:'mushroom',name:'Mushroom',pack:2,cost:500,fresh:3,top:true,cold:true},
+  {id:'onion',name:'Onion',pack:2,cost:300,fresh:3,top:true,cold:true},
+  {id:'pickles',name:'Pickles',pack:2,cost:400,fresh:3,top:true,cold:true},
+  {id:'green_peppers',name:'Green Peppers',pack:2,cost:500,fresh:3,top:true,cold:true},
+  {id:'pineapple',name:'Pineapple',pack:2,cost:500,fresh:3,top:true,cold:true},
+  {id:'ham',name:'Ham',pack:2,cost:700,fresh:3,top:true,cold:true}
 ];
-// The recipe book from the original build. bonus = added to your base price. at = lifetime slices sold to unlock.
+// at = lifetime slices sold to unlock. bonus = premium on top of the base price. Toppings unlock with the first recipe that uses them.
 const RECIPES=[
-  {id:'plain',at:0,name:'Plain Slice',tops:[],bonus:0,delight:0,clue:'The one you started with.'},
-  {id:'pepperoni',at:0,name:'Pepperoni Slice',tops:['pepperoni'],bonus:100,delight:0.04,clue:'A familiar red circle. Keep this one simple.'},
-  {id:'mushroom',at:15,name:'Mushroom Slice',tops:['mushroom'],bonus:75,delight:0.04,clue:'One topping, found in the woods.'},
-  {id:'green_peppers',at:60,name:'Green Pepper Slice',tops:['green_peppers'],bonus:75,delight:0.04,clue:'One green topping. No need to overthink it.'},
-  {id:'classic',at:25,name:'The Classic',tops:['pepperoni','mushroom'],bonus:175,delight:0.10,clue:'The red circles and the woodland topping get along.'},
-  {id:'dill_icious',at:35,name:'Dill-icious',tops:['pickles','onion'],bonus:125,delight:0.08,clue:'Briny and sharp.'},
-  {id:'forest_forage',at:75,name:'Forest Forage',tops:['mushroom','green_peppers','onion'],bonus:175,delight:0.10,clue:'Three vegetables: woodland, green and sharp.'},
-  {id:'ham_cheese',at:120,name:'Classic Ham & Cheese',tops:['ham'],bonus:100,delight:0.05,clue:'The cheese is already on the slice. Add one mild meat.'},
-  {id:'hawaiian',at:135,name:'Hawaiian Dream',tops:['pineapple','ham'],bonus:175,delight:0.10,clue:'A tropical fruit and a mild meat. A familiar argument.'},
-  {id:'sweet_savory',at:95,name:'Sweet & Savory',tops:['onion','pineapple'],bonus:125,delight:0.08,clue:'Sweet tropical fruit meets the sharp vegetable.'}
+  {id:'plain',at:0,name:'Plain Slice',tops:[],bonus:0,delight:0},
+  {id:'pepperoni',at:0,name:'Pepperoni Slice',tops:['pepperoni'],bonus:100,delight:0.04},
+  {id:'mushroom',at:15,name:'Mushroom Slice',tops:['mushroom'],bonus:75,delight:0.04},
+  {id:'classic',at:25,name:'The Classic',tops:['pepperoni','mushroom'],bonus:175,delight:0.10},
+  {id:'dill_icious',at:35,name:'Dill-icious',tops:['pickles','onion'],bonus:125,delight:0.08},
+  {id:'green_peppers',at:60,name:'Green Pepper Slice',tops:['green_peppers'],bonus:75,delight:0.04},
+  {id:'forest_forage',at:75,name:'Forest Forage',tops:['mushroom','green_peppers','onion'],bonus:175,delight:0.10},
+  {id:'sweet_savory',at:95,name:'Sweet & Savory',tops:['onion','pineapple'],bonus:125,delight:0.08},
+  {id:'ham_cheese',at:120,name:'Classic Ham & Cheese',tops:['ham'],bonus:100,delight:0.05},
+  {id:'hawaiian',at:135,name:'Hawaiian Dream',tops:['pineapple','ham'],bonus:175,delight:0.10}
 ];
 const JOBS=[
   {id:'flyers',name:'Hand out flyers',cost:200,desc:'+25% visitors today.'},
-  {id:'clean',name:'Scrub the stand',cost:0,desc:'Cleanliness back to 100%.'},
-  {id:'practice',name:'Practice your crust',cost:0,desc:'Skill +1 for good: more "yum" and +1% buy chance per level.'}
+  {id:'clean',name:'Scrub the stand',cost:0,desc:'Cleanliness back to 100.'},
+  {id:'practice',name:'Practice your crust',cost:0,desc:'Crust skill +1, permanent.'},
+  {id:'redeem',name:'Redeem recycling',cost:0,desc:'Cash for all cans held.'}
 ];
 const EQUIPMENT=[
-  {id:'sign',name:'Hand-made sign',cost:2000,desc:'15% more visitors.'},
-  {id:'bench',name:'Bench for the line',cost:3000,desc:'2 more people can wait in line.'},
+  {id:'sign',name:'Hand-made sign',cost:2000,desc:'+15% visitors.'},
+  {id:'bench',name:'Bench for the line',cost:3000,desc:'+2 line spots.'},
   {id:'fridge',name:'Mini fridge',cost:4000,desc:'Cheese and toppings stay fresh 3 days longer.'},
   {id:'oven2',name:'Second oven',cost:6000,desc:'Bake two pies at once.'},
-  {id:'board',name:'Menu board',cost:7000,desc:'One more specialty slot on the menu.'}
+  {id:'board',name:'Menu board',cost:7000,desc:'+1 specialty slot.'}
 ];
+// pop = added to the pop chance.
 const WEATHER=[
-  {id:'sunny', name:'Sunny', icon:'☀', t:[20,25], traffic:1.0, buy:0.00, rate:0,  w:3, line:'Nice day for a slice. Normal crowd, normal prices.'},
-  {id:'hot',   name:'Hot',   icon:'☀', t:[29,34], traffic:1.15,buy:-0.12,rate:-50,w:2, line:'Busy road, but heat kills appetites. People want it cheap.'},
-  {id:'cloudy',name:'Cloudy',icon:'☁', t:[14,19], traffic:0.95,buy:0.02, rate:0,  w:2, line:'Steady and unremarkable.'},
-  {id:'rain',  name:'Rain',  icon:'☂', t:[9,14],  traffic:0.55,buy:0.05, rate:25, w:2, line:'Few people out, but they want something warm and will pay for it.'},
-  {id:'cold',  name:'Cold',  icon:'❄', t:[1,7],   traffic:0.7, buy:0.08, rate:50, w:1, line:'Fewer walkers, hungrier ones. A hot slice is worth more today.'}
+  {id:'sunny', name:'Sunny', icon:'☀', t:[20,25], traffic:1.0, buy:0.00, rate:0,  pop:0.05, w:3},
+  {id:'hot',   name:'Hot',   icon:'☀', t:[29,34], traffic:1.15,buy:-0.12,rate:-50,pop:0.20, w:2},
+  {id:'cloudy',name:'Cloudy',icon:'☁', t:[14,19], traffic:0.95,buy:0.02, rate:0,  pop:0.00, w:2},
+  {id:'rain',  name:'Rain',  icon:'☂', t:[9,14],  traffic:0.55,buy:0.05, rate:25, pop:-0.10,w:2},
+  {id:'cold',  name:'Cold',  icon:'❄', t:[1,7],   traffic:0.7, buy:0.08, rate:50, pop:-0.20,w:1}
 ];
+// every = scheduled on every Nth day instead of drawn at random.
 const PLANNED=[
-  {id:'game',name:'Ball game across the road',traffic:1.8,fans:'pepperoni',line:'Big crowd, and sports fans love pepperoni.'},
-  {id:'market',name:'Farmers market nearby',traffic:1.3,line:'More people than usual.'},
-  {id:'roadwork',name:'Road work',traffic:0.6,line:'Detour signs. Expect fewer people.'},
-  {id:'payday',name:'Payday at the plant',traffic:1.1,buy:0.04,rate:50,line:'People are in a spending mood. The going rate is up.'}
+  {id:'game',name:'Ball game across the road',traffic:1.8,fans:'pepperoni',line:'Traffic ×1.8. The crowd orders more pepperoni.'},
+  {id:'market',name:'Farmers market nearby',traffic:1.3,line:'Traffic ×1.3.'},
+  {id:'roadwork',name:'Road work',traffic:0.6,line:'Traffic ×0.6.'},
+  {id:'payday',name:'Payday at the plant',traffic:1.1,buy:0.04,rate:50,line:'Traffic ×1.1, buy chance +4%, going rate +$0.50.'},
+  {id:'recycling',name:'Recycling Day',traffic:1,recycle:3,every:7,line:'Cans redeemed today pay 3×.'}
 ];
 const SURPRISES=[
   {id:'bus',   text:'A tour bus stopped. More customers.'},
@@ -264,99 +291,123 @@ const SURPRISES=[
   {id:'scratch',text:'A scratch ticket in the tip jar won $15.'}
 ];
 
-// =================== Helpers ===================
+// ---- Helpers ----
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const pickW=(R,list)=>{let n=R()*list.reduce((a,b)=>a+(b.w||1),0);for(const x of list){if((n-=(x.w||1))<0)return x;}return list[0];};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const money=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toFixed(2);
-const pct=x=>(x>=0?'+':'−')+Math.round(Math.abs(x)*100)+'%';
 const stockOf=id=>STOCK.find(s=>s.id===id);
 const recipeOf=id=>RECIPES.find(r=>r.id===id);
-const comboKey=tops=>[...tops].sort().join('+');
 const clone=o=>JSON.parse(JSON.stringify(o));
+const BASE=['flour','sauce','cheese'];
+const has=(inv,id)=>inv[id].some(l=>l.q>0);
 
-// =================== Rules (pure) ===================
 const Sim={
   newRun(seed){
     const inv={};for(const s of STOCK)inv[s.id]=[];
     return{seed:seed??Math.floor(Math.random()*1e9),day:1,cash:CFG.startCash,rep:CFG.startRep,sold:0,inv,ups:[],
-      known:RECIPES.filter(r=>r.at<=0).map(r=>r.id),menu:['pepperoni'],price:CFG.startPrice,clean:100,history:[]};
+      known:RECIPES.filter(r=>r.at<=0).map(r=>r.id),menu:['pepperoni'],price:CFG.startPrice,popPrice:CFG.pop.startPrice,
+      mix:{plain:1,pepperoni:1},cans:0,clean:100,skill:0,history:[]};
+  },
+  // Fill in fields an older v3 save may not have.
+  migrate(r){
+    for(const s of STOCK)if(!r.inv[s.id])r.inv[s.id]=[];
+    if(r.clean==null)r.clean=100;if(r.popPrice==null)r.popPrice=CFG.pop.startPrice;if(!r.mix)r.mix={plain:1,pepperoni:1};if(r.cans==null)r.cans=0;if(r.skill==null)r.skill=0;
+    for(const x of RECIPES)if(x.at<=r.sold&&!r.known.includes(x.id))r.known.push(x.id);
+    return r;
   },
   forecast(run){
     const R=rng(run.seed*31+run.day*7919);
     const wx=pickW(R,WEATHER),temp=Math.round(wx.t[0]+R()*(wx.t[1]-wx.t[0]));
-    const planned=R()<0.3&&run.day>1?PLANNED[Math.floor(R()*PLANNED.length)]:null;
+    const random=PLANNED.filter(p=>!p.every);
+    let planned=R()<0.3&&run.day>1?random[Math.floor(R()*random.length)]:null;
+    const sched=PLANNED.find(p=>p.every&&run.day%p.every===0);if(sched)planned=sched;
     // The forecast can be wrong, and every crowd is a little different.
     const sure=Math.round((CFG.forecastSure+(R()-0.5)*0.3)*10)/10;
     const i=WEATHER.indexOf(wx),actual=R()<sure?wx:WEATHER[clamp(i+(R()<0.5?-1:1),0,WEATHER.length-1)];
     const swing=0.75+R()*0.55;
     return{wx,temp,planned,sure,actual,swing};
   },
+  nextScheduled(run,id){const p=PLANNED.find(x=>x.id===id);return Math.ceil(run.day/p.every)*p.every;},
   // ---- stock ----
   fresh(run,s){return s.fresh+(s.cold&&run.ups.includes('fridge')?CFG.fridgeDays:0);},
   have(run,id){return run.inv[id].reduce((a,l)=>a+l.q,0);},
   staleSoon(run,id){return run.inv[id].filter(l=>l.exp-1<=run.day).reduce((a,l)=>a+l.q,0);},
   buy(run,id){const s=stockOf(id);if(run.cash<s.cost||!this.unlocked(run,id))return false;
     run.cash-=s.cost;run.inv[id].push({q:s.pack,exp:run.day+this.fresh(run,s)});run.spent=(run.spent||0)+s.cost;return true;},
-  // Uses the oldest stock first. Returns true if any unit used was on its last day.
+  // Uses the oldest stock first. Returns whether the unit used was on its last day.
   take(inv,id,day){const lot=inv[id].find(l=>l.q>0);if(!lot)return null;lot.q--;const stale=lot.exp-1<=day;inv[id]=inv[id].filter(l=>l.q>0);return{stale};},
-  unlocked(run,id){const s=stockOf(id);return !s.top||run.sold>=s.unlock;},
-  batchesPossible(run){return Math.min(...['flour','sauce','cheese'].map(id=>this.have(run,id)));},
+  toppingUnlock(id){const r=RECIPES.filter(r=>r.tops.includes(id)).sort((a,b)=>a.at-b.at)[0];return r?r.at:Infinity;},
+  unlocked(run,id){const s=stockOf(id);return !s.top||run.sold>=this.toppingUnlock(id);},
   // ---- menu and recipes ----
   slots(run){let n=0;for(const [at,k] of CFG.slots)if(run.sold>=at)n=k;return n+(run.ups.includes('board')?1:0);},
   nextSlot(run){const s=CFG.slots.find(([at])=>run.sold<at);return s?s[0]:null;},
   menu(run){return run.menu.filter(id=>run.known.includes(id)).slice(0,this.slots(run));},
   nextRecipe(run){return RECIPES.filter(r=>r.at>run.sold).sort((a,b)=>a.at-b.at)[0]||null;},
+  priceOf(run,id){return run.price+recipeOf(id).bonus;},
+  // The auto-run bake mix, limited to what's on today's menu.
+  mix(run){const ids=['plain',...this.menu(run)];return ids.map(id=>[id,run.mix[id]??0]);},
+  mixOrder(run){const m=this.mix(run).filter(([,w])=>w>0),out=[];const left=Object.fromEntries(m);
+    while(out.length<m.reduce((a,[,w])=>a+w,0))for(const [id] of m)if(left[id]-->0)out.push(id);return out;},
   // ---- cleanliness ----
   cleanAdj(c){return c>=80?0.04:c>=50?0:c>=25?-0.06:-0.12;},
-  cleanWord(c){return c>=80?'Clean':c>=50?'OK':c>=25?'Grubby':'Dirty';},
+  cleanWord(c){return c>=80?'Spotless':c>=50?'OK':c>=25?'Grubby':'Filthy';},
   // ---- morning jobs ----
   today(run){if(!run.today||run.today.day!==run.day)run.today={day:run.day,hours:CFG.hours,jobs:{}};return run.today;},
+  canRedeem(run){return run.cans>0;},
+  redeemValue(run,fc){return run.cans*CFG.recycle.pay*(fc.planned&&fc.planned.recycle||1);},
   doJob(run,id){const t=this.today(run),j=JOBS.find(x=>x.id===id);
     if(t.hours<1)return'No hours left this morning.';if(t.jobs[id])return'Already done today.';
-    if(id==='practice'&&(run.skill||0)>=CFG.maxSkill)return'Your crust is already perfect.';
+    if(id==='practice'&&run.skill>=CFG.maxSkill)return'Crust skill is at its maximum.';
     if(run.cash<j.cost)return'Not enough cash.';
     if(id==='clean'&&run.clean>=100)return'The stand is already spotless.';
-    run.cash-=j.cost;run.spent=(run.spent||0)+j.cost;t.hours--;t.jobs[id]=true;if(id==='practice')run.skill=(run.skill||0)+1;if(id==='clean')run.clean=100;return null;},
+    if(id==='redeem'&&!this.canRedeem(run))return'No cans to redeem.';
+    run.cash-=j.cost;run.spent=(run.spent||0)+j.cost;t.hours--;t.jobs[id]=true;
+    if(id==='practice')run.skill++;if(id==='clean')run.clean=100;
+    if(id==='redeem'){const v=this.redeemValue(run,this.forecast(run));run.cash+=v;t.redeemed={cans:run.cans,cash:v};run.cans=0;}
+    return null;},
   goingRate(run,fc){return Math.round((CFG.refPrice+fc.wx.rate+(fc.planned&&fc.planned.rate||0)+run.rep*0.5)/25)*25;},
-  // ---- forecast numbers shown on the price board ----
-  visitors(run,fc){
-    return Math.max(3,Math.round(this.visitorParts(run,fc).reduce((a,[,m])=>a*m,1)));
-  },
+  // ---- forecast numbers shown in the morning ----
+  visitors(run,fc){return Math.max(3,Math.round(this.visitorParts(run,fc).reduce((a,[,m])=>a*m,1)));},
   visitorParts(run,fc){
     const t=this.today(run),sp=this.menu(run).length,parts=[['Regulars (reputation)',CFG.visitors.base+run.rep*CFG.visitors.perRep],[`Weather (${fc.wx.name.toLowerCase()})`,fc.wx.traffic]];
     if(fc.planned&&fc.planned.traffic!==1)parts.push([fc.planned.name,fc.planned.traffic]);
     if(sp)parts.push([`${sp} ${sp>1?'specialties':'specialty'} on menu`,1+CFG.specialVisitors*sp]);
     if(run.ups.includes('sign'))parts.push(['Hand-made sign',CFG.visitors.sign]);
-    if(t.jobs.flyers)parts.push(['Flyers',1.25]);
+    if(t.jobs.flyers)parts.push(['Flyers',CFG.visitors.flyers]);
     if(t.hours)parts.push([`Open ${t.hours}h early`,1+CFG.earlyPerHour*t.hours]);
     return parts;
   },
-  factors(run,fc){
-    const specials=this.menu(run).length;
+  priceAdj(run,fc){const d=(this.goingRate(run,fc)-run.price)/100;return d>=0?d*CFG.price.under:d*CFG.price.over;},
+  // Buy chance parts. `live` (during the day) overrides the stand's state, which changes as you sell.
+  factors(run,fc,live){
+    const clean=live?live.clean:run.clean,nap=live?has(live.inv,'napkins'):this.have(run,'napkins')>0,pl=live?has(live.inv,'plates'):this.have(run,'plates')>0;
     const f=[
       ['Base',CFG.buy.base],
-      ['Price vs going rate',(()=>{const d=(this.goingRate(run,fc)-run.price)/100;return d>=0?d*CFG.price.under:d*CFG.price.over;})()],
+      ['Price vs going rate',this.priceAdj(run,fc)],
       [`Weather (${fc.wx.name.toLowerCase()})`,fc.wx.buy],
       ['Reputation',(run.rep-CFG.buy.refRep)*CFG.buy.perRep],
-      ['Specialties on menu',specials*CFG.buy.perSpecial],
-      ['Napkins in stock',this.have(run,'napkins')>0?CFG.buy.napkins:0],
-      [`Stand cleanliness (${this.cleanWord(run.clean)})`,this.cleanAdj(run.clean)],
-      ['Crust skill',(run.skill||0)*0.01]
+      ['Specialties on menu',this.menu(run).length*CFG.buy.perSpecial],
+      ['Crust skill',run.skill*CFG.buy.perSkill],
+      [`Cleanliness (${this.cleanWord(clean).toLowerCase()})`,this.cleanAdj(clean)],
+      ['Napkins in stock',nap?CFG.buy.napkins:0],
+      ['Plates in stock',pl?CFG.buy.plates:0]
     ];
     if(fc.planned&&fc.planned.buy)f.push([fc.planned.name,fc.planned.buy]);
-    if(run.price<=this.goingRate(run,fc)-100)f.push(['Bargain! (tastes better too)',0]);
     return f;
   },
-  buyChance(run,fc){return clamp(this.factors(run,fc).reduce((a,[,v])=>a+v,0),CFG.buy.min,CFG.buy.max);},
-  priceOf(run,id){return run.price+recipeOf(id).bonus;},
+  buyChance(run,fc,live){return clamp(this.factors(run,fc,live).reduce((a,[,v])=>a+v,0),CFG.buy.min,CFG.buy.max);},
+  popFactors(run,fc){const d=(CFG.pop.refPrice-run.popPrice)/100;
+    return[['Base',CFG.pop.base],[`Weather (${fc.wx.name.toLowerCase()})`,fc.wx.pop],[`Price vs ${money(CFG.pop.refPrice)}`,d>=0?d*CFG.pop.under:d*CFG.pop.over]];},
+  popChance(run,fc){return clamp(this.popFactors(run,fc).reduce((a,[,v])=>a+v,0),CFG.pop.min,CFG.pop.max);},
   orderWeights(run,fc){const fans=fc.planned&&fc.planned.fans;return[{id:'plain',w:1},...this.menu(run).map(id=>({id,w:2*(fans&&recipeOf(id).tops.includes(fans)?2:1)}))];},
-  // ---- the day: played live. Visitors' choices are rolled up front; serving depends on what you bake. ----
+  lineSpots(run){return CFG.lineSpots+(run.ups.includes('bench')?CFG.benchSpots:0);},
+
+  // ---- The open day. Every random draw is made here from the day's seed, so a day can be replayed. ----
   startDay(run){
     const fc=this.forecast(run),R=rng(run.seed*17+run.day*104729+1);
     const act={...fc,wx:fc.actual};
     const base=this.visitors(run,act),n=Math.max(3,Math.round(base*fc.swing));
-    const chance=this.buyChance(run,act),factors=this.factors(run,act),going=this.goingRate(run,act);
     const L=CFG.dayLength;
     const arrivals=[];for(let i=0;i<n;i++)arrivals.push({t:L*(0.04+0.84*(i+R())/n)});
     const surprise=R()<0.4?SURPRISES[Math.floor(R()*SURPRISES.length)]:null,at=L*(0.25+R()*0.45);
@@ -368,66 +419,80 @@ const Sim={
     for(const a of arrivals){
       a.id=++id;
       if(surprise&&surprise.id==='shower'&&a.t>=at&&!a.bus&&R()<0.5){a.skip=true;continue;}
-      // Rolled now, decided when they arrive: the stand's cleanliness can change during the day.
-      a.roll=R();a.r2=R();a.r3=R();
-      a.want=pickW(R,weights).id;a.moodRoll=R();a.switchRoll=R();a.sayRoll=R();a.patience=a.critic?CFG.patience*0.7:CFG.patience;
+      a.roll=R();a.popRoll=R();a.moodRoll=R();a.switchRoll=R();a.switch2Roll=R();
+      a.want=pickW(R,weights).id;a.patience=a.critic?CFG.patience*0.7:CFG.patience;
     }
-    const baseChance=chance-this.cleanAdj(run.clean);
-    return{fc,act,going,chance,baseChance,factors,clean:run.clean,wiping:0,visitors:arrivals.filter(a=>!a.skip).length,expected:base,menu:this.menu(run),price:run.price,
-      inv:clone(run.inv),t:0,next:0,arrivals,surprise,at,surpriseDone:false,
+    run.today=this.today(run);
+    return{fc,act,going:this.goingRate(run,act),popChance:this.popChance(run,act),clean:run.clean,wiping:0,
+      expected:base,menu:this.menu(run),price:run.price,popPrice:run.popPrice,mixOrder:this.mixOrder(run),mixIdx:0,auto:false,
+      inv:clone(run.inv),t:0,next:0,arrivals,surprise,at,surpriseDone:false,arrived:0,
       line:[],counter:{},ovens:Array(run.ups.includes('oven2')?2:1).fill(null),
-      c:{bought:0,pricey:0,weather:0,dirty:0,nothanks:0,gaveup:0,busy:0,fallback:0,delighted:0,satisfied:0,neutral:0,disgusted:0},
-      byRecipe:{},revenue:0,tips:0,repDelta:0,pies:0,piesBy:{},stolen:0,done:false};
+      c:{bought:0,passed:0,gaveup:0,busy:0,fallback:0,pops:0,delighted:0,satisfied:0,neutral:0,disgusted:0},
+      byRecipe:{},revenue:0,popRevenue:0,tips:0,repDelta:0,pies:0,piesBy:{},stolen:0,done:false};
   },
-  // Does this visitor buy? Uses the chance right now, including how clean the stand is.
-  decide(run,D,a){
-    const now=clamp(D.baseChance+this.cleanAdj(D.clean),CFG.buy.min,CFG.buy.max);
-    const ch=a.bus?Math.min(CFG.buy.max,now+0.15):a.critic?Math.max(now,0.8):now;
-    a.buy=a.roll<ch;if(a.buy)return;
-    const price=(D.factors.find(([k])=>k.startsWith('Price'))||[0,0])[1],wx=(D.factors.find(([k])=>k.startsWith('Weather'))||[0,0])[1];
-    const worst=[['pricey',price],['dirty',this.cleanAdj(D.clean)],['weather',wx]].filter(([,v])=>v<-0.01).sort((x,y)=>x[1]-y[1])[0];
-    a.kind=worst&&a.r2<0.8?worst[0]:'nothanks';
-    a.say=a.kind==='pricey'?`Too expensive at ${money(run.price)}.`
-      :a.kind==='dirty'?'The stand looks dirty.'
-      :a.kind==='weather'?{hot:'Too hot for pizza.',sunny:'Not hungry.',cloudy:'Not hungry right now.',rain:'Getting out of the rain.',cold:'Too cold to stop.'}[D.act.wx.id]
-      :['Not hungry.','Just looking.','Already ate.'][Math.floor(a.r3*3)];
-  },
+  // Buy chance right now: today's choices plus the stand's state at this moment.
+  chanceNow(run,D){return this.buyChance(run,D.act,D);},
   wipe(D){if(D.wiping>0)return'Already wiping.';if(D.clean>=100)return'The stand is already spotless.';D.wiping=CFG.clean.wipeTime;return null;},
-  canBake(D,id){const need=['flour','sauce','cheese',...recipeOf(id).tops];return need.every(k=>D.inv[k].length>0);},
-  piesPossible(inv,id){return Math.min(...['flour','sauce','cheese',...recipeOf(id).tops].map(k=>inv[k].reduce((a,l)=>a+l.q,0)));},
+  piesPossible(inv,id){return Math.min(...[...BASE,...recipeOf(id).tops].map(k=>inv[k].reduce((a,l)=>a+l.q,0)));},
+  canBake(D,id){return this.piesPossible(D.inv,id)>0;},
+  // Put a pie in a free oven. It bakes only while the day runs, so a pie set while paused starts on resume.
   bake(run,D,id){
-    if(D.wiping>0)return'You are busy wiping down the stand.';
+    if(D.done)return'The stand is closed.';
+    if(D.wiping>0)return'The ovens are stopped while you wipe down.';
     const o=D.ovens.findIndex(x=>!x);
-    if(o<0)return'The oven is busy.';
+    if(o<0)return'No free oven.';
     if(!this.canBake(D,id))return`Not enough stock for a ${recipeOf(id).name} pie.`;
-    let stale=false;for(const k of ['flour','sauce','cheese',...recipeOf(id).tops])stale=this.take(D.inv,k,run.day).stale||stale;
+    let stale=false;for(const k of [...BASE,...recipeOf(id).tops])stale=this.take(D.inv,k,run.day).stale||stale;
     D.ovens[o]={id,left:CFG.bakeTime,stale};D.pies++;D.piesBy[id]=(D.piesBy[id]||0)+1;return null;
+  },
+  // Auto-run: a free oven bakes the next pie in the mix when the counter runs low,
+  // or right away for a type someone in line is waiting for.
+  autoBake(run,D){
+    if(D.wiping>0||D.t>=CFG.dayLength*CFG.auto.stopAt||!D.mixOrder.length)return[];
+    const out=[];
+    while(D.ovens.some(o=>!o)){
+      const ready=Object.values(D.counter).reduce((a,C)=>a+C.n,0)+D.ovens.filter(Boolean).length*CFG.slicesPerBatch;
+      // Someone in line wants a type that isn't on the counter or in an oven: bake that first, if it's in the mix.
+      const coming=id=>(D.counter[id]&&D.counter[id].n>0)||D.ovens.some(o=>o&&o.id===id);
+      let pick=D.line.map(a=>a.want).find(id=>D.mixOrder.includes(id)&&!coming(id)&&this.canBake(D,id));
+      if(!pick&&ready>CFG.auto.low+D.line.length)break;
+      if(!pick)for(let k=0;k<D.mixOrder.length;k++){const id=D.mixOrder[(D.mixIdx+k)%D.mixOrder.length];if(this.canBake(D,id)){pick=id;D.mixIdx=(D.mixIdx+k+1)%D.mixOrder.length;break;}}
+      if(!pick||this.bake(run,D,pick))break;
+      out.push({type:'oven',id:pick,auto:true});
+    }
+    return out;
+  },
+  avail(D,id){return D.counter[id]&&D.counter[id].n>0;},
+  otherAvail(D,id){return Object.keys(D.counter).find(k=>k!==id&&D.counter[k].n>0);},
+  // Does this visitor buy? Rolled against the buy chance right now (cleanliness and supplies change during the day).
+  decide(run,D,a){
+    const now=this.chanceNow(run,D);
+    const ch=a.bus?Math.min(CFG.buy.max,now+0.15):a.critic?Math.max(now,0.8):now;
+    return a.roll<ch;
   },
   serve(run,D,a,id,fallback,ev){
     const C=D.counter[id];C.n--;const stale=C.stale>0;if(stale)C.stale--;
-    const napkin=D.inv.napkins.length>0;if(napkin)this.take(D.inv,'napkins',run.day);
+    if(has(D.inv,'napkins'))this.take(D.inv,'napkins',run.day);
+    if(has(D.inv,'plates'))this.take(D.inv,'plates',run.day);
     const price=this.priceOf(run,id),M=CFG.mood;
     D.c.bought++;D.revenue+=price;const b=D.byRecipe[id]||(D.byRecipe[id]={n:0,revenue:0});b.n++;b.revenue+=price;
-    const waited=a.waited||0;
     const dirty=D.clean<25;D.clean=Math.max(0,D.clean-CFG.clean.perSale);
-    const disgust=M.disgust+(stale?M.stale:0)+(fallback?M.fallback:0)+(napkin?0:M.noNapkins)+(dirty?0.05:0);
-    const delight=Math.min(0.6,M.delight+recipeOf(id).delight+run.rep*M.perRep+(run.skill||0)*0.02+(run.price<=D.going-100?0.08:0)+(waited<1?0.05:0));
+    const disgust=M.disgust+(stale?M.stale:0)+(fallback?M.fallback:0)+(dirty?M.dirty:0);
+    const delight=Math.min(0.6,M.delight+recipeOf(id).delight+run.rep*M.perRep+run.skill*M.perSkill+(run.price<=D.going-100?M.bargain:0)+((a.waited||0)<1?M.fast:0));
     const r=a.moodRoll,mood=r<disgust?'disgusted':r<disgust+delight?'delighted':r<disgust+delight+0.6?'satisfied':'neutral';
     D.c[mood]++;const dr=a.critic?{delighted:8,satisfied:2,neutral:-2,disgusted:-8}[mood]:CFG.rep[mood];D.repDelta+=dr;
-    const say=a.critic?{delighted:'Critic: 5 stars.',satisfied:'Critic: 3 stars.',neutral:'Critic: 2 stars.',disgusted:'Critic: 1 star.'}[mood]
-      :fallback?`Fine, ${recipeOf(id).name} instead.`
-      :mood==='disgusted'?(stale?'Tastes stale.':!napkin?'No napkins.':dirty?'Dirty stand.':'Not good.')
-      :mood==='delighted'?(waited<1?'Fresh and fast. Great.':'Great slice.')
-      :mood==='satisfied'?'Good slice.':'It was okay.';
-    ev.push({type:'sold',a,id,price,mood,say,rep:dr});
+    // Pop: only with a slice, only if there's a can to sell.
+    let pop=false;
+    if(a.popRoll<D.popChance&&has(D.inv,'pop')){this.take(D.inv,'pop',run.day);pop=true;D.c.pops++;D.popRevenue+=run.popPrice;}
+    ev.push({type:'sold',a,id,price,pop,mood,face:{delighted:'delighted',satisfied:'happy',neutral:'neutral',disgusted:'unhappy'}[mood],rep:dr});
   },
-  // Advance the day by dt seconds. Returns what happened, for the screen.
+  // Advance the day by dt seconds (already scaled by speed). Returns what happened, for the screen.
   tick(run,D,dt){
     const ev=[];if(D.done)return ev;
     D.t+=dt;
+    // A wipe-down stops the ovens.
     if(D.wiping>0){D.wiping-=dt;if(D.wiping<=0){D.wiping=0;D.clean=Math.min(100,D.clean+CFG.clean.wipe);ev.push({type:'wiped'});}}
-    // Ovens.
-    D.ovens.forEach((o,i)=>{if(!o)return;o.left-=dt;if(o.left<=0){const C=D.counter[o.id]||(D.counter[o.id]={n:0,stale:0});C.n+=CFG.slicesPerBatch;if(o.stale)C.stale+=CFG.slicesPerBatch;D.ovens[i]=null;ev.push({type:'baked',id:o.id});}});
+    else D.ovens.forEach((o,i)=>{if(!o)return;o.left-=dt;if(o.left<=0){const C=D.counter[o.id]||(D.counter[o.id]={n:0,stale:0});C.n+=CFG.slicesPerBatch;if(o.stale)C.stale+=CFG.slicesPerBatch;D.ovens[i]=null;ev.push({type:'baked',id:o.id});}});
     // Surprise.
     if(D.surprise&&!D.surpriseDone&&D.t>=D.at){D.surpriseDone=true;const s=D.surprise;ev.push({type:'event',s});
       if(s.id==='dog'){let k=3;for(const id in D.counter){const C=D.counter[id];const n=Math.min(k,C.n);C.n-=n;C.stale=Math.min(C.stale,C.n);k-=n;D.stolen+=n;}}
@@ -435,55 +500,68 @@ const Sim={
     // Arrivals.
     while(D.next<D.arrivals.length&&D.arrivals[D.next].t<=D.t){
       const a=D.arrivals[D.next++];if(a.skip)continue;
-      this.decide(run,D,a);
-      if(!a.buy){D.c[a.kind]++;ev.push({type:'pass',a,say:a.say});continue;}
-      if(D.counter[a.want]&&D.counter[a.want].n>0&&!D.line.length){this.serve(run,D,a,a.want,false,ev);continue;}
-      if(D.line.length>=this.lineSpots(run)){D.c.busy++;D.repDelta+=CFG.rep.busy;ev.push({type:'busy',a,say:'Line is too long.'});continue;}
-      a.waited=0;D.line.push(a);ev.push({type:'join',a,say:`One ${recipeOf(a.want).name}, please.`});
+      D.arrived++;a.waited=0;
+      // The buy roll happens as they reach the stand, against the buy chance at that moment.
+      if(!this.decide(run,D,a)){D.c.passed++;ev.push({type:'pass',a,face:'neutral'});continue;}
+      if(this.avail(D,a.want)&&!D.line.length){this.serve(run,D,a,a.want,false,ev);continue;}
+      if(D.line.length>=this.lineSpots(run)){D.c.busy++;D.repDelta+=CFG.rep.busy;ev.push({type:'busy',a,face:'left'});continue;}
+      const other=!D.line.length&&!this.avail(D,a.want)&&this.otherAvail(D,a.want);
+      if(other&&a.switchRoll<CFG.switchOnArrival){this.serve(run,D,a,other,false,ev);continue;}
+      D.line.push(a);ev.push({type:'join',a});
     }
-    // The line: first come, first served, but anyone whose slice is ready gets it.
+    // The line: anyone whose slice is on the counter steps up, in order.
     for(const a of [...D.line]){
       a.waited+=dt;
-      if(D.counter[a.want]&&D.counter[a.want].n>0){D.line.splice(D.line.indexOf(a),1);this.serve(run,D,a,a.want,false,ev);continue;}
+      if(this.avail(D,a.want)){D.line.splice(D.line.indexOf(a),1);this.serve(run,D,a,a.want,false,ev);continue;}
       if(a.waited>=a.patience){
         D.line.splice(D.line.indexOf(a),1);
-        const other=Object.keys(D.counter).find(k=>D.counter[k].n>0);
-        if(other&&a.switchRoll<0.6){D.c.fallback++;this.serve(run,D,a,other,true,ev);}
-        else{D.c.gaveup++;D.repDelta+=CFG.rep.gaveup;if(a.critic)D.repDelta-=4;ev.push({type:'gaveup',a,say:'Waited too long.'});}
+        const other=this.otherAvail(D,a.want);
+        if(other&&a.switch2Roll<CFG.switchAfterWait){D.c.fallback++;this.serve(run,D,a,other,true,ev);}
+        else{D.c.gaveup++;D.repDelta+=CFG.rep.gaveup;if(a.critic)D.repDelta-=4;ev.push({type:'gaveup',a,face:'left'});}
       }
     }
+    if(D.auto)ev.push(...this.autoBake(run,D));
     if(D.t>=CFG.dayLength&&D.next>=D.arrivals.length&&!D.line.length){D.done=true;ev.push({type:'closed'});}
     return ev;
   },
-  lineSpots(run){return CFG.lineSpots+(run.ups.includes('bench')?2:0);},
   finish(run,D){
     D.tossed=Object.values(D.counter).reduce((a,C)=>a+C.n,0);
     D.inOven=D.ovens.filter(Boolean).length;
-    D.c.soldout=0;return D;
+    return D;
   },
   // Close the day: apply results, spoil old stock, check unlocks.
   settle(run,res){
     const before={sold:run.sold,slots:this.slots(run)};
-    run.cash+=res.revenue+res.tips;
+    run.cash+=res.revenue+res.popRevenue+res.tips;
     run.rep=clamp(Math.round((run.rep+res.repDelta)*10)/10,0,100);
     run.inv=res.inv;run.sold+=res.c.bought;run.clean=res.clean;
+    run.cans+=res.c.pops;
+    const canDirt=Math.floor(run.cans/CFG.recycle.dirtPer);run.clean=Math.max(0,run.clean-canDirt);
     const spoiled={};
     for(const s of STOCK){const keep=[];for(const l of run.inv[s.id]){if(l.exp<=run.day+1)spoiled[s.id]=(spoiled[s.id]||0)+l.q;else keep.push(l);}run.inv[s.id]=keep;}
-    const unlocks=STOCK.filter(s=>s.top&&before.sold<s.unlock&&run.sold>=s.unlock).map(s=>s.name);
+    const unlocks=STOCK.filter(s=>s.top&&before.sold<this.toppingUnlock(s.id)&&run.sold>=this.toppingUnlock(s.id)).map(s=>s.name);
     for(const r of RECIPES.filter(r=>before.sold<r.at&&run.sold>=r.at)){if(!run.known.includes(r.id))run.known.push(r.id);unlocks.push(`the ${r.name} recipe`);}
     if(this.slots(run)>before.slots)unlocks.push('a new menu slot');
-    for(const id of run.known)if(id!=='plain'&&!run.menu.includes(id)&&run.menu.length<this.slots(run))run.menu.push(id);
-    run.history.push({day:run.day,net:res.revenue+res.tips-(run.spent||0),sold:res.c.bought,rep:run.rep});
+    for(const id of run.known)if(id!=='plain'&&!run.menu.includes(id)&&run.menu.length<this.slots(run)){run.menu.push(id);if(run.mix[id]==null)run.mix[id]=1;}
+    const redeemed=run.today&&run.today.redeemed?run.today.redeemed.cash:0;
+    run.history.push({day:run.day,net:res.revenue+res.popRevenue+res.tips+redeemed-(run.spent||0),sold:res.c.bought,pops:res.c.pops,rep:run.rep});
     run.spent=0;run.day++;
-    return{spoiled,unlocks};
+    return{spoiled,unlocks,canDirt};
   }
 };
+window.PPT={CFG,STOCK,RECIPES,JOBS,EQUIPMENT,WEATHER,PLANNED,SURPRISES,Sim,rng,clamp,money,stockOf,recipeOf,has};
+})();
+</script>
+<script>
+{
+'use strict';
+const {CFG,STOCK,RECIPES,JOBS,EQUIPMENT,WEATHER,PLANNED,SURPRISES,Sim,rng,clamp,money,stockOf,recipeOf,has}=window.PPT;
 
 // =================== UI ===================
 const $=id=>document.getElementById(id);
-let run,fc,res=null,phase='prep',speed=1,last=0,live=null,picks=[];
+let run,fc,res=null,phase='prep',speed=1,last=0,live=null;
 function save(){try{localStorage.setItem(CFG.saveKey,JSON.stringify(run))}catch(e){}}
-function load(){try{const r=JSON.parse(localStorage.getItem(CFG.saveKey));if(r&&r.day&&r.inv){if(r.clean==null)r.clean=100;for(const x of RECIPES)if(x.at<=r.sold&&!r.known.includes(x.id))r.known.push(x.id);return r}}catch(e){}return null}
+function load(){try{const r=JSON.parse(localStorage.getItem(CFG.saveKey));if(r&&r.day&&r.inv)return Sim.migrate(r);}catch(e){}return null}
 function stars(r){const n=Math.round(r/20);return'★'.repeat(n)+'☆'.repeat(5-n);}
 function header(){
   $('dayLabel').textContent=`Day ${Math.min(run.day,CFG.days)} of ${CFG.days}`;
@@ -501,7 +579,7 @@ function renderPrep(){
   const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
   // 1. The day: weather, events and who's coming.
   const i=WEATHER.indexOf(fc.wx),alt=[WEATHER[i-1],WEATHER[i+1]].filter(Boolean).map(w=>w.name.toLowerCase()).join(' or ');
-  $('forecast').innerHTML=`<div class="wx">${fc.wx.icon} ${fc.wx.name}, ${fc.temp}°</div><p>${fc.wx.line}</p>
+  $('forecast').innerHTML=`<div class="wx">${fc.wx.icon} ${fc.wx.name}, ${fc.temp}°</div><p>${[`Traffic ×${fc.wx.traffic}`,`buy chance ${sgn(fc.wx.buy)}`,`going rate ${fc.wx.rate<0?'−':'+'}${money(Math.abs(fc.wx.rate))}`,`pop chance ${sgn(fc.wx.pop)}`].join(' · ')}</p>
    <p class="hint" style="margin-top:4px">Forecast is ${Math.round(fc.sure*100)}% sure. If it's wrong, expect ${alt}.</p>
    ${fc.planned?`<div class="ev">${fc.planned.name}<p style="font-weight:400;color:var(--ink)">${fc.planned.line}</p></div>`:''}`;
   const vparts=Sim.visitorParts(run,fc);
@@ -509,25 +587,28 @@ function renderPrep(){
    <div class="factors">${vparts.map(([k,v],j)=>`<span>${k}</span><span class="${j&&v<1?'neg':'pos'}">${j===0?Math.round(v)+' people':(v>=1?'+':'−')+Math.round(Math.abs(v-1)*100)+'%'}</span>`).join('')}</div>
    <p class="hint">Crowds swing about 25% either way from this.</p>`;
   // 2. Daily checks: each one is a small edge if you remember it.
-  const nap=Sim.have(run,'napkins'),needNap=hi(vis*ch),s=stockOf('napkins');
+  const nap=Sim.have(run,'napkins'),plates=Sim.have(run,'plates'),needNap=hi(vis*ch),s=stockOf('napkins'),sp=stockOf('plates');
+  const recDay=Sim.nextScheduled(run,'recycling'),recNow=fc.planned&&fc.planned.recycle,canDirt=Math.floor(run.cans/CFG.recycle.dirtPer);
   const old=STOCK.map(x=>[x,Sim.staleSoon(run,x.id)]).filter(([x,q])=>q>0&&x.fresh<99);
   const cleanJob=JOBS.find(j=>j.id==='clean');
   const row=(ok,title,detail,btn,opt)=>`<div class="check ${ok?'ok':opt?'opt':'warn'}"><span class="dot">${ok?'✓':opt?'':'!'}</span><span><b>${title}</b><small>${detail}</small></span>${btn||''}</div>`;
-  const job=(id,label)=>{const j=JOBS.find(x=>x.id===id);return t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${t.hours<1||run.cash<j.cost||(id==='practice'&&(run.skill||0)>=CFG.maxSkill)||(id==='clean'&&run.clean>=100)?'disabled':''}>${label}</button>`;};
+  const job=(id,label)=>{const j=JOBS.find(x=>x.id===id);return t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${t.hours<1||run.cash<j.cost||(id==='practice'&&run.skill>=CFG.maxSkill)||(id==='clean'&&run.clean>=100)||(id==='redeem'&&!run.cans)?'disabled':''}>${label}</button>`;};
   $('checks').innerHTML=
-    row(run.clean>=80,`Stand: ${Sim.cleanWord(run.clean)} (${Math.round(run.clean)}%)`,`Drops ${CFG.clean.perSale}% per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} right now. You can also wipe it down during the day.`,job('clean','Scrub · 1 hour'))+
-    row(nap>=needNap,`Napkins: ${nap}`,`About ${needNap} needed today. With napkins: ${sgn(CFG.buy.napkins)} buy chance. Without, some customers are unhappy.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`)+
-    row(!old.length,old.length?`Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}`:'Nothing goes bad tonight',old.length?'You use the oldest stock first, so bake with it today or lose it.':'All stock has at least two days left.')+
+    row(run.clean>=80,`Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1 hour'))+
+    row(nap>=needNap,`Napkins: ${nap}`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`)+
+    row(plates>=needNap,`Plates: ${plates}`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`)+
+    row(!old.length,old.length?`Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
+    row(canDirt===0,`Cans held: ${run.cans}`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true)+
     row(!!t.jobs.flyers,'Flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1 hour'),true)+
-    row((run.skill||0)>=CFG.maxSkill,`Crust skill ${run.skill||0}/${CFG.maxSkill}`,`1 hour: +1 skill for good. Each level is +1% buy chance and more happy customers.`,job('practice','Practice · 1 hour'),true);
+    row(run.skill>=CFG.maxSkill,`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1 hour'),true);
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
   $('early').textContent=t.hours?`Unused hours mean opening early: ${t.hours} left = +${Math.round(CFG.earlyPerHour*t.hours*100)}% visitors.`:'No hours left. Time to open.';
   // 3. Stockroom: what you have, when it goes bad, buy more.
-  const nextLock=STOCK.filter(x=>!Sim.unlocked(run,x.id)).sort((a,b)=>a.unlock-b.unlock)[0];
-  $('stock').innerHTML=STOCK.filter(x=>x.id!=='napkins'&&Sim.unlocked(run,x.id)).map(x=>{
+  const locked=STOCK.filter(x=>!Sim.unlocked(run,x.id)),nextAt=locked.length?Math.min(...locked.map(x=>Sim.toppingUnlock(x.id))):null,nextTops=locked.filter(x=>Sim.toppingUnlock(x.id)===nextAt);
+  $('stock').innerHTML=STOCK.filter(x=>!x.supply&&Sim.unlocked(run,x.id)).map(x=>{
     const have=Sim.have(run,x.id),lots=run.inv[x.id],soon=lots.length?Math.min(...lots.map(l=>l.exp))-run.day:null;
-    return`<div class="srow"><span class="nm">${x.name}<small>${x.base?'every pie':'pies with '+x.name.toLowerCase()} · pack of ${x.pack}</small></span><b class="${have?'':'neg'}">${have}</b><span class="${soon!==null&&soon<=1?'neg':''}">${soon===null?'–':soon<=1?'tonight':`in ${soon} days`}</span><button class="btn" data-buy="${x.id}" ${run.cash<x.cost?'disabled':''}>Buy · ${money(x.cost)}</button></div>`;}).join('')+
-    (nextLock?`<p class="hint">${STOCK.filter(x=>x.unlock===nextLock.unlock).map(x=>x.name).join(' and ')} unlock${STOCK.filter(x=>x.unlock===nextLock.unlock).length>1?'':'s'} at ${nextLock.unlock} slices sold (${run.sold} so far).</p>`:'')+
+    return`<div class="srow"><span class="nm">${x.name}<small>${x.base?'1 per pie':x.drink?'1 per pop sold':'1 per pie with '+x.name.toLowerCase()} · pack of ${x.pack}</small></span><b class="${have?'':'neg'}">${have}</b><span class="${soon!==null&&soon<=1?'neg':''}">${soon===null?'–':soon<=1?'tonight':`in ${soon} days`}</span><button class="btn" data-buy="${x.id}" ${run.cash<x.cost?'disabled':''}>Buy · ${money(x.cost)}</button></div>`;}).join('')+
+    (nextAt!=null?`<p class="hint">${nextTops.map(x=>x.name).join(' and ')} unlock${nextTops.length>1?'':'s'} at ${nextAt} slices sold (${run.sold} so far).</p>`:'')+
     `<p class="hint">New packs keep ${['flour','sauce','cheese'].map(id=>stockOf(id).name.toLowerCase()+' '+Sim.fresh(run,stockOf(id))).join(', ')}, toppings ${Sim.fresh(run,stockOf('pepperoni'))} days.</p>`;
   const items=['plain',...Sim.menu(run)];
   $('canbake').innerHTML=`<div class="tot"><span>Your stock can bake</span><b></b></div>`+items.map(id=>{const n=Sim.piesPossible(run.inv,id);return`<div class="cov"><span>${recipeOf(id).name}</span><span class="${n?'ok':'low'}">${n} pie${n===1?'':'s'} · ${n*CFG.slicesPerBatch} slices</span></div>`}).join('')+
@@ -545,10 +626,21 @@ function renderPrep(){
   const fs=Sim.factors(run,fc).filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004);
   $('board').innerHTML=`<div class="tot"><span>Buy chance</span><b>${Math.round(ch*100)}%</b></div>
    <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>`;
+  // Pop: a slice buyer may add one.
+  const pc=Sim.popChance(run,fc);
+  $('vPop').textContent=money(run.popPrice);
+  $('popNote').textContent=`Pop is offered to each slice buyer. ${Sim.have(run,'pop')} cans in stock.`;
+  $('popBoard').innerHTML=`<div class="tot"><span>Pop chance per slice sold</span><b>${Math.round(pc*100)}%</b></div>
+   <div class="factors">${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>`<span>${j?k:'Starting point'}</span><span class="${j&&v<0?'neg':'pos'}">${j?sgn(v):Math.round(v*100)+'%'}</span>`).join('')}</div>`;
+  // Auto-run bake mix.
+  const order=Sim.mixOrder(run);
+  $('mix').innerHTML=`<div class="mixbox"><b>Auto-run bake mix</b><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
+    Sim.mix(run).map(([id,w])=>`<div class="mixrow"><span>${recipeOf(id).name}</span><div class="step"><button class="btn sq" data-mix="${id}" data-d="-1" aria-label="Fewer ${recipeOf(id).name}" ${w<=0?'disabled':''}>−</button><b>${w}</b><button class="btn sq" data-mix="${id}" data-d="1" aria-label="More ${recipeOf(id).name}" ${w>=4?'disabled':''}>+</button></div></div>`).join('')+
+    `<small>Order: ${order.length?order.map(id=>recipeOf(id).name).join(', ')+', then repeat':'<span class="neg">empty: auto-run bakes nothing</span>'}</small></div>`;
   // Open bar: the one number that ties it together.
   const pies=Sim.piesPossible(run.inv,'plain');
   const lb=lo(vis*ch),hb=hi(vis*ch);
-  $('outlook').innerHTML=`<b>Likely buyers: ${lb}–${hb}</b><small>${lo(vis)}–${hi(vis)} visitors × ${Math.round(ch*100)}% buy chance. ${pies*CFG.slicesPerBatch<lb?`<span class="neg">Your stock bakes only ${pies*CFG.slicesPerBatch} slices.</span>`:`Your stock bakes up to ${pies*CFG.slicesPerBatch} slices.`}</small>`;
+  $('outlook').innerHTML=`<b>Likely buyers: ${lb}–${hb} · pops: ${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b><small>${lo(vis)}–${hi(vis)} visitors × ${Math.round(ch*100)}% buy chance. ${pies*CFG.slicesPerBatch<lb?`<span class="neg">Your stock bakes only ${pies*CFG.slicesPerBatch} slices.</span>`:`Your stock bakes up to ${pies*CFG.slicesPerBatch} slices.`}</small>`;
   const ready=pies>0;
   $('open').disabled=!ready;
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
@@ -560,10 +652,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.job){const err=Sim.doJob(run,b.dataset.job);if(!err){sfx('coin');save();renderPrep();}}
   if(b.id==='notebook')showNotebook();
   if(b.dataset.price){run.price=clamp(run.price+ +b.dataset.price,CFG.priceMin,CFG.priceMax);save();renderPrep();}
+  if(b.dataset.pop){run.popPrice=clamp(run.popPrice+ +b.dataset.pop,CFG.pop.priceMin,CFG.pop.priceMax);save();renderPrep();}
+  if(b.dataset.mix){run.mix[b.dataset.mix]=clamp((run.mix[b.dataset.mix]||0)+ +b.dataset.d,0,4);save();renderPrep();}
 });
 document.addEventListener('change',e=>{
   const s=e.target.closest('select[data-slot]');if(!s)return;
-  const i=+s.dataset.slot;const menu=Sim.menu(run);menu[i]=s.value;run.menu=menu.filter(Boolean);save();renderPrep();
+  const i=+s.dataset.slot;const menu=Sim.menu(run);menu[i]=s.value;run.menu=menu.filter(Boolean);if(s.value&&run.mix[s.value]==null)run.mix[s.value]=1;save();renderPrep();
 });
 
 // ---- Recipe notebook ----
@@ -579,70 +673,95 @@ function showNotebook(){
 
 // ---- Open ----
 let paused=false;
+const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left'};
 $('open').onclick=()=>{
-  res=Sim.startDay(run);
+  res=Sim.startDay(run);res.auto=!!run.autoRun;
   phase='open';paused=false;sprites=[];
   live={cash:run.cash,rep:run.rep};
-  $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';$('pause').textContent='Pause';
-  if(res.act.wx.id!==res.fc.wx.id){banner(`The forecast was wrong: it's ${res.act.wx.name.toLowerCase()}!`);logLine(`Forecast said ${res.fc.wx.name.toLowerCase()}, but it's ${res.act.wx.name.toLowerCase()}.`,true);}
-  logLine(`Sign flipped to OPEN. Bake your first pie!`);
-  sfx('ding');renderLive(true);header();
+  $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
+  if(res.act.wx.id!==res.fc.wx.id){banner(`The forecast was wrong: it's ${res.act.wx.name.toLowerCase()}.`);logLine(`Forecast said ${res.fc.wx.name.toLowerCase()}, it's ${res.act.wx.name.toLowerCase()}.`,true);}
+  logLine('Open.');
+  sfx('ding');renderControls();renderLive(true);header();
 };
-$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=`Speed: ${speed}×`;};
-$('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)logLine(err);else{sfx('tap');logLine('Wiping down the stand. No baking for 3 seconds.');}renderLive(true);};
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';};
-$('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake]');if(!b||phase!=='open')return;
-  const err=Sim.bake(run,res,b.dataset.bake);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(`Into the oven: ${recipeOf(b.dataset.bake).name} pie.`);}renderLive(true);});
-document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1]){const err=Sim.bake(run,res,ids[n-1]);if(!err){sfx('tap');logLine(`Into the oven: ${recipeOf(ids[n-1]).name} pie.`);}renderLive(true);}}if(e.key===' '){e.preventDefault();$('pause').click();}});
-function logLine(t,ev){const li=document.createElement('li');li.textContent=t;if(ev)li.className='ev';$('log').prepend(li);}
+function setSpeed(s){if(s===0)paused=true;else{paused=false;speed=s;}renderControls();renderLive(true);}
+function renderControls(){
+  $('speeds').innerHTML=`<button class="btn ${paused?'on':''}" data-speed="0">❚❚ Pause</button>`+CFG.speeds.map(s=>`<button class="btn ${!paused&&speed===s?'on':''}" data-speed="${s}">${s}×</button>`).join('');
+  $('auto').textContent=`Auto-run: ${res&&res.auto?'on':'off'}`;$('auto').classList.toggle('on',!!(res&&res.auto));
+}
+$('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
+$('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
+  if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);
+  renderControls();renderLive(true);};
+$('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)logLine(err);else{sfx('tap');logLine(`Wiping down. Ovens stopped for ${CFG.clean.wipeTime}s.`);}renderLive(true);};
+function bakeNow(id){const err=Sim.bake(run,res,id);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(`Oven: ${recipeOf(id).name} pie${paused?' (set, starts on resume)':''}.`);}renderLive(true);}
+$('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake]');if(!b||phase!=='open')return;bakeNow(b.dataset.bake);});
+document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;
+  if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1])bakeNow(ids[n-1]);}
+  if(e.key===' '){e.preventDefault();setSpeed(paused?speed:0);}});
+function logLine(t,ev,face){const li=document.createElement('li');if(face){const im=new Image();im.src=faceURL(face);im.alt=FACE_NAMES[face];im.className='face';li.append(im);}li.append(t);if(ev)li.className='ev';$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
-let bakeSig='';
+function clockText(t){const m=Math.round(11*60+t/CFG.dayLength*8*60),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return`${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`;}
+function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy};}
+function facesRow(c){const f=faceCounts(c);return Object.keys(FACE_NAMES).map(k=>`<span title="${FACE_NAMES[k]}"><img class="face" src="${faceURL(k)}" alt="${FACE_NAMES[k]}">${f[k]}</span>`).join('');}
+let bakeSig='',chanceSig='';
 function renderLive(force){
   const D=res,c=D.c;
   $('clock').style.width=Math.min(100,D.t/CFG.dayLength*100)+'%';
-  $('ovens').innerHTML=D.ovens.map((o,i)=>`<div class="oven"><span>Oven ${i+1}</span><div class="ovenbar"><i style="width:${o?(1-o.left/CFG.bakeTime)*100:0}%"></i><span>${o?`${recipeOf(o.id).name} · ${Math.ceil(o.left)}s`:'Empty: pick a pie to bake'}</span></div></div>`).join('');
+  $('clockLabel').innerHTML=`<b>${clockText(Math.min(D.t,CFG.dayLength))}</b> · closes 7:00 PM${paused?' · <span class="neg">Paused</span>':''}`;
+  $('ovens').innerHTML=D.ovens.map((o,i)=>`<div class="oven"><span>Oven ${i+1}</span><div class="ovenbar"><i style="width:${o?(1-o.left/CFG.bakeTime)*100:0}%"></i><span>${o?`${recipeOf(o.id).name} · ${paused&&o.left>=CFG.bakeTime?'set, starts on resume':D.wiping>0?'stopped (wiping)':Math.ceil(o.left)+'s'}`:'Empty'}</span></div></div>`).join('');
   const ids=['plain',...D.menu],free=D.ovens.some(o=>!o);
   const sig=ids.map(id=>Sim.piesPossible(D.inv,id)).join(',')+free+(D.wiping>0);
   if(force||sig!==bakeSig){bakeSig=sig;
     $('bakes').innerHTML=ids.map((id,i)=>{const n=Sim.piesPossible(D.inv,id);return`<button class="btn" data-bake="${id}" ${!n||!free||D.wiping>0?'disabled':''}>Bake ${recipeOf(id).name} <small>${n} pie${n===1?'':'s'} of stock · key ${i+1}</small></button>`;}).join('');}
-  $('cleanLive').textContent=`Stand: ${Sim.cleanWord(D.clean)} (${Math.round(D.clean)}%)${D.wiping>0?' · wiping…':''}`;
+  $('cleanLive').textContent=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()})${D.wiping>0?' · wiping…':''}`;
   $('cleanLive').className=D.clean<50?'neg':'';$('wipe').disabled=D.wiping>0||D.clean>=100;
+  // Buy chance as it stands right now: cleanliness and supplies change during the day.
+  const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
+  const csig=fs.map(f=>f[1].toFixed(3)).join()+D.popChance;
+  if(force||csig!==chanceSig){chanceSig=csig;const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
+    $('chanceLive').innerHTML=`<div class="tot"><span>Buy chance now</span><b>${Math.round(ch*100)}%</b></div>
+     <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
+     <div><span>Pop chance per slice sold</span><b>${Math.round(D.popChance*100)}%</b></div>`;}
   const cs=Object.entries(D.counter).filter(([,C])=>C.n>0);
-  $('counter').innerHTML=cs.length?cs.map(([id,C])=>`<span class="chip">${recipeOf(id).name} × ${C.n}</span>`).join(''):'<span class="chip empty">Nothing ready</span>';
+  $('counter').innerHTML=cs.length?cs.map(([id,C])=>`<span class="chip">${recipeOf(id).name} × ${C.n} <small>${money(Sim.priceOf(run,id))}</small></span>`).join(''):'<span class="chip empty">Nothing ready</span>';
   $('spots').textContent=`(${D.line.length}/${Sim.lineSpots(run)} spots)`;
   $('line').innerHTML=D.line.length?D.line.map(a=>{const f=1-a.waited/a.patience;return`<div class="wait"><span>${a.critic?'Critic':'Customer'} wants <b>${recipeOf(a.want).name}</b></span><i><b style="width:${f*100}%;background:${f>0.5?'#31593e':f>0.25?'#c59a3a':'#9d4431'}"></b></i></div>`}).join(''):'<p class="hint" style="margin:0">Nobody waiting.</p>';
-  $('tally').innerHTML=[['Bought',c.bought,'good'],['Too pricey',c.pricey,'bad'],['Stand dirty',c.dirty,'bad'],['Not hungry',c.weather+c.nothanks,''],['Gave up waiting',c.gaveup,'bad'],['Line full',c.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('tally').innerHTML=[['Visitors',D.arrived,''],['Slices sold',c.bought,'good'],['Pops sold',c.pops,'good'],['Walked on',c.passed,''],['Gave up waiting',c.gaveup,'bad'],['Line full',c.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('faces').innerHTML=facesRow(c);
 }
 function stepOpen(dt){
   if(paused)return;
   const ev=Sim.tick(run,res,dt*speed);
+  let dirty=false;
   for(const e of ev){
-    if(e.type==='event'){banner(e.s.text);logLine(e.s.text,true);sfx('ding');if(e.s.id==='dog'&&res.stolen)logLine(`The dog got away with ${res.stolen} slice${res.stolen===1?'':'s'}.`,true);
+    if(e.type==='event'){banner(e.s.text);logLine(e.s.text,true);sfx('ding');if(e.s.id==='dog'&&res.stolen)logLine(`${res.stolen} slice${res.stolen===1?'':'s'} gone.`,true);
       if(e.s.id==='tipper')live.cash+=1000;if(e.s.id==='scratch')live.cash+=1500;if(e.s.id==='news')live.rep+=5;continue;}
-    if(e.type==='baked'){sfx('ding');logLine(`${recipeOf(e.id).name} pie is out: 8 slices on the counter.`);continue;}
+    if(e.type==='baked'){sfx('ding');logLine(`${recipeOf(e.id).name} pie out: ${CFG.slicesPerBatch} slices on the counter.`);dirty=true;continue;}
+    if(e.type==='oven'){logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);dirty=true;continue;}
     if(e.type==='closed')continue;
-    if(e.type==='wiped'){sfx('ding');logLine(`Stand wiped down: ${Math.round(res.clean)}% clean.`);renderLive(true);continue;}
-    const who=e.a.critic?'Critic':'Customer';
-    if(e.type==='sold'){live.cash+=e.price;live.rep+=e.rep;sfx(e.mood==='disgusted'?'bad':'coin');logLine(`${who}: "${e.say}" ${recipeOf(e.id).name} +${money(e.price)}`);}
-    else{if(e.type==='gaveup')live.rep+=CFG.rep.gaveup;if(e.type==='busy')live.rep+=CFG.rep.busy;if(e.type==='gaveup'||e.type==='busy')sfx('bad');logLine(`${who}: "${e.say}"`);}
+    if(e.type==='wiped'){sfx('ding');logLine(`Wiped down: cleanliness ${Math.round(res.clean)}.`);dirty=true;continue;}
+    if(e.type==='sold'){live.cash+=e.price+(e.pop?res.popPrice:0);live.rep+=e.rep;sfx(e.mood==='disgusted'?'bad':'coin');
+      logLine(`${e.a.critic?'Critic · ':''}${recipeOf(e.id).name} ${money(e.price)}${e.pop?` + pop ${money(res.popPrice)}`:''}`,false,e.face);}
+    else if(e.type==='pass')logLine('Walked on',false,'neutral');
+    else if(e.type==='gaveup'||e.type==='busy'){live.rep+=CFG.rep[e.type]+(e.type==='gaveup'&&e.a.critic?-4:0);sfx('bad');logLine(e.type==='gaveup'?'Left the line':'Line full, walked off',false,'left');}
     live.rep=clamp(live.rep,0,100);
     spriteEvent(e);
   }
-  renderLive();header();
+  renderLive(dirty);header();
   if(res.done)closeDay();
 }
-// Sprites: one per visitor. They walk in, talk at the window, wait in line or leave.
+// Sprites: one per visitor. They walk in, step up to the window, wait in line or leave, and show a face.
 let sprites=[];
 function spriteEvent(e){
   let sp=sprites.find(s=>s.id===e.a.id);
-  if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,shirt:SHIRTS[e.a.id%SHIRTS.length],say:'',sayT:0,lane:e.a.id%3};sprites.push(sp);}
-  sp.say=e.say;sp.sayT=2.2;sp.kind=e.type;sp.mood=e.mood;
-  if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=1.4;sp.slice=e.type==='sold';}
+  if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,shirt:SHIRTS[e.a.id%SHIRTS.length],face:null,faceT:0};sprites.push(sp);}
+  if(e.face){sp.face=e.face;sp.faceT=2.6;}
+  if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
 function updateSprites(dt){
   const waiting=res&&phase==='open'?res.line.map(a=>a.id):[];
   for(const sp of sprites){
-    sp.sayT-=dt;
+    sp.faceT-=dt;
     let target;
     const li=waiting.indexOf(sp.id);
     if(li>=0)target=310-li*24,sp.state='wait';
@@ -653,46 +772,62 @@ function updateSprites(dt){
   }
   sprites=sprites.filter(s=>s.x<680);
 }
+// Pixel faces, shared by the scene and the panels. 1 = outline, 2 = fill, 3 = features.
+const FACE_BASE=['..11111..','.1222221.','122222221','122222221','122222221','122222221','122222221','.1222221.','..11111..'];
+const FACES={
+  delighted:{fill:'#9fd36a',px:[[3,3],[5,3],[2,5],[3,5],[4,5],[5,5],[6,5],[3,6],[4,6],[5,6]]},
+  happy:{fill:'#d9e27c',px:[[3,3],[5,3],[2,5],[6,5],[3,6],[4,6],[5,6]]},
+  neutral:{fill:'#e8d089',px:[[3,3],[5,3],[3,6],[4,6],[5,6]]},
+  unhappy:{fill:'#e79a5a',px:[[3,3],[5,3],[3,5],[4,5],[5,5],[2,6],[6,6]]},
+  left:{fill:'#c9c3b0',px:[[2,3],[3,3],[5,3],[6,3],[3,6],[4,6],[5,6]]}
+};
+function drawFace(r,kind,x0,y0,s){const f=FACES[kind];FACE_BASE.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')r(x0+i*s,y0+j*s,s,s,v==='1'?'#263b2e':f.fill);}));for(const [i,j] of f.px)r(x0+i*s,y0+j*s,s,s,'#263b2e');}
+const faceCache={};
+function faceURL(kind){if(faceCache[kind])return faceCache[kind];const cv=document.createElement('canvas');cv.width=cv.height=18;const x=cv.getContext('2d');
+  drawFace((a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);},kind,0,0,2);return faceCache[kind]=cv.toDataURL();}
 
 // ---- Close ----
 function closeDay(){
   phase='closed';
   const before={cash:run.cash,rep:run.rep};
-  const spentToday=run.spent||0;
+  const spentToday=run.spent||0,redeemed=run.today&&run.today.redeemed;
   Sim.finish(run,res);
   const st=Sim.settle(run,res);
   const finished=run.day>CFG.days;
   save();live=null;header();
-  const c=res.c,no=c.pricey+c.weather+c.nothanks;
-  const bars=[['Bought',c.bought,'#31593e'],['Too pricey',c.pricey,'#c59a3a'],['Stand dirty',c.dirty,'#c59a3a'],['Not hungry',c.weather+c.nothanks,'#a3aa8e'],['Gave up waiting',c.gaveup,'#9d4431'],['Line full',c.busy,'#9d4431']];
+  const c=res.c;
+  const bars=[['Slices sold',c.bought,'#31593e'],['Walked on',c.passed,'#a3aa8e'],['Gave up waiting',c.gaveup,'#9d4431'],['Line full',c.busy,'#9d4431']];
   const max=Math.max(1,...bars.map(b=>b[1]));
   const dRep=run.rep-before.rep;
   const spoiled=Object.entries(st.spoiled).map(([id,q])=>`${q} ${stockOf(id).name.toLowerCase()}`).join(', ');
+  const net=res.revenue+res.popRevenue+res.tips+(redeemed?redeemed.cash:0)-spentToday;
   let h=`<h2>Day ${run.day-1} tally</h2>
-  <p>${res.act.wx.icon} ${res.act.wx.name}${res.act.wx.id!==res.fc.wx.id?` (forecast said ${res.fc.wx.name.toLowerCase()})`:''}${res.fc.planned?' · '+res.fc.planned.name:''}${res.surprise?' · '+res.surprise.text.split(/[.!…]/)[0].toLowerCase():''}.</p>
-  <p><b>${res.visitors} visitors</b>: ${res.fc.swing>=1.1?'busier than expected!':res.fc.swing<=0.9?'quieter than expected.':'about as expected.'} Buy chance was ${Math.round(res.chance*100)}%.</p>
+  <p>${res.act.wx.icon} ${res.act.wx.name}${res.fc.planned?' · '+res.fc.planned.name:''}${res.surprise?' · '+res.surprise.text.split(/[.!…]/)[0].toLowerCase():''} · ${res.arrived} visitors</p>
   <div class="why">${bars.map(([l,v,col])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b></div>`).join('')}</div>
-  ${st.unlocks.length?`<div class="tip" style="background:#cfe3b8;border-color:#5f8d5a">Unlocked: ${st.unlocks.join(', ')}!</div>`:''}
+  <div class="faces">${facesRow(c)}</div>
+  ${st.unlocks.length?`<div class="tip" style="background:#cfe3b8;border-color:#5f8d5a">Unlocked: ${st.unlocks.join(', ')}</div>`:''}
   <div class="receipt">
-   ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No sales</span><b>$0.00</b></div>'}
+   ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No slices sold</span><b>$0.00</b></div>'}
+   ${c.pops?`<div><span>Pop: ${c.pops} × ${money(res.popPrice)}</span><b>${money(res.popRevenue)}</b></div>`:''}
    ${res.tips?`<div><span>Tips and luck</span><b>${money(res.tips)}</b></div>`:''}
-   <div class="neg"><span>Stock bought this morning</span><b>-${money(spentToday)}</b></div>
-   <div class="tot"><span>Today</span><span class="${res.revenue+res.tips-spentToday<0?'neg':'pos'}">${money(res.revenue+res.tips-spentToday)}</span></div>
-   <div><span>Pies baked</span><b>${res.pies} (${res.tossed} slices tossed${res.inOven?`, ${res.inOven} pie left in the oven`:''}${res.stolen?`, ${res.stolen} stolen`:''})</b></div>
-   ${spoiled?`<div class="neg"><span>Spoiled overnight</span><b>${spoiled}</b></div>`:''}
-   <div><span>Reactions</span><b>${c.delighted} yum · ${c.satisfied+c.neutral} ok · ${c.disgusted} ugh</b></div>
+   ${redeemed?`<div><span>Recycling: ${redeemed.cans} cans</span><b>${money(redeemed.cash)}</b></div>`:''}
+   <div class="neg"><span>Bought this morning</span><b>-${money(spentToday)}</b></div>
+   <div class="tot"><span>Today</span><span class="${net<0?'neg':'pos'}">${money(net)}</span></div>
+   <div><span>Pies baked</span><b>${res.pies} (${res.tossed} slices tossed${res.inOven?`, ${res.inOven} pie${res.inOven>1?'s':''} left in the oven`:''}${res.stolen?`, ${res.stolen} stolen`:''})</b></div>
+   ${spoiled?`<div class="neg"><span>Stale, tossed tonight</span><b>${spoiled}</b></div>`:''}
    <div><span>Reputation</span><b class="${dRep<0?'neg':'pos'}">${Math.round(before.rep)} → ${Math.round(run.rep)} (${dRep>=0?'+':''}${Math.round(dRep*10)/10})</b></div>
-   <div><span>Stand at closing</span><b class="${run.clean<50?'neg':''}">${Sim.cleanWord(run.clean)} (${Math.round(run.clean)}%)</b></div>
+   <div><span>Cleanliness</span><b class="${run.clean<50?'neg':''}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})${st.canDirt?` · −${st.canDirt} from cans`:''}</b></div>
+   <div><span>Cans held</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.nextRecipe(run)?` · ${Sim.nextRecipe(run).name} at ${Sim.nextRecipe(run).at}`:''}</b></div>
   </div>`;
   if(finished){
     const win=run.cash>=CFG.goal;
-    h+=`<h2 style="margin-top:14px">${win?'Season complete. You made it!':'Season over.'}</h2><p>You finished with <b>${money(run.cash)}</b> and ${run.known.length} of ${RECIPES.length} recipes. ${win?'That\'s enough to open a real pizzeria downtown.':`The pizzeria downtown needed ${money(CFG.goal)}.`}</p><button class="go" id="again">Play another season</button>`;
+    h+=`<h2 style="margin-top:14px">Season over</h2><p>You finished with <b>${money(run.cash)}</b> and ${run.known.length} of ${RECIPES.length} recipes. Season target: ${money(CFG.goal)}${win?' (reached)':''}.</p><button class="go" id="again">Play another season</button>`;
     try{localStorage.removeItem(CFG.saveKey)}catch(e){}
   }else{
     h+=`<h3 style="margin-top:14px">Equipment</h3><div class="shop">`+
      EQUIPMENT.map(u=>{const own=run.ups.includes(u.id);return`<button class="item" data-up="${u.id}" ${own||run.cash<u.cost?'disabled':''}><b>${u.name} · ${own?'Owned':money(u.cost)}</b><small>${u.desc}</small></button>`}).join('')+
-     `</div><p class="hint">Keep some cash for tomorrow's stock.</p><button class="go" id="next">Day ${run.day} morning →</button>`;
+     `</div><button class="go" id="next">Day ${run.day} morning →</button>`;
   }
   $('card').innerHTML=h;$('overlay').hidden=false;$('overlay').scrollTop=0;
   $('card').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(run.cash<u.cost)return;run.cash-=u.cost;run.ups.push(u.id);save();sfx('coin');header();
@@ -770,16 +905,11 @@ function draw(now){
   for(const sp of sprites){
     const cx=sp.x,b=150,foot=sp.walking?Math.floor(now/140)%2:0;
     r(cx,b,9,10,'#caa181');r(cx-1,b-2,10,4,sp.critic?'#1d1d1d':'#494b35');r(cx-2,b+10,13,17,sp.critic?'#2b2b2b':sp.shirt);r(cx,b+27,3,12-foot*2,'#314c3e');r(cx+6,b+27,3,10+foot*2,'#314c3e');
-    if(sp.slice&&sp.state==='go'&&cx>322)r(cx+10,b+12,6,4,'#ecc567');
+    if(sp.slice&&sp.state==='go'&&cx>322){r(cx+10,b+12,6,4,'#ecc567');r(cx+10,b+12,6,1,'#b98244');}
+    if(sp.pop&&sp.state==='go'&&cx>322){r(cx-6,b+11,4,6,'#b0412f');r(cx-6,b+13,4,1,'#eee1b1');}
     if(wet){r(cx-6,b-8,22,3,'#3e4f6a');r(cx+4,b-6,1,8,'#3e4f6a');}
     if(sp.state==='wait'&&res){const a=res.line.find(q=>q.id===sp.id);if(a){const f=1-a.waited/a.patience;r(cx-3,b-7,16,3,'#354d37');r(cx-2,b-6,Math.round(14*f),1,f>0.5?'#8fd18a':f>0.25?'#e8c25a':'#e06a4a');}}
-    if(sp.say&&sp.sayT>0){
-      x.font='bold 9px "Courier New",monospace';const tw=Math.ceil(x.measureText(sp.say).width)+8;
-      const bx=clamp(Math.round(cx-tw/2+4),2,638-tw),by=b-26-sp.lane*15;
-      const bg=sp.kind==='sold'?(sp.mood==='disgusted'?'#f3d7c8':'#e3f0cf'):sp.kind==='join'?'#fbf2cf':sp.kind==='pass'?'#ecebdf':'#f6d0c0';
-      r(bx,by,tw,14,'#354d37');r(bx+1,by+1,tw-2,12,bg);r(cx+3,by+14,1,b-by-16,'#354d37');
-      x.fillStyle='#263b2e';x.fillText(sp.say,bx+4,by+10);
-    }
+    if(sp.face&&sp.faceT>0)drawFace(r,sp.face,cx-4,b-(wet?32:26),2);
   }
   if(wet&&!dark){x.fillStyle='#d7e2e888';for(const d of drops){const y=(d.y+now/4*d.s/3)%200;x.fillRect(d.x,y,1,d.s+2);}}
 }
@@ -805,9 +935,9 @@ function welcome(){
   $('card').innerHTML=`<h2>Welcome to the stand</h2>
   <p>Each day has two halves.</p>
   <div class="receipt"><div><span><b>Morning.</b> Four steps, top to bottom: read the day, do your checks, stock up, set your price and menu.</span></div>
-  <div style="margin-top:6px"><span><b>Open.</b> Bake pies as customers come. They tell you why they bought or didn't.</span></div>
+  <div style="margin-top:6px"><span><b>Open.</b> Bake pies while customers come by. Pause any time and set a pie, or turn on auto-run.</span></div>
   <div style="margin-top:6px"><span><b>Night.</b> See the tally, then buy equipment.</span></div></div>
-  <p>Stock carries over but goes bad. The stand gets dirtier with every sale. Selling slices unlocks toppings and recipes that sell for more.</p>
+  <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices unlocks recipes that sell for more.</p>
   <p><b>Goal:</b> ${money(CFG.goal)} by the end of Day ${CFG.days}.</p>
   <button class="go" id="startGame">Start Day 1 →</button>`;
   $('overlay').hidden=false;$('startGame').onclick=()=>{$('overlay').hidden=true;};
