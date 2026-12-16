@@ -568,7 +568,7 @@ function header(){
   $('phaseLabel').textContent=phase==='prep'?'Morning prep':phase==='open'?'Open for business':'Closed';
   $('cash').textContent=money(live?live.cash:run.cash);
   $('rep').innerHTML=`${Math.round(live?live.rep:run.rep)}<span class="stars">${stars(live?live.rep:run.rep)}</span>`;
-  $('sold').textContent=(live&&res?run.sold+res.c.bought:run.sold);
+  $('sold').textContent=(live&&res?run.sold+live.c.bought:run.sold);
 }
 function renderPrep(){
   phase='prep';fc=Sim.forecast(run);live=null;sprites=[];
@@ -677,7 +677,7 @@ const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:
 $('open').onclick=()=>{
   res=Sim.startDay(run);res.auto=!!run.autoRun;
   phase='open';paused=false;sprites=[];
-  live={cash:run.cash,rep:run.rep};
+  live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
   if(res.act.wx.id!==res.fc.wx.id){banner(`The forecast was wrong: it's ${res.act.wx.name.toLowerCase()}.`);logLine(`Forecast said ${res.fc.wx.name.toLowerCase()}, it's ${res.act.wx.name.toLowerCase()}.`,true);}
   logLine('Open.');
@@ -702,7 +702,7 @@ function logLine(t,ev,face){const li=document.createElement('li');if(face){const
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
 function clockText(t){const m=Math.round(11*60+t/CFG.dayLength*8*60),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return`${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`;}
 function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy};}
-function facesRow(c){const f=faceCounts(c);return Object.keys(FACE_NAMES).map(k=>`<span title="${FACE_NAMES[k]}"><img class="face" src="${faceURL(k)}" alt="${FACE_NAMES[k]}">${f[k]}</span>`).join('');}
+function facesRow(c,counts){const f=counts||faceCounts(c);return Object.keys(FACE_NAMES).map(k=>`<span title="${FACE_NAMES[k]}"><img class="face" src="${faceURL(k)}" alt="${FACE_NAMES[k]}">${f[k]}</span>`).join('');}
 let bakeSig='',chanceSig='';
 function renderLive(force){
   const D=res,c=D.c;
@@ -726,8 +726,9 @@ function renderLive(force){
   $('counter').innerHTML=cs.length?cs.map(([id,C])=>`<span class="chip">${recipeOf(id).name} × ${C.n} <small>${money(Sim.priceOf(run,id))}</small></span>`).join(''):'<span class="chip empty">Nothing ready</span>';
   $('spots').textContent=`(${D.line.length}/${Sim.lineSpots(run)} spots)`;
   $('line').innerHTML=D.line.length?D.line.map(a=>{const f=1-a.waited/a.patience;return`<div class="wait"><span>${a.critic?'Critic':'Customer'} wants <b>${recipeOf(a.want).name}</b></span><i><b style="width:${f*100}%;background:${f>0.5?'#31593e':f>0.25?'#c59a3a':'#9d4431'}"></b></i></div>`}).join(''):'<p class="hint" style="margin:0">Nobody waiting.</p>';
-  $('tally').innerHTML=[['Visitors',D.arrived,''],['Slices sold',c.bought,'good'],['Pops sold',c.pops,'good'],['Walked on',c.passed,''],['Gave up waiting',c.gaveup,'bad'],['Line full',c.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('faces').innerHTML=facesRow(c);
+  const v=live.c;
+  $('tally').innerHTML=[['Visitors',D.arrived,''],['Slices sold',v.bought,'good'],['Pops sold',v.pops,'good'],['Walked on',v.passed,''],['Gave up waiting',v.gaveup,'bad'],['Line full',v.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('faces').innerHTML=facesRow(null,live.faces);
 }
 function stepOpen(dt){
   if(paused)return;
@@ -740,28 +741,44 @@ function stepOpen(dt){
     if(e.type==='oven'){logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);dirty=true;continue;}
     if(e.type==='closed')continue;
     if(e.type==='wiped'){sfx('ding');logLine(`Wiped down: cleanliness ${Math.round(res.clean)}.`);dirty=true;continue;}
-    if(e.type==='sold'){live.cash+=e.price+(e.pop?res.popPrice:0);live.rep+=e.rep;sfx(e.mood==='disgusted'?'bad':'coin');
-      logLine(`${e.a.critic?'Critic · ':''}${recipeOf(e.id).name} ${money(e.price)}${e.pop?` + pop ${money(res.popPrice)}`:''}`,false,e.face);}
-    else if(e.type==='pass')logLine('Walked on',false,'neutral');
-    else if(e.type==='gaveup'||e.type==='busy'){live.rep+=CFG.rep[e.type]+(e.type==='gaveup'&&e.a.critic?-4:0);sfx('bad');logLine(e.type==='gaveup'?'Left the line':'Line full, walked off',false,'left');}
-    live.rep=clamp(live.rep,0,100);
-    spriteEvent(e);
+    // Customer outcomes play out when that customer's sprite gets to the window (or walks off), not when the sim decides them.
+    spriteEvent(e,reaction(e));
   }
   renderLive(dirty);header();
-  if(res.done)closeDay();
+  // Close once the last customers have reached the window, so every reaction is seen.
+  if(res.done){res.closeWait=(res.closeWait||0)+dt;if(!sprites.some(s=>s.pending)||res.closeWait>6)closeDay();}
+}
+// What the player sees and hears for one customer's outcome: face count, log line, sound, cash and stars.
+function reaction(e){
+  if(!['sold','pass','gaveup','busy'].includes(e.type))return null;
+  const L=live,popPrice=res.popPrice;
+  return()=>{
+    if(!L||L!==live)return;
+    L.faces[e.face]++;
+    if(e.type==='sold'){L.cash+=e.price+(e.pop?popPrice:0);L.rep+=e.rep;L.c.bought++;if(e.pop)L.c.pops++;sfx(e.mood==='disgusted'?'bad':'coin');
+      logLine(`${e.a.critic?'Critic · ':''}${recipeOf(e.id).name} ${money(e.price)}${e.pop?` + pop ${money(popPrice)}`:''}`,false,e.face);}
+    else if(e.type==='pass'){L.c.passed++;logLine('Walked on',false,'neutral');}
+    else{L.rep+=CFG.rep[e.type]+(e.type==='gaveup'&&e.a.critic?-4:0);L.c[e.type]++;sfx('bad');logLine(e.type==='gaveup'?'Left the line':'Line full, walked off',false,'left');}
+    L.rep=clamp(L.rep,0,100);
+    if(phase==='open'){renderLive();header();}
+  };
 }
 // Sprites: one per visitor. They walk in, step up to the window, wait in line or leave, and show a face.
 let sprites=[];
-function spriteEvent(e){
+function spriteEvent(e,show){
+  if(!e.a)return;
   let sp=sprites.find(s=>s.id===e.a.id);
   if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,shirt:SHIRTS[e.a.id%SHIRTS.length],face:null,faceT:0};sprites.push(sp);}
-  if(e.face){sp.face=e.face;sp.faceT=2.6;}
-  if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
+  if(show){if(sp.pending)sp.pending.show();sp.pending={face:e.face,show,at:e.type==='busy'?250:e.type==='gaveup'?-99:320};}
+  if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'||e.type==='gaveup'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
-function updateSprites(dt){
+// dt moves the sprites (scaled by game speed); real is wall-clock time, so a face stays up just as long at 4×.
+function updateSprites(dt,real){
   const waiting=res&&phase==='open'?res.line.map(a=>a.id):[];
   for(const sp of sprites){
-    sp.faceT-=dt;
+    sp.faceT-=real;
+    // Show the outcome once they're at the window (or past the line, for someone walking off).
+    if(sp.pending&&sp.x>=sp.pending.at-4){const p=sp.pending;sp.pending=null;sp.face=p.face;sp.faceT=2;p.show();}
     let target;
     const li=waiting.indexOf(sp.id);
     if(li>=0)target=310-li*24,sp.state='wait';
@@ -916,7 +933,7 @@ function draw(now){
 function loop(now){
   const dt=Math.min(0.1,(now-last)/1000||0);last=now;
   if(phase==='open')stepOpen(dt);
-  updateSprites(dt*(phase==='open'&&!paused?speed:1));
+  updateSprites(phase==='open'&&paused?0:dt*(phase==='open'?speed:1),paused?0:dt);
   draw(now);requestAnimationFrame(loop);
 }
 
