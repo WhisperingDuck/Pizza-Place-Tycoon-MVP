@@ -69,7 +69,7 @@ h3{margin:0 0 10px;font-size:16px}
 @media(min-width:821px){.prep{grid-template-columns:1fr 1fr}.openbar{grid-column:1/-1}}
 .stepbox+.stepbox{margin-top:18px}
 h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--ink);color:var(--paper);font-style:normal;font-size:13px;margin-right:6px;vertical-align:1px}
-.check{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line)}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr) 128px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line)}
 .check b{font-size:14px}.check small{display:block;color:var(--sub);font-size:11px}
 .check .dot{width:20px;height:20px;display:grid;place-items:center;font-weight:700;font-size:12px;border:1px solid}
 .check.opt .dot{border-color:var(--line)}.check.ok .dot{color:#2f6b32;border-color:#2f6b32}.check.warn .dot{color:#fff5cf;background:#b0612f;border-color:#8a4423}
@@ -125,12 +125,14 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .srow>span.u1{background:#e8dcbc!important}.srow>span.u2{background:#ecd5b4!important}.srow>span.u3,.srow>b.u3{background:#eecbb0!important}
 .chip.u1{border-color:#c9a865}
 /* Quantity column on stand rows (supplies, cans) */
-.check.hasq{grid-template-columns:22px minmax(0,1fr) 64px auto}
+.check.hasq{grid-template-columns:22px minmax(0,1fr) 64px 128px}
+.check>.btn,.check>.done{justify-self:stretch;text-align:center}
 .check .qty{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--colA);font-size:18px;line-height:1}
 .check .qty small{font-size:10px;font-weight:400;color:var(--sub);margin-top:2px}
 .phases{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0;padding:10px 0;border-top:1px dashed #a6aa88;border-bottom:1px dashed #a6aa88}
 .phases dt{font-weight:700}.phases dd{margin:0}
 .recy{color:#2f6fa8!important;font-size:1.25em;line-height:1;vertical-align:-1px}
+.ico{font-size:1.05em;line-height:1;vertical-align:-1px;margin-left:2px}
 .sum .step span{font-weight:700}
 /* Panels: each area of the morning is a titled card, in no particular order. */
 .prep>section+section{border-left:0;padding-left:0}
@@ -628,13 +630,13 @@ function renderPrep(){
   const row=(ok,title,detail,btn,opt,qty)=>`<div class="check ${ok?'ok':opt?'opt':'warn'} ${qty?'hasq':''}"><span class="dot">${ok?'✓':opt?'':'!'}</span><span><b>${title}</b><small>${detail}</small></span>${qty||''}${btn||''}</div>`;
   const job=(id,label)=>{const j=JOBS.find(x=>x.id===id);return t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${t.hours<1||run.cash<j.cost||(id==='practice'&&run.skill>=CFG.maxSkill)||(id==='clean'&&run.clean>=100)||(id==='redeem'&&!run.cans)?'disabled':''}>${label}</button>`;};
   $('checks').innerHTML=
-    row(run.clean>=80,`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1 hour'))+
+    row(run.clean>=80,`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1h'))+
     row(nap>=needNap,`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,false,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
     row(plates>=needNap,`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,false,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
     row(!old.length,old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
-    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected <span class="recy">♻︎</span></span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
-    row(!!t.jobs.flyers,'Hand out flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1 hour'),true)+
-    row(run.skill>=CFG.maxSkill,`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1 hour'),true);
+    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected <span class="recy">♻︎</span></span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1h'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
+    row(!!t.jobs.flyers,'Hand out flyers <span class="ico" aria-hidden="true">📣</span>',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1h'),true)+
+    row(run.skill>=CFG.maxSkill,`Crust skill <span class="ico" aria-hidden="true">💪</span> ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'),true);
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
   $('early').textContent=t.hours?`Unused hours mean opening early: ${t.hours} left = +${Math.round(CFG.earlyPerHour*t.hours*100)}% visitors.`:'No hours left. Time to open.';
   // 3. Stockroom: what you have, when it goes bad, buy more.
