@@ -130,6 +130,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .check .qty small{font-size:10px;font-weight:400;color:var(--sub);margin-top:2px}
 .phases{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0;padding:10px 0;border-top:1px dashed #a6aa88;border-bottom:1px dashed #a6aa88}
 .phases dt{font-weight:700}.phases dd{margin:0}
+.recy{color:#2f6fa8!important;font-size:1.25em;line-height:1;vertical-align:-1px}
 /* Column bands: value columns get a faint tint so columns read apart at a glance. Used across the UI. */
 :root{--colA:#e4ddbd;--colB:#e9e3c6}
 .shead{padding-bottom:0;align-items:stretch;white-space:nowrap}.shead span{padding:3px 0}
@@ -625,7 +626,7 @@ function renderPrep(){
     row(nap>=needNap,`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,false,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
     row(plates>=needNap,`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,false,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
     row(!old.length,old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
-    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected ♻︎</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
+    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected <span class="recy">♻︎</span></span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
     row(!!t.jobs.flyers,'Hand out flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1 hour'),true)+
     row(run.skill>=CFG.maxSkill,`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1 hour'),true);
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
@@ -863,7 +864,7 @@ function closeDay(){
    ${spoiled?`<div class="neg"><span>Stale, tossed tonight</span><b>${spoiled}</b></div>`:''}
    <div><span>Reputation</span><b class="${dRep<0?'neg':'pos'}">${Math.round(before.rep)} → ${Math.round(run.rep)} (${dRep>=0?'+':''}${Math.round(dRep*10)/10})</b></div>
    <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})${st.canDirt?` · −${st.canDirt} from cans`:''}</b></div>
-   <div><span>Cans collected ♻︎</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
+   <div><span>Cans collected <span class="recy">♻︎</span></span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.nextRecipe(run)?` · ${Sim.nextRecipe(run).name} at ${Sim.nextRecipe(run).at}`:''}</b></div>
   </div>`;
   if(finished){
