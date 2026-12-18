@@ -50,7 +50,7 @@ h3{margin:0 0 10px;font-size:16px}
 .t{background:#faf4d9;border:1px solid #bbb69b;padding:8px 10px}.t b{display:block;font-size:22px}.t span{font-size:12px;color:var(--sub)}
 .t.good b{color:#2f6b32}.t.bad b{color:#9d4431}
 .log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:13px}
-.log li{border-top:1px dotted var(--line);padding:4px 0}.log li.ev{font-weight:700;color:#7a3b24}
+.log li{border-top:1px dotted var(--line);padding:4px 0}.log .lt{color:var(--sub);margin-right:8px;font-size:12px}.log li.ev{font-weight:700;color:#7a3b24}
 .bar{height:8px;background:#d5d9bc;border:1px solid #a4ad91;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--green);width:0}
 .overlay{position:fixed;inset:0;background:#1b2c24c4;display:grid;place-items:start center;z-index:5;padding:20px 10px;overflow:auto}
 #visitors b{white-space:nowrap}
@@ -166,6 +166,97 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 @media(max-width:820px){.check,.check.hasq{grid-template-columns:28px 64px minmax(0,1fr);row-gap:6px}.check>span:nth-child(2){grid-column:2/-1}.check .ic{grid-row:1/span 2;align-self:start}.check>.qty{grid-column:2;padding:4px 0}.check>.btn,.check>.done{grid-column:3}.check:not(.hasq)>.btn,.check:not(.hasq)>.done{grid-column:2/-1}}
 @media(max-width:820px){.mast{gap:10px;padding:6px 10px}.brand h1{font-size:17px}.brand small{letter-spacing:3px}.daybox{padding-left:10px}.stats{width:100%;margin:0}.stat{flex:1;min-width:0;padding:4px 8px}.stat dd{font-size:16px}.stat.cash dd{font-size:19px}.stars{display:none}}
 .mixrow .step b{background:var(--colA);align-self:stretch;display:flex;align-items:center;justify-content:center}
+
+/* ---- Open day: service strip (ovens, counter, line) right under the scene; the rest below. ---- */
+.live{display:block!important;padding:12px 14px 14px}
+.strip{display:grid;grid-template-columns:1.45fr .9fr 1.25fr;gap:12px;align-items:start}
+.below{display:grid;grid-template-columns:1.45fr .9fr 1.25fr;gap:12px;margin-top:12px;align-items:start}
+.svc{background:#f4efd8;border:1px solid #bbb69b;box-shadow:2px 2px 0 #c9c3a4;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.svc h3{margin:0;font-size:15px}
+.svh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.svh>span{font-size:12px;color:var(--sub);text-align:right}.svh>b{font-size:13px}
+.svfoot{margin:0;font-size:11px;color:var(--sub)}
+.ovr{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;background:var(--colB);padding:6px 8px;font-size:13px}
+.ovr>b{font-size:13px}.ovr>span:last-child{text-align:right;color:var(--sub);font-size:12px}
+.ovr .what{display:flex;flex-direction:column;gap:4px;font-weight:700}.ovr .what small{font-weight:400;color:var(--sub);font-size:11px}
+.pbar{display:block;height:7px;background:#d5d9bc;border:1px solid #a4ad91;position:relative}.pbar i{position:absolute;inset:0 auto 0 0;background:#d47a3a}
+.ovr.idle{color:var(--sub)}
+.bakes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:0!important}
+.bk{background:#fbf6e4!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:0 2px 0 #7d896e;text-align:left;padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-height:64px;font-size:13px}
+.bk:hover:not(:disabled){background:#fff0c4!important}
+.bk .bt{display:flex;align-items:center;gap:5px}.bk .bt .slice{flex:none}.bk .bt kbd{margin-left:auto;font:400 10px var(--mono);border:1px solid #849076;padding:0 3px}
+.bk small{font-weight:400;font-size:11px;color:var(--sub)}.bk .need{font-size:11px;color:#9d3b2b;font-weight:700;min-height:1.1em}
+.bk.hot{border-color:#9d3b2b!important}
+.svrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.svrow>span{font-size:12px;color:var(--sub);flex:1}
+#auto.on{background:var(--ink);color:#fff5cf;border-color:var(--ink)}
+#wipe{display:flex;align-items:center;gap:6px}#wipe .pix{height:18px;margin:0}
+.slice{width:14px;height:14px;display:inline-block;vertical-align:-2px}
+.tray{display:flex;flex-direction:column;gap:5px;background:var(--colB);padding:6px 8px}
+.tray .tt{display:flex;justify-content:space-between;gap:6px;font-size:13px}.tray .tt span{font-size:12px;white-space:nowrap}
+.tray .ts{display:flex;flex-wrap:wrap;gap:2px;min-height:14px;font-size:11px;color:var(--sub);align-items:center}
+.tray.none .tt b{color:var(--sub)}
+.lrow{display:grid;grid-template-columns:16px minmax(0,1fr) 60px 7.2em;gap:8px;align-items:center;background:var(--colB);border:2px solid transparent;padding:4px 7px;font-size:13px}
+.lrow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lrow em{font-style:normal;text-align:right;font-size:12px;font-weight:700;white-space:nowrap}
+.lrow.cold{border-color:#9d3b2b}.lrow .crit{font-size:10px;font-weight:400;color:var(--sub)}
+.lrow.empty{background:none;border:2px dashed #c5c0a2;min-height:28px}
+.cue-ok{color:#2f6b32}.cue-wait{color:var(--sub)}.cue-no{color:#9d3b2b}
+.tally{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+.tally .t{padding:5px 8px}.tally .t b{font-size:18px}.tally .t span{font-size:11px}
+.faces{margin:0!important}
+.svtog{display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;font-size:15px;color:var(--ink);text-align:left}.svtog span{font-size:12px;font-weight:400;text-decoration:underline}
+#chanceLive{margin:0}
+.below .log{max-height:118px}
+/* Clock and speed live in the header while open, so they stay in view. */
+.mast.opening .brand{display:none}
+.dayctl{flex:1;display:flex;flex-direction:column;gap:4px;min-width:200px}
+.dclock{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#c9cfb5}.dclock b{font-size:16px;color:#fff5cf}
+.dbar{height:8px;background:#3a5544}.dbar i{display:block;height:100%;width:0;background:#e8b53a}
+.speeds{display:flex;gap:4px}
+.speeds button{min-width:44px;height:36px;border:2px solid #5f7a68;background:transparent;color:#f4ead0;font-size:13px}
+.speeds button.on{border-color:#e8b53a;background:#3a5544}
+.world.short canvas{aspect-ratio:640/160;object-fit:cover;object-position:50% 85%}
+@media(max-width:1000px) and (min-width:821px){.strip,.below{grid-template-columns:1.2fr 1fr}.strip>section:first-child,.below>section:last-child{grid-column:1/-1}}
+@media(max-width:820px){
+ .live{display:flex!important;flex-direction:column;padding:8px 8px 0}
+ .below{order:1;grid-template-columns:1fr;margin:0 0 8px;gap:8px}
+ .strip{order:2;position:sticky;bottom:0;z-index:3;grid-template-columns:1fr;gap:8px;margin:0 -8px;padding:8px;background:#efe9cf;border-top:3px solid var(--ink);box-shadow:0 -3px 0 #1b2c2422}
+ .strip .svc{padding:0;background:none;border:0;box-shadow:none;gap:5px}
+ .strip>section:nth-child(1){order:3}.strip>section:nth-child(2){order:2}.strip>section:nth-child(3){order:1}
+ .strip .svfoot{display:none}
+ #ovens{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+ .ovr{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding:5px 7px;font-size:12px}.ovr>b{display:none}.ovr .what{grid-column:1/-1}
+ .bakes{grid-template-columns:repeat(3,minmax(0,1fr))}.bk{min-height:54px;padding:5px 6px;font-size:12px}.bk kbd{display:none}
+ .svrow #auto,.svrow #wipe{flex:1;min-height:44px;justify-content:center}.svrow>span{display:none}
+ #counter{display:flex;flex-wrap:wrap;gap:4px 12px;background:var(--colB);padding:5px 8px}
+ .tray{flex-direction:row;padding:0;background:none;gap:4px;align-items:center}.tray .ts,.tray .tt span,.tray .tt .nm{display:none}
+ .tray .tt{font-size:13px}
+ #line{display:grid;grid-template-columns:repeat(var(--spots,5),minmax(0,1fr));gap:5px}
+ .lrow{grid-template-columns:1fr;justify-items:center;gap:3px;padding:4px 3px}.lrow b,.lrow .crit{display:none}.lrow .pbar{width:100%}.lrow em{font-size:10px;text-align:center}
+ .lrow.empty{min-height:48px}
+ .tally{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .below .log{max-height:84px}
+ .dayctl{order:5;flex-basis:100%;min-width:0}.speeds{order:6;flex-basis:100%}.speeds button{flex:1;height:32px}
+ .world.short canvas{aspect-ratio:5/2;object-position:50% 85%}
+}
+
+.svh>b{white-space:nowrap;font-size:12px}
+.tally .t b small{display:block;font-size:11px}
+@media(max-width:820px){
+ .mast.opening{gap:6px 10px;padding:6px 10px}
+ .mast.opening #phaseLabel{display:none}
+ .mast.opening .daybox{border-left:0;padding-left:0;align-self:center}
+ .mast.opening .stats{width:auto;flex:1 1 200px}
+ .mast.opening .stat:last-child{display:none}
+ .mast.opening .stat{padding:3px 8px}.mast.opening .stat dd{font-size:15px}.mast.opening .stat.cash dd{font-size:17px}
+ .mast.opening .dayctl{flex:1 1 calc(100% - 190px);order:5}
+ .mast.opening .speeds{order:6;flex-basis:auto}
+ .mast.opening .speeds button{flex:none;min-width:38px;width:38px;height:32px;font-size:12px}
+ .dclock>span{display:none}.dclock{justify-content:flex-start}.dclock b{font-size:15px}
+ .strip{gap:6px;padding:6px 8px}
+ .ovr{grid-template-columns:minmax(0,1fr) auto;padding:4px 7px}.ovr .what{grid-column:1;flex-direction:row;align-items:center;gap:6px}.ovr .what .pbar{flex:1}.ovr .what small{display:none}
+ .bk{min-height:46px}.bk .need:empty{display:none}
+ .lrow.empty{min-height:44px}
+ .tally .t{padding:4px 6px}.tally .t b{font-size:15px}.tally .t span{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -174,6 +265,11 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
   <header class="mast">
    <div class="brand"><h1>PIZZA PLACE<small>TYCOON</small></h1></div>
    <div class="daybox"><b id="dayLabel">Day 1</b><span id="phaseLabel">Morning prep</span></div>
+   <div class="dayctl" id="dayctl" hidden>
+    <div class="dclock"><span>Open 11:00</span><b id="clockLabel"></b><span>Close 7:00</span></div>
+    <div class="dbar"><i id="clock"></i></div>
+   </div>
+   <div class="speeds" id="speeds" hidden></div>
    <dl class="stats">
     <div class="stat cash" id="cashBox"><dt>CASH</dt><dd id="cash">$0</dd></div>
     <div class="stat"><dt>REPUTATION</dt><dd id="rep">0</dd></div>
@@ -216,26 +312,38 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
   </div>
 
   <div class="panel live" id="livePanel" hidden>
-   <section>
-    <div class="ctrls"><div class="seg" id="speeds"></div><button class="btn" id="auto">Auto-run: off</button></div>
-    <div class="clockrow" id="clockLabel"></div>
-    <div class="bar"><i id="clock"></i></div>
-    <h3>Ovens</h3>
-    <div id="ovens"></div>
-    <div class="bakes" id="bakes"></div>
-    <div class="cleanrow"><span id="cleanLive"></span><button class="btn" id="wipe">Wipe down · +40, ovens stop 3s</button></div>
-    <div class="sum board" id="chanceLive"></div>
-    <h3 style="margin-top:12px">On the counter</h3>
-    <div class="counter" id="counter"></div>
-    <h3 style="margin-top:12px">Waiting in line <span class="hint" id="spots"></span></h3>
-    <div id="line"></div>
-   </section>
-   <section>
-    <div class="tally" id="tally"></div>
-    <h3 style="margin-top:12px">Today</h3>
-    <div class="faces" id="faces"></div>
-    <ul class="log" id="log"></ul>
-   </section>
+   <div class="strip">
+    <section class="svc">
+     <div class="svh"><h3>Ovens</h3><span id="ovenNote"></span></div>
+     <div id="ovens"></div>
+     <div class="bakes" id="bakes"></div>
+     <div class="svrow"><button class="btn" id="auto">Auto-run off</button><span id="autoNote"></span><button class="btn" id="wipe"></button></div>
+    </section>
+    <section class="svc">
+     <div class="svh"><h3>Counter</h3><b id="trayNote"></b></div>
+     <div id="counter"></div>
+     <p class="svfoot">Leftovers are tossed at close.</p>
+    </section>
+    <section class="svc">
+     <div class="svh"><h3>Line</h3><span id="spots"></span></div>
+     <div id="line"></div>
+    </section>
+   </div>
+   <div class="below">
+    <section class="svc">
+     <h3>Today so far</h3>
+     <div class="tally" id="tally"></div>
+     <div class="faces" id="faces"></div>
+    </section>
+    <section class="svc">
+     <button class="svtog" id="chanceTog" aria-expanded="false"><b id="chanceHead">Buy chance</b><span id="chanceArrow">show</span></button>
+     <div class="sum board" id="chanceLive" hidden></div>
+    </section>
+    <section class="svc">
+     <h3>Latest</h3>
+     <ul class="log" id="log"></ul>
+    </section>
+   </div>
   </div>
 
   <div class="overlay" id="overlay" hidden><div class="card" id="card"></div></div>
@@ -250,7 +358,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 const CFG={
   days:14, goal:75000, startCash:4000, startRep:20, saveKey:'ppt.stand.v3',
   slicesPerBatch:8, priceMin:100, priceMax:800, startPrice:300, refPrice:300,
-  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2,
+  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2, queueMax:2,
   speeds:[1,2,4],
   visitors:{base:16, perRep:0.12, sign:1.15, flyers:1.25},
   buy:{base:0.50, perRep:0.003, refRep:20, perSpecial:0.03, napkins:0.04, plates:0.03, perSkill:0.01, min:0.05, max:0.95},
@@ -487,7 +595,7 @@ const Sim={
     return{fc,act,going:this.goingRate(run,act),popChance:this.popChance(run,act),clean:run.clean,wiping:0,
       expected:base,menu:this.menu(run),price:run.price,popPrice:run.popPrice,mixOrder:this.mixOrder(run),mixIdx:0,auto:false,
       inv:clone(run.inv),t:0,next:0,arrivals,surprise,at,surpriseDone:false,arrived:0,
-      line:[],counter:{},ovens:Array(run.ups.includes('oven2')?2:1).fill(null),
+      line:[],counter:{},ovens:Array(run.ups.includes('oven2')?2:1).fill(null),queue:[],
       c:{bought:0,passed:0,gaveup:0,busy:0,fallback:0,pops:0,delighted:0,satisfied:0,neutral:0,disgusted:0},
       byRecipe:{},revenue:0,popRevenue:0,tips:0,repDelta:0,pies:0,piesBy:{},stolen:0,done:false};
   },
@@ -497,24 +605,32 @@ const Sim={
   piesPossible(inv,id){return Math.min(...[...BASE,...recipeOf(id).tops].map(k=>inv[k].reduce((a,l)=>a+l.q,0)));},
   canBake(D,id){return this.piesPossible(D.inv,id)>0;},
   // Put a pie in a free oven. It bakes only while the day runs, so a pie set while paused starts on resume.
+  // With every oven busy (or a wipe-down on) the pie waits in the queue, up to queueMax, and goes in when an oven frees.
+  // Stock is taken when the pie is set, queued or not.
   bake(run,D,id){
     if(D.done)return'The stand is closed.';
-    if(D.wiping>0)return'The ovens are stopped while you wipe down.';
-    const o=D.ovens.findIndex(x=>!x);
-    if(o<0)return'No free oven.';
+    const o=D.wiping>0?-1:D.ovens.findIndex(x=>!x);
+    if(o<0&&D.queue.length>=CFG.queueMax)return'The ovens and the queue are full.';
     if(!this.canBake(D,id))return`Not enough stock for a ${recipeOf(id).name} pie.`;
     let stale=false;for(const k of [...BASE,...recipeOf(id).tops])stale=this.take(D.inv,k,run.day).stale||stale;
-    D.ovens[o]={id,left:CFG.bakeTime,stale};D.pies++;D.piesBy[id]=(D.piesBy[id]||0)+1;return null;
+    D.pies++;D.piesBy[id]=(D.piesBy[id]||0)+1;
+    if(o<0){D.queue.push({id,stale});return null;}
+    D.ovens[o]={id,left:CFG.bakeTime,stale};return null;
+  },
+  // Move queued pies into free ovens.
+  fillFromQueue(D,ev){
+    if(D.wiping>0)return;
+    for(let i=0;i<D.ovens.length&&D.queue.length;i++)if(!D.ovens[i]){const q=D.queue.shift();D.ovens[i]={id:q.id,left:CFG.bakeTime,stale:q.stale};ev.push({type:'oven',id:q.id,queued:true});}
   },
   // Auto-run: a free oven bakes the next pie in the mix when the counter runs low,
   // or right away for a type someone in line is waiting for.
   autoBake(run,D){
     if(D.wiping>0||D.t>=CFG.dayLength*CFG.auto.stopAt||!D.mixOrder.length)return[];
     const out=[];
-    while(D.ovens.some(o=>!o)){
+    while(D.ovens.some(o=>!o)&&!D.queue.length){
       const ready=Object.values(D.counter).reduce((a,C)=>a+C.n,0)+D.ovens.filter(Boolean).length*CFG.slicesPerBatch;
       // Someone in line wants a type that isn't on the counter or in an oven: bake that first, if it's in the mix.
-      const coming=id=>(D.counter[id]&&D.counter[id].n>0)||D.ovens.some(o=>o&&o.id===id);
+      const coming=id=>(D.counter[id]&&D.counter[id].n>0)||D.ovens.some(o=>o&&o.id===id)||D.queue.some(q=>q.id===id);
       let pick=D.line.map(a=>a.want).find(id=>D.mixOrder.includes(id)&&!coming(id)&&this.canBake(D,id));
       if(!pick&&ready>CFG.auto.low+D.line.length)break;
       if(!pick)for(let k=0;k<D.mixOrder.length;k++){const id=D.mixOrder[(D.mixIdx+k)%D.mixOrder.length];if(this.canBake(D,id)){pick=id;D.mixIdx=(D.mixIdx+k+1)%D.mixOrder.length;break;}}
@@ -554,6 +670,7 @@ const Sim={
     // A wipe-down stops the ovens.
     if(D.wiping>0){D.wiping-=dt;if(D.wiping<=0){D.wiping=0;D.clean=Math.min(100,D.clean+CFG.clean.wipe);ev.push({type:'wiped'});}}
     else D.ovens.forEach((o,i)=>{if(!o)return;o.left-=dt;if(o.left<=0){const C=D.counter[o.id]||(D.counter[o.id]={n:0,stale:0});C.n+=CFG.slicesPerBatch;if(o.stale)C.stale+=CFG.slicesPerBatch;D.ovens[i]=null;ev.push({type:'baked',id:o.id});}});
+    this.fillFromQueue(D,ev);
     // Surprise.
     if(D.surprise&&!D.surpriseDone&&D.t>=D.at){D.surpriseDone=true;const s=D.surprise;ev.push({type:'event',s});
       if(s.id==='dog'){let k=3;for(const id in D.counter){const C=D.counter[id];const n=Math.min(k,C.n);C.n-=n;C.stale=Math.min(C.stale,C.n);k-=n;D.stolen+=n;}}
@@ -587,7 +704,7 @@ const Sim={
   },
   finish(run,D){
     D.tossed=Object.values(D.counter).reduce((a,C)=>a+C.n,0);
-    D.inOven=D.ovens.filter(Boolean).length;
+    D.inOven=D.ovens.filter(Boolean).length+D.queue.length;
     return D;
   },
   // Close the day: apply results, spoil old stock, check unlocks.
@@ -665,7 +782,7 @@ const supplyLvl=(have,need)=>have<=0?3:have<need?2:have<need*1.5?1:0;
 const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
 function renderPrep(){
   phase='prep';fc=Sim.forecast(run);live=null;sprites=[];
-  $('prepPanel').hidden=false;$('livePanel').hidden=true;$('banner').hidden=true;
+  $('prepPanel').hidden=false;$('livePanel').hidden=true;$('banner').hidden=true;setOpenLayout(false);
   const t=Sim.today(run),going=Sim.goingRate(run,fc);
   const vis=Sim.visitors(run,fc),ch=Sim.buyChance(run,fc);
   const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
@@ -809,54 +926,94 @@ $('open').onclick=()=>{
   phase='open';paused=false;sprites=[];
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
-  logLine('Open.');
+  setOpenLayout(true);logLine('Open.');
   sfx('ding');renderControls();renderLive(true);header();
 };
 function setSpeed(s){if(s===0)paused=true;else{paused=false;speed=s;}renderControls();renderLive(true);}
 function renderControls(){
-  $('speeds').innerHTML=`<button class="btn ${paused?'on':''}" data-speed="0">❚❚ Pause</button>`+CFG.speeds.map(s=>`<button class="btn ${!paused&&speed===s?'on':''}" data-speed="${s}">${s}×</button>`).join('');
-  $('auto').textContent=`Auto-run: ${res&&res.auto?'on':'off'}`;$('auto').classList.toggle('on',!!(res&&res.auto));
+  $('speeds').innerHTML=`<button class="btn ${paused?'on':''}" data-speed="0" aria-label="Pause">II</button>`+CFG.speeds.map(s=>`<button class="btn ${!paused&&speed===s?'on':''}" data-speed="${s}" aria-label="Speed ${s}x">${s}x</button>`).join('');
+  $('auto').textContent=`Auto-run ${res&&res.auto?'on':'off'}`;$('auto').classList.toggle('on',!!(res&&res.auto));
 }
+// Open-day layout: clock and speed move into the header, the scene gets shorter, the service strip sits under it.
+function setOpenLayout(on){
+  $('dayctl').hidden=!on;$('speeds').hidden=!on;
+  document.querySelector('.mast').classList.toggle('opening',on);document.querySelector('.world').classList.toggle('short',on);
+}
+// Each recipe's colour, for its slice icon everywhere on the day screen.
+const SLICE_C={plain:'#e8b53a',pepperoni:'#c0392b',mushroom:'#a8794a',classic:'#7a2f24',dill_icious:'#7fa34a',green_peppers:'#3f8a46',forest_forage:'#5b6e3a',sweet_savory:'#e8913a',ham_cheese:'#e88bb0',hawaiian:'#f0d04a'};
+const sliceIco=(id,t)=>`<svg class="slice" viewBox="0 0 24 24" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}><path d="M3 4L21 4L12 21Z" fill="${SLICE_C[id]||'#e8b53a'}" stroke="#263b2e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+const shortName=id=>recipeOf(id).name.replace(/ Slice$/,'');
+const gameMin=sec=>Math.max(1,Math.round(sec/CFG.dayLength*480));
+let bakeSig='',chanceSig='',chanceOpen=false;
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
 $('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
   if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);
   renderControls();renderLive(true);};
 $('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)logLine(err);else{sfx('tap');logLine(`Wiping down. Ovens stopped for ${CFG.clean.wipeTime}s.`);}renderLive(true);};
-function bakeNow(id){const err=Sim.bake(run,res,id);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(`Oven: ${recipeOf(id).name} pie${paused?' (set, starts on resume)':''}.`);}renderLive(true);}
+function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`Queued: ${recipeOf(id).name} pie, goes in when an oven frees.`:`Oven: ${recipeOf(id).name} pie${paused?' (set, starts on resume)':''}.`);}renderLive(true);}
 $('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake]');if(!b||phase!=='open')return;bakeNow(b.dataset.bake);});
 document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;
   if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1])bakeNow(ids[n-1]);}
   if(e.key===' '){e.preventDefault();setSpeed(paused?speed:0);}});
-function logLine(t,ev,face){const li=document.createElement('li');if(face){const im=new Image();im.src=faceURL(face);im.alt=FACE_NAMES[face];im.className='face';li.append(im);}li.append(t);if(ev)li.className='ev';$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
+$('chanceTog').onclick=()=>{chanceOpen=!chanceOpen;$('chanceLive').hidden=!chanceOpen;$('chanceTog').setAttribute('aria-expanded',chanceOpen);$('chanceArrow').textContent=chanceOpen?'hide':'show';};
+function logLine(t,ev,face){const li=document.createElement('li');if(res&&phase==='open'){const ts=document.createElement('span');ts.className='lt';ts.textContent=clockText(Math.min(res.t,CFG.dayLength)).replace(/ [AP]M$/,'');li.append(ts);}
+  if(face){const im=new Image();im.src=faceURL(face);im.alt=FACE_NAMES[face];im.className='face';li.append(im);}li.append(t);if(ev)li.className='ev';$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
 function clockText(t){const m=Math.round(11*60+t/CFG.dayLength*8*60),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return`${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`;}
 function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy};}
 function facesRow(c,counts){const f=counts||faceCounts(c);return Object.keys(FACE_NAMES).map(k=>`<span title="${FACE_NAMES[k]}"><img class="face" src="${faceURL(k)}" alt="${FACE_NAMES[k]}">${f[k]}</span>`).join('');}
-let bakeSig='',chanceSig='';
 function renderLive(force){
-  const D=res,c=D.c;
+  const D=res,ids=['plain',...D.menu],S=CFG.slicesPerBatch;
+  // Header clock.
   $('clock').style.width=Math.min(100,D.t/CFG.dayLength*100)+'%';
-  $('clockLabel').innerHTML=`<b>${clockText(Math.min(D.t,CFG.dayLength))}</b> · closes 7:00 PM${paused?' · <span class="neg">Paused</span>':''}`;
-  $('ovens').innerHTML=D.ovens.map((o,i)=>`<div class="oven"><span>Oven ${i+1}</span><div class="ovenbar"><i style="width:${o?(1-o.left/CFG.bakeTime)*100:0}%"></i><span>${o?`${recipeOf(o.id).name} · ${paused&&o.left>=CFG.bakeTime?'set, starts on resume':D.wiping>0?'stopped (wiping)':Math.ceil(o.left)+'s'}`:'Empty'}</span></div></div>`).join('');
-  const ids=['plain',...D.menu],free=D.ovens.some(o=>!o);
-  const sig=ids.map(id=>Sim.piesPossible(D.inv,id)).join(',')+free+(D.wiping>0);
+  $('clockLabel').innerHTML=paused?`${clockText(Math.min(D.t,CFG.dayLength))} <span class="neg" style="color:#f0b49a">paused</span>`:clockText(Math.min(D.t,CFG.dayLength));
+  // Who in line is covered: slices on the counter first, then each pie in an oven (8 slices), then queued pies.
+  const cover={};for(const id of ids)cover[id]=(D.counter[id]?D.counter[id].n:0);
+  const coming=[];D.ovens.forEach((o,i)=>{if(o)coming.push({id:o.id,left:S,label:`oven ${i+1}, ${gameMin(o.left)}m`});});
+  D.queue.forEach(q=>coming.push({id:q.id,left:S,label:'queued'}));
+  const uncovered={};
+  const rows=D.line.map(a=>{
+    let cue,cls;
+    if(cover[a.want]>0){cover[a.want]--;cue='on counter';cls='ok';}
+    else{const c=coming.find(c=>c.id===a.want&&c.left>0);
+      if(c){c.left--;cue=c.label;cls='wait';}else{cue='not baking';cls='no';uncovered[a.want]=(uncovered[a.want]||0)+1;}}
+    const f=Math.max(0,1-a.waited/a.patience);
+    return`<div class="lrow ${cls==='no'?'cold':''}">${sliceIco(a.want,recipeOf(a.want).name)}<b>${shortName(a.want)}${a.critic?' <span class="crit">critic</span>':''}</b><span class="pbar"><i style="width:${Math.max(4,f*100)}%;background:${f>0.5?'#5f8a4a':f>0.25?'#c9822b':'#9d3b2b'}"></i></span><em class="cue-${cls}">${cue}</em></div>`;
+  });
+  const spots=Sim.lineSpots(run);
+  $('line').style.setProperty('--spots',spots);
+  $('line').innerHTML=rows.join('')+'<div class="lrow empty"></div>'.repeat(Math.max(0,spots-D.line.length));
+  $('spots').textContent=`${D.line.length} of ${spots} spots`;
+  // Ovens.
+  $('ovens').innerHTML=D.ovens.map((o,i)=>{
+    if(!o)return`<div class="ovr idle"><b>Oven ${i+1}</b><span class="what">Empty<span class="pbar"></span></span><span>free</span></div>`;
+    const setOnly=paused&&o.left>=CFG.bakeTime;
+    return`<div class="ovr"><b>Oven ${i+1}</b><span class="what"><span>${sliceIco(o.id)} ${shortName(o.id)}${setOnly?' <small>starts on resume</small>':D.wiping>0?' <small>stopped, wiping</small>':''}</span><span class="pbar"><i style="width:${(1-o.left/CFG.bakeTime)*100}%"></i></span></span><span>${gameMin(o.left)} min</span></div>`;}).join('');
+  const free=D.wiping>0?false:D.ovens.some(o=>!o),canQueue=D.queue.length<CFG.queueMax;
+  $('ovenNote').textContent=D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?'Full: a pick waits in the queue':'';
+  // Bake buttons, with how many in line want each type that nobody is baking.
+  const sig=ids.map(id=>Sim.piesPossible(D.inv,id)+':'+(uncovered[id]||0)).join(',')+free+canQueue+D.done;
   if(force||sig!==bakeSig){bakeSig=sig;
-    $('bakes').innerHTML=ids.map((id,i)=>{const n=Sim.piesPossible(D.inv,id);return`<button class="btn" data-bake="${id}" ${!n||!free||D.wiping>0?'disabled':''}>Bake ${recipeOf(id).name} <small>${n} pie${n===1?'':'s'} of stock · key ${i+1}</small></button>`;}).join('');}
-  $('cleanLive').textContent=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()})${D.wiping>0?' · wiping…':''}`;
-  $('cleanLive').className=U(cleanLvl(D.clean));$('wipe').disabled=D.wiping>0||D.clean>=100;
+    $('bakes').innerHTML=ids.map((id,i)=>{const n=Sim.piesPossible(D.inv,id),u=uncovered[id]||0,off=!n||D.done||(!free&&!canQueue);
+      return`<button class="btn bk ${u&&n?'hot':''}" data-bake="${id}" ${off?'disabled':''}><span class="bt">${sliceIco(id)}<b>${shortName(id)}</b><kbd>${i+1}</kbd></span><small>${n?`${n} pie${n===1?'':'s'} of stock`:'out of stock'}${n&&!free&&canQueue?'<br>goes in the queue':''}</small><span class="need">${u?`${u} waiting`:''}</span></button>`;}).join('');}
+  $('autoNote').textContent=D.auto?(D.t>=CFG.dayLength*CFG.auto.stopAt?'no new pies this late':'bakes from the mix as the counter runs low'):'you pick every pie';
+  $('wipe').innerHTML=`${pix('spray')}Wipe <b class="${U(cleanLvl(D.clean))}">${D.wiping>0?'wiping':Math.round(D.clean)}</b>`;
+  $('wipe').title=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()}). A wipe adds ${CFG.clean.wipe} and stops the ovens ${CFG.clean.wipeTime}s.`;
+  $('wipe').disabled=D.wiping>0||D.clean>=100;
+  // Counter tray.
+  const total=ids.reduce((a,id)=>a+(D.counter[id]?D.counter[id].n:0),0);
+  $('counter').innerHTML=ids.map(id=>{const C=D.counter[id]||{n:0,stale:0},n=C.n;
+    return`<div class="tray ${n?'':'none'}"><div class="tt"><b>${sliceIco(id)} <span class="nm">${shortName(id)}</span> <b class="${n?'':'u3'}">${n}</b></b><span>${money(Sim.priceOf(run,id))}</span></div><div class="ts">${n?Array.from({length:Math.min(n,16)},()=>sliceIco(id)).join('')+(n>16?` +${n-16}`:'')+(C.stale?` <span class="u2">${C.stale} stale</span>`:''):'none ready'}</div></div>`;}).join('');
+  $('trayNote').textContent=`${total} slice${total===1?'':'s'} · ${D.line.length} in line`;$('trayNote').className=total<D.line.length?'u3':'';
   // Buy chance as it stands right now: cleanliness and supplies change during the day.
   const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
+  $('chanceHead').textContent=`Buy chance now ${Math.round(ch*100)}%`;
   const csig=fs.map(f=>f[1].toFixed(3)).join()+D.popChance;
   if(force||csig!==chanceSig){chanceSig=csig;const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
-    $('chanceLive').innerHTML=`<div class="tot"><span>Buy chance now</span><b>${Math.round(ch*100)}%</b></div>
-     <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
+    $('chanceLive').innerHTML=`<div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
      <div><span>Pop chance per slice sold</span><b>${Math.round(D.popChance*100)}%</b></div>`;}
-  const cs=Object.entries(D.counter).filter(([,C])=>C.n>0);
-  $('counter').innerHTML=cs.length?cs.map(([id,C])=>`<span class="chip ${C.n<=2?'u1':''}">${recipeOf(id).name} × ${C.n} <small>${money(Sim.priceOf(run,id))}</small></span>`).join(''):'<span class="chip empty">Nothing ready</span>';
-  $('spots').textContent=`(${D.line.length}/${Sim.lineSpots(run)} spots)`;
-  $('line').innerHTML=D.line.length?D.line.map(a=>{const f=1-a.waited/a.patience;return`<div class="wait"><span>${a.critic?'Critic':'Customer'} wants <b>${recipeOf(a.want).name}</b></span><i><b style="width:${f*100}%;background:${f>0.5?'#31593e':f>0.25?'#c59a3a':'#9d4431'}"></b></i></div>`}).join(''):'<p class="hint" style="margin:0">Nobody waiting.</p>';
-  const v=live.c;
-  $('tally').innerHTML=[['Visitors',`${D.arrived}<small> of ${D.range[0]}–${D.range[1]}</small>`,''],['Slices sold',v.bought,'good'],['Pops sold',v.pops,'good'],['Walked on',v.passed,''],['Gave up waiting',v.gaveup,'bad'],['Line full',v.busy,'bad']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const v=live.c,off=v.gaveup+v.busy;
+  $('tally').innerHTML=[['Visitors',`${D.arrived}<small> of ${D.range[0]}–${D.range[1]}</small>`,''],['Slices sold',v.bought,'good'],['Pops',v.pops,'good'],['Walked off',off,off?'bad':'']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
   $('faces').innerHTML=facesRow(null,live.faces);
 }
 function stepOpen(dt){
@@ -867,7 +1024,7 @@ function stepOpen(dt){
     if(e.type==='event'){banner(e.s.text);logLine(e.s.text,true);sfx('ding');if(e.s.id==='dog'&&res.stolen)logLine(`${res.stolen} slice${res.stolen===1?'':'s'} gone.`,true);
       if(e.s.id==='tipper')live.cash+=1000;if(e.s.id==='scratch')live.cash+=1500;if(e.s.id==='news')live.rep+=5;continue;}
     if(e.type==='baked'){sfx('ding');logLine(`${recipeOf(e.id).name} pie out: ${CFG.slicesPerBatch} slices on the counter.`);dirty=true;continue;}
-    if(e.type==='oven'){logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);dirty=true;continue;}
+    if(e.type==='oven'){logLine(`Oven: ${recipeOf(e.id).name} pie${e.queued?' (from the queue)':' (auto)'}.`);dirty=true;continue;}
     if(e.type==='closed')continue;
     if(e.type==='wiped'){sfx('ding');logLine(`Wiped down: cleanliness ${Math.round(res.clean)}.`);dirty=true;continue;}
     // Customer outcomes play out when that customer's sprite gets to the window (or walks off), not when the sim decides them.
@@ -897,7 +1054,7 @@ let sprites=[];
 function spriteEvent(e,show){
   if(!e.a)return;
   let sp=sprites.find(s=>s.id===e.a.id);
-  if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,shirt:SHIRTS[e.a.id%SHIRTS.length],face:null,faceT:0};sprites.push(sp);}
+  if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,look:makeLook(e.a),face:null,faceT:0};sprites.push(sp);}
   if(show){if(sp.pending)sp.pending.show();sp.pending={face:e.face,show,at:e.type==='busy'?250:e.type==='gaveup'?-99:320};}
   if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'||e.type==='gaveup'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
@@ -913,7 +1070,7 @@ function updateSprites(dt,real){
     if(li>=0)target=310-li*24,sp.state='wait';
     else if(sp.state==='wait')sp.state='go',sp.after=0;
     if(sp.state==='go'){if(sp.after>0&&Math.abs(sp.x-320)<4){sp.after-=dt;target=320;}else if(sp.after>0)target=320;else target=700;}
-    if(target!==undefined)sp.x+=Math.sign(target-sp.x)*Math.min(Math.abs(target-sp.x),110*dt);
+    if(target!==undefined)sp.x+=Math.sign(target-sp.x)*Math.min(Math.abs(target-sp.x),110*sp.look.pace*dt);
     sp.walking=target!==undefined&&Math.abs(target-sp.x)>1;
   }
   sprites=sprites.filter(s=>s.x<680);
@@ -1002,7 +1159,76 @@ $('newGame').onclick=()=>{
 };
 
 // =================== Scene ===================
-const SHIRTS=['#977e54','#71918a','#6f83a1','#aa6d4d','#8a6f9a','#5f8d5a','#b58a3a'];
+// ---- Customer looks. Each visitor gets a build, skin, hair, clothes and maybe an accessory, picked from their id and the day. ----
+const LOOK={
+  skin:['#f3cfae','#e6b48e','#caa181','#ad7a55','#8a5a3b','#634029'],
+  hair:['#2b2118','#4a3322','#7a5230','#c9a25a','#a8452e','#9c9a90','#1d1d1d','#d8c9a0'],
+  shirt:['#977e54','#71918a','#6f83a1','#aa6d4d','#8a6f9a','#5f8d5a','#b58a3a','#c35a4a','#4f6f8f','#d1b25a','#7b8c5a','#c47f9a'],
+  pants:['#314c3e','#3d4a6b','#5b4a3a','#2e2e33','#6e6248','#4a5d78'],
+  extra:['#b23a2a','#2f6fa8','#e8b53a','#3f6a40','#7a4a8a','#d9772f']
+};
+function makeLook(a){
+  const R=rng((a.id*7919+run.day*104729+run.seed*31)>>>0),pick=arr=>arr[Math.floor(R()*arr.length)],ch=p=>R()<p;
+  const wx=res&&res.act?res.act.wx.id:'sunny';
+  const build=a.critic?'normal':pick(['normal','normal','normal','slim','wide','tall','kid']);
+  const L={build,skin:pick(LOOK.skin),hairC:pick(LOOK.hair),shirt:pick(LOOK.shirt),pants:pick(LOOK.pants),extra:pick(LOOK.extra),extra2:pick(LOOK.extra),
+    hair:pick(['short','short','long','bald','bun','pony','curly']),hat:null,top:pick(['plain','plain','stripes','jacket','overalls']),
+    bottom:pick(['pants','pants','pants','skirt']),acc:null,glasses:ch(0.18),pace:0.85+R()*0.3};
+  if(build==='kid'){L.glasses=false;if(L.hair==='bald')L.hair='short';L.pace+=0.1;}
+  if(L.hair==='bald'&&build!=='kid'&&ch(0.5))L.hairC=pick(['#9c9a90','#d8d6cc']);
+  // Weather: hats and scarves in the cold, sun hats and shorts in the heat.
+  if(wx==='cold'){L.hat=ch(0.6)?'beanie':null;L.acc=ch(0.5)?'scarf':null;L.top=ch(0.5)?'jacket':L.top;if(L.bottom==='skirt'&&ch(0.6))L.bottom='pants';}
+  else if(wx==='hot'){L.hat=ch(0.3)?'sunhat':ch(0.2)?'cap':null;if(L.bottom==='pants'&&ch(0.5))L.bottom='shorts';if(L.top==='jacket')L.top='plain';}
+  else L.hat=ch(0.18)?'cap':null;
+  if(!L.acc)L.acc=ch(0.12)?'backpack':ch(0.08)?'bag':null;
+  // Tour bus riders: sun hats and cameras. The critic: dark coat, fedora and a notepad.
+  if(a.bus){L.hat='sunhat';L.acc='camera';L.top=ch(0.5)?'stripes':'plain';L.shirt=pick(['#e8913a','#3fa0a0','#e85a7a','#d1b25a']);}
+  if(a.critic){Object.assign(L,{hat:'fedora',acc:'notepad',top:'jacket',shirt:'#2b2b2b',extra2:'#d8d0b8',pants:'#2a2a2e',bottom:'pants',glasses:true,pace:0.8});}
+  return L;
+}
+const torsoHand=sp=>({kid:7}[sp.look.build]||11);
+// Draw one visitor with their feet at y 189. cx = left edge of the head. Returns the head's top, for the face and patience bar.
+function drawPerson(r,sp,now,wet){
+  const L=sp.look,cx=sp.x,F=189,foot=sp.walking?Math.floor(now/(140/L.pace))%2:0,dk='#263b2e';
+  const B={normal:[12,17,13],slim:[12,17,11],wide:[12,17,15],tall:[14,18,13],kid:[8,12,11]}[L.build];
+  const [legH,torH,tw]=B,kid=L.build==='kid',hw=kid?8:9,hx=kid?cx+0.5:cx;
+  const T=F-legH-torH,H=T-(kid?9:10),tx=cx+4.5-tw/2;
+  // Legs (or a skirt, or shorts).
+  const lx=[tx+1,tx+tw-4],lh=[legH-foot*2,legH-2+foot*2];
+  for(let k=0;k<2;k++){
+    const legC=L.bottom==='skirt'?L.skin:L.pants;r(lx[k],F-legH,3,lh[k],legC);
+    if(L.bottom==='shorts')r(lx[k],F-legH+4,3,lh[k]-4,L.skin);
+    r(lx[k],F-legH+lh[k]-1,3,1,'#2a2a2a');
+  }
+  if(L.bottom==='skirt')r(tx,F-legH,tw,5,L.pants);
+  // Back accessories go behind the body.
+  if(L.acc==='backpack')r(tx-3,T+2,4,10,L.extra);
+  // Body.
+  r(tx,T,tw,torH,L.shirt);
+  if(L.top==='stripes')for(let y=T+2;y<T+torH;y+=4)r(tx,y,tw,1,L.extra2);
+  if(L.top==='jacket'){r(tx+Math.floor(tw/2)-1,T,3,torH,L.critic?L.extra2:L.extra2);r(tx+Math.floor(tw/2),T,1,torH,L.shirt);}
+  if(L.top==='overalls'){r(tx+2,T+Math.floor(torH/2)-1,tw-4,Math.ceil(torH/2)+1,'#4a6f9a');r(tx+2,T,2,torH/2,'#4a6f9a');r(tx+tw-4,T,2,torH/2,'#4a6f9a');}
+  // Arm, on the side facing the stand.
+  r(tx+tw-3,T+2,3,torH-5,L.top==='jacket'||L.critic?L.shirt:L.shirt);r(tx+tw-3,T+torH-3,3,2,L.skin);
+  if(L.acc==='scarf'){r(tx,T,tw,3,L.extra);r(tx+1,T+3,3,5,L.extra);}
+  if(L.acc==='bag'){r(tx-2,T+torH-6,4,5,L.extra);r(tx-1,T,1,torH-6,L.extra);}
+  if(L.acc==='camera'){r(tx+3,T+4,5,4,'#2a2a2a');r(tx+5,T+5,2,2,'#9ab0c0');r(tx+3,T,1,4,'#2a2a2a');}
+  if(L.acc==='notepad'){r(tx+tw-1,T+6,4,5,'#f0ead2');r(tx+tw,T+7,2,1,'#8a8a8a');}
+  // Head: hair behind, face, then hair or hat on top.
+  if(L.hair==='long')r(hx-1,H+1,3,kid?9:12,L.hairC);
+  if(L.hair==='pony'&&!L.hat)r(hx-3,H+1,3,6,L.hairC);
+  r(hx,H,hw,kid?9:10,L.skin);
+  r(hx+hw-3,H+4,1,1,dk);
+  if(L.glasses){r(hx+hw-5,H+3,4,1,dk);r(hx+hw-5,H+4,1,2,dk);r(hx+hw-2,H+4,1,2,dk);}
+  if(L.hat==='fedora'){r(hx-3,H-1,hw+6,2,'#1d1d1d');r(hx,H-5,hw,4,'#1d1d1d');r(hx,H-2,hw,1,'#7a2f24');}
+  else if(L.hat==='sunhat'){r(hx-1,H+1,3,3,L.hairC);r(hx-4,H-1,hw+8,2,'#e3c47a');r(hx,H-4,hw,3,'#e3c47a');r(hx,H-2,hw,1,L.extra);}
+  else if(L.hat==='beanie'){r(hx-1,H-4,hw+2,6,L.extra);r(hx-1,H,hw+2,1,L.extra2);r(hx+3,H-6,3,2,L.extra2);}
+  else if(L.hat==='cap'){r(hx-1,H+1,2,3,L.hairC);r(hx-1,H-3,hw+2,4,L.extra);r(hx+hw-1,H,4,1,L.extra);}
+  else if(L.hair==='bald'){r(hx-1,H+2,2,4,L.hairC);}
+  else if(L.hair==='curly'){r(hx-2,H-3,hw+3,4,L.hairC);r(hx-2,H+1,3,4,L.hairC);r(hx+1,H-4,2,1,L.hairC);r(hx+5,H-4,2,1,L.hairC);}
+  else{r(hx-1,H-2,hw+1,4,L.hairC);r(hx-1,H+2,2,3,L.hairC);if(L.hair==='bun')r(hx-3,H-4,4,4,L.hairC);}
+  return{H,T,tx,tw};
+}
 const glyphs={P:['11110','10001','10001','11110','10000','10000','10000'],I:['11111','00100','00100','00100','00100','00100','11111'],Z:['11111','00001','00010','00100','01000','10000','11111'],A:['01110','10001','10001','11111','10001','10001','10001'],O:['01110','10001','10001','10001','10001','10001','01110'],E:['11111','10000','10000','11110','10000','10000','11111'],N:['10001','11001','11001','10101','10011','10011','10001'],C:['01111','10000','10000','10000','10000','10000','01111'],L:['10000','10000','10000','10000','10000','10000','11111'],S:['01111','10000','10000','01110','00001','00001','11110'],D:['11110','10001','10001','10001','10001','10001','11110']};
 const drops=Array.from({length:70},(_,i)=>({x:(i*97)%640,y:(i*53)%200,s:2+(i%3)}));
 function draw(now){
@@ -1051,13 +1277,12 @@ function draw(now){
   x.restore();
   // Visitors.
   for(const sp of sprites){
-    const cx=sp.x,b=150,foot=sp.walking?Math.floor(now/140)%2:0;
-    r(cx,b,9,10,'#caa181');r(cx-1,b-2,10,4,sp.critic?'#1d1d1d':'#494b35');r(cx-2,b+10,13,17,sp.critic?'#2b2b2b':sp.shirt);r(cx,b+27,3,12-foot*2,'#314c3e');r(cx+6,b+27,3,10+foot*2,'#314c3e');
-    if(sp.slice&&sp.state==='go'&&cx>322){r(cx+10,b+12,6,4,'#ecc567');r(cx+10,b+12,6,1,'#b98244');}
-    if(sp.pop&&sp.state==='go'&&cx>322){r(cx-6,b+11,4,6,'#b0412f');r(cx-6,b+13,4,1,'#eee1b1');}
-    if(wet){r(cx-6,b-8,22,3,'#3e4f6a');r(cx+4,b-6,1,8,'#3e4f6a');}
-    if(sp.state==='wait'&&res){const a=res.line.find(q=>q.id===sp.id);if(a){const f=1-a.waited/a.patience;r(cx-3,b-7,16,3,'#354d37');r(cx-2,b-6,Math.round(14*f),1,f>0.5?'#8fd18a':f>0.25?'#e8c25a':'#e06a4a');}}
-    if(sp.face&&sp.faceT>0)drawFace(r,sp.face,cx-4,b-(wet?32:26),2);
+    const cx=sp.x,{H,T,tx,tw}=drawPerson(r,sp,now,wet);
+    if(sp.slice&&sp.state==='go'&&cx>322){r(tx+tw,T+torsoHand(sp),6,4,'#ecc567');r(tx+tw,T+torsoHand(sp),6,1,'#b98244');}
+    if(sp.pop&&sp.state==='go'&&cx>322){r(tx-4,T+1,4,6,'#b0412f');r(tx-4,T+3,4,1,'#eee1b1');}
+    if(wet){r(cx-6,H-10,22,3,'#3e4f6a');r(cx+4,H-8,1,8,'#3e4f6a');}
+    if(sp.state==='wait'&&res){const a=res.line.find(q=>q.id===sp.id);if(a){const f=1-a.waited/a.patience,by=H-(wet?16:11);r(cx-3,by,16,3,'#354d37');r(cx-2,by+1,Math.round(14*f),1,f>0.5?'#8fd18a':f>0.25?'#e8c25a':'#e06a4a');}}
+    if(sp.face&&sp.faceT>0)drawFace(r,sp.face,cx-4,H-(wet?30:24),2);
   }
   if(wet&&!dark){x.fillStyle='#d7e2e888';for(const d of drops){const y=(d.y+now/4*d.s/3)%200;x.fillRect(d.x,y,1,d.s+2);}}
 }
