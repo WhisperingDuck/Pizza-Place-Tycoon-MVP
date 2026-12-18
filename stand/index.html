@@ -168,7 +168,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .mixrow .step b{background:var(--colA);align-self:stretch;display:flex;align-items:center;justify-content:center}
 
 /* ---- Open day: service strip (ovens, counter, line) right under the scene; the rest below. ---- */
-.live{display:block!important;padding:12px 14px 14px}
+.live:not([hidden]){display:block!important;padding:12px 14px 14px}
 .strip{display:grid;grid-template-columns:1.45fr .9fr 1.25fr;gap:12px;align-items:start}
 .below{display:grid;grid-template-columns:1.45fr .9fr 1.25fr;gap:12px;margin-top:12px;align-items:start}
 .svc{background:#f4efd8;border:1px solid #bbb69b;box-shadow:2px 2px 0 #c9c3a4;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -216,7 +216,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .world.short canvas{aspect-ratio:640/160;object-fit:cover;object-position:50% 85%}
 @media(max-width:1000px) and (min-width:821px){.strip,.below{grid-template-columns:1.2fr 1fr}.strip>section:first-child,.below>section:last-child{grid-column:1/-1}}
 @media(max-width:820px){
- .live{display:flex!important;flex-direction:column;padding:8px 8px 0}
+ .live:not([hidden]){display:flex!important;flex-direction:column;padding:8px 8px 0}
  .below{order:1;grid-template-columns:1fr;margin:0 0 8px;gap:8px}
  .strip{order:2;position:sticky;bottom:0;z-index:3;grid-template-columns:1fr;gap:8px;margin:0 -8px;padding:8px;background:#efe9cf;border-top:3px solid var(--ink);box-shadow:0 -3px 0 #1b2c2422}
  .strip .svc{padding:0;background:none;border:0;box-shadow:none;gap:5px}
