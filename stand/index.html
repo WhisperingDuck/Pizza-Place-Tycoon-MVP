@@ -15,11 +15,13 @@ button:disabled{cursor:default;opacity:.45}
 button:focus-visible{outline:3px solid #c96622;outline-offset:2px}
 .shell{width:min(1100px,calc(100% - 20px));margin:14px auto}
 .machine{position:relative;border:3px solid #eee8ce;background:var(--paper);outline:2px solid #213328;box-shadow:6px 7px 0 #23362b}
-.mast{display:flex;align-items:center;gap:22px;padding:10px 20px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
-.brand h1{font:900 24px/.9 var(--mono);letter-spacing:-2px;margin:0}.brand small{display:block;font:700 9px/1 var(--mono);letter-spacing:5px;margin-top:5px}
-.daybox b{font-size:16px}.daybox span{display:block;font-size:11px;color:var(--sub)}
-.stats{display:flex;gap:24px;margin:0 0 0 auto}.stat dt{font:700 10px/1.2 var(--mono);letter-spacing:.1em;color:var(--sub)}.stat dd{margin:0;font:700 21px/1.05 var(--mono)}
-.stars{color:#b9852f;font-size:14px;display:block}
+.mast{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:18px;padding:8px 14px 8px 18px;background:#263b2e;color:#f4ead0;border-bottom:3px solid #b23a2a;flex-wrap:wrap;box-shadow:0 3px 0 #1b2c2440}
+.brand h1{font:900 22px/.9 var(--mono);letter-spacing:-2px;margin:0;color:#f4ead0}.brand small{display:block;font:700 9px/1 var(--mono);letter-spacing:5px;margin-top:5px;color:#e8b53a}
+.daybox{border-left:1px solid #f4ead033;padding-left:16px}.daybox b{font-size:16px;color:#fff5cf}.daybox span{display:block;font-size:11px;color:#c9cfb5;margin-top:2px}
+.stats{display:flex;gap:6px;margin:0 0 0 auto}.stat{background:#34503f;padding:5px 12px;min-width:100px}.stat dt{font:700 10px/1.2 var(--mono);letter-spacing:.1em;color:#c9cfb5}.stat dd{margin:2px 0 0;font:700 20px/1.05 var(--mono);color:#f4ead0;white-space:nowrap}
+.stat.cash{background:#e8b53a;min-width:128px}.stat.cash dt{color:#5b4317}.stat.cash dd{color:#263b2e;font-size:24px}.stat.cash.bump{animation:bump .5s}
+@keyframes bump{30%{background:#fff0b8}}
+.stars{color:#e8b53a;font-size:12px;margin-left:6px;letter-spacing:-1px}
 .world{position:relative;border-bottom:2px solid var(--ink);background:#abcab6}
 .world canvas{display:block;width:100%;aspect-ratio:640/200;image-rendering:pixelated}
 .banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fbf2cf;border:2px solid #354d37;box-shadow:3px 3px 0 #34483865;padding:6px 12px;font-weight:700;max-width:90%;text-align:center}
@@ -157,6 +159,8 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .mrow>b{background:var(--colA);padding:4px 8px;text-align:right;min-width:5em}
 .receipt div{gap:0}.receipt div>:last-child{background:var(--colA);padding:1px 8px;text-align:right;min-width:7em}
 .why b{background:var(--colA);padding:0 6px;text-align:right}
+@media(max-width:820px){.check,.check.hasq{grid-template-columns:28px 64px minmax(0,1fr);row-gap:6px}.check>span:nth-child(2){grid-column:2/-1}.check .ic{grid-row:1/span 2;align-self:start}.check>.qty{grid-column:2;padding:4px 0}.check>.btn,.check>.done{grid-column:3}.check:not(.hasq)>.btn,.check:not(.hasq)>.done{grid-column:2/-1}}
+@media(max-width:820px){.mast{gap:10px;padding:6px 10px}.brand h1{font-size:17px}.brand small{letter-spacing:3px}.daybox{padding-left:10px}.stats{width:100%;margin:0}.stat{flex:1;min-width:0;padding:4px 8px}.stat dd{font-size:16px}.stat.cash dd{font-size:19px}.stars{display:none}}
 .mixrow .step b{background:var(--colA);align-self:stretch;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
@@ -167,7 +171,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
    <div class="brand"><h1>PIZZA PLACE<small>TYCOON</small></h1></div>
    <div class="daybox"><b id="dayLabel">Day 1</b><span id="phaseLabel">Morning prep</span></div>
    <dl class="stats">
-    <div class="stat"><dt>CASH</dt><dd id="cash">$0</dd></div>
+    <div class="stat cash" id="cashBox"><dt>CASH</dt><dd id="cash">$0</dd></div>
     <div class="stat"><dt>REPUTATION</dt><dd id="rep">0</dd></div>
     <div class="stat"><dt>SLICES SOLD</dt><dd id="sold">0</dd></div>
    </dl>
@@ -741,7 +745,7 @@ function stars(r){const n=Math.round(r/20);return'★'.repeat(n)+'☆'.repeat(5-
 function header(){
   $('dayLabel').textContent=`Day ${Math.min(run.day,CFG.days)} of ${CFG.days}`;
   $('phaseLabel').textContent=phase==='prep'?'Morning prep':phase==='open'?'Open for business':'Closed';
-  $('cash').textContent=money(live?live.cash:run.cash);
+  const cashTxt=money(live?live.cash:run.cash);if($('cash').textContent!==cashTxt){if($('cash').textContent!=='$0'){const cb=$('cashBox');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}$('cash').textContent=cashTxt;}
   $('rep').innerHTML=`${Math.round(live?live.rep:run.rep)}<span class="stars">${stars(live?live.rep:run.rep)}</span>`;
   $('sold').textContent=(live&&res?run.sold+live.c.bought:run.sold);
 }
