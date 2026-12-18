@@ -669,8 +669,7 @@ function renderPrep(){
    <div class="tot"><span>Likely buyers <small>(× ${Math.round(ch*100)}% buy chance)</small></span><b>${lb}–${hb}</b></div>
    <div><span>Likely pops <small>(× ${Math.round(pc*100)}% pop chance)</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
    <div class="factors">${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>`<span>${j?k:'Pop chance, starting point'}</span><span class="${j&&v<0?'neg':'pos'}">${j?sgn(v):Math.round(v*100)+'%'}</span>`).join('')}</div>
-   ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}
-   <p class="hint">Crowds swing about 25% either way from this.</p>`;
+   ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}`;
   const ready=pies>0;
   $('open').disabled=!ready;
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
