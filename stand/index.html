@@ -647,6 +647,7 @@ function renderPrep(){
   let m=`<div class="mrow"><span>Plain Slice</span><b>${money(run.price)}</b></div>`;
   for(let k=0;k<slots;k++){const id=menu[k];
     m+=`<div class="mrow"><select data-slot="${k}" aria-label="Menu slot ${k+1}"><option value="">Empty slot</option>${known.map(r=>`<option value="${r}" ${r===id?'selected':''} ${menu.includes(r)&&r!==id?'disabled':''}>${recipeOf(r).name} (+${money(recipeOf(r).bonus)})</option>`).join('')}</select><b>${id?money(Sim.priceOf(run,id)):''}</b></div>`;}
+  m+=`<div class="mrow"><span>Can of pop</span><b>${money(CFG.pop.price)}</b></div>`;
   const nr=Sim.nextRecipe(run),ns=Sim.nextSlot(run);
   m+=`<p class="hint">${nr?`Next recipe: ${nr.name} at ${nr.at} slices sold (${run.sold} so far). `:''}${ns?`Another menu slot at ${ns}.`:''} <button class="link" id="notebook">Recipe book</button></p>`;
   $('menu').innerHTML=m;
@@ -666,7 +667,7 @@ function renderPrep(){
   $('visitors').innerHTML=`<div class="tot"><span>Expected visitors</span><b>${lo(vis)}–${hi(vis)}</b></div>
    <div class="factors">${vparts.map(([k,v],j)=>`<span>${k}</span><span class="${j&&v<1?'neg':'pos'}">${j===0?Math.round(v)+' people':(v>=1?'+':'−')+Math.round(Math.abs(v-1)*100)+'%'}</span>`).join('')}</div>
    <div class="tot"><span>Likely buyers <small>(× ${Math.round(ch*100)}% buy chance)</small></span><b>${lb}–${hb}</b></div>
-   <div><span>Likely pops at ${money(CFG.pop.price)} <small>(× ${Math.round(pc*100)}% pop chance)</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
+   <div><span>Likely pops <small>(× ${Math.round(pc*100)}% pop chance)</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
    <div class="factors">${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>`<span>${j?k:'Pop chance, starting point'}</span><span class="${j&&v<0?'neg':'pos'}">${j?sgn(v):Math.round(v*100)+'%'}</span>`).join('')}</div>
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}
    <p class="hint">Crowds swing about 25% either way from this.</p>`;
