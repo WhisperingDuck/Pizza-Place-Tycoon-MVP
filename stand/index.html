@@ -73,10 +73,10 @@ h3{margin:0 0 10px;font-size:16px}
 h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--ink);color:var(--paper);font-style:normal;font-size:13px;margin-right:6px;vertical-align:1px}
 .check{display:grid;grid-template-columns:28px minmax(0,1fr) 128px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line)}
 .check b{font-size:14px}.check small{display:block;color:var(--sub);font-size:11px}
-.check .ic{width:28px;height:28px;display:grid;place-items:center;position:relative}.check .ic .pix{height:22px;margin:0;vertical-align:0}
-.check .ic.off .pix{filter:grayscale(1);opacity:.35}
+.check .ic{width:28px;height:28px;display:grid;place-items:center;position:relative}.check .ic .pix{height:24px;margin:0;vertical-align:0}
+.check .ic.off .pix{filter:grayscale(1);opacity:.3}
 .check .ic .tick{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;background:#2f6b32;color:#fff5cf;font-size:9px;line-height:12px;text-align:center;font-weight:700}
-.check.warn .ic .pix{height:18px}.check.warn .ic{box-shadow:inset 0 0 0 2px #b0612f;background:#f6dcc4}
+
 .check .btn{font-size:12px;padding:6px 8px;min-height:32px}.check .done{color:#2f6b32;font-weight:700;font-size:12px}
 .shead{display:grid;grid-template-columns:minmax(0,1fr) 72px 88px 112px;gap:8px;font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
 .srow{grid-template-columns:minmax(0,1fr) 72px 88px 112px!important}.shead span:nth-child(2){text-align:right}.srow .btn{width:100%;white-space:nowrap}.srow>span:nth-child(3){font-size:12px}
@@ -138,7 +138,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .check .qty small{font-size:10px;font-weight:400;color:var(--sub);margin-top:2px}
 .phases{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0;padding:10px 0;border-top:1px dashed #a6aa88;border-bottom:1px dashed #a6aa88}
 .phases dt{font-weight:700}.phases dd{margin:0}
-.pix{height:1.4em;width:auto;vertical-align:-5px;margin-left:3px;image-rendering:pixelated}
+.pix{height:1.3em;width:auto;vertical-align:-4px;margin-left:3px}
 .sum .step span{font-weight:700}
 /* Panels: each area of the morning is a titled card, in no particular order. */
 .prep>section+section{border-left:0;padding-left:0}
@@ -380,7 +380,7 @@ const Sim={
   ingPicks(run){return CFG.ingAt.filter(a=>run.sold>=a).length-run.ings.length;},
   nextIngAt(run){return CFG.ingAt.find(a=>a>run.sold)??null;},
   unlockIng(run,id){const s=stockOf(id);if(!s.top||run.ings.includes(id))return'Already unlocked.';if(this.ingPicks(run)<1)return'No unlock available yet.';if(run.cash<s.unlock)return'Not enough cash.';run.cash-=s.unlock;run.spent=(run.spent||0)+s.unlock;run.ings.push(id);return null;},
-  // Recipe test: uses 1 of each chosen topping. A combo is only ever charged once.
+  // Recipe test: bakes one test pie, using 1 flour, sauce and cheese plus 1 of each chosen topping. A combo is only ever charged once.
   comboKey(tops){return[...tops].sort().join('+');},
   testRecipe(run,tops){
     if(!tops.length||tops.length>3)return{err:'Pick 1 to 3 toppings.'};
@@ -388,8 +388,9 @@ const Sim={
     const r=RECIPES.find(x=>x.tops.length&&this.comboKey(x.tops)===key);
     if(r&&run.known.includes(r.id))return{err:'You already know this recipe.',recipe:r};
     if(run.tried.includes(key))return{err:'Already tried. No recipe uses exactly these toppings.'};
-    for(const id of tops){if(!this.unlocked(run,id))return{err:stockOf(id).name+' is not unlocked.'};if(!has(run.inv,id))return{err:'Need 1 '+stockOf(id).name.toLowerCase()+' in stock.'};}
-    for(const id of tops)this.take(run.inv,id,run.day);
+    for(const id of tops)if(!this.unlocked(run,id))return{err:stockOf(id).name+' is not unlocked.'};
+    const need=[...BASE,...tops].filter(id=>!has(run.inv,id));if(need.length)return{err:'Need 1 '+need.map(id=>stockOf(id).name.toLowerCase()).join(', ')+' in stock.'};
+    for(const id of [...BASE,...tops])this.take(run.inv,id,run.day);
     if(!r){run.tried.push(key);return{found:false};}
     run.known.push(r.id);
     if(run.menu.length<this.slots(run)){run.menu.push(r.id);if(run.mix[r.id]==null)run.mix[r.id]=1;}
@@ -616,131 +617,30 @@ const $=id=>document.getElementById(id);
 let run,fc,res=null,phase='prep',speed=1,last=0,live=null;
 function save(){try{localStorage.setItem(CFG.saveKey,JSON.stringify(run))}catch(e){}}
 function load(){try{const r=JSON.parse(localStorage.getItem(CFG.saveKey));if(r&&r.day&&r.inv)return Sim.migrate(r);}catch(e){}return null}
-// Pixel icons drawn as inline SVG. o = dark outline; other letters map to colours.
-const PIX_COL={o:'#263b2e',r:'#b23a2a',w:'#f4ead0',s:'#e0a77a',b:'#2f6fa8',y:'#e8b53a',g:'#9aa7a0',c:'#5d8fbf',k:'#8a5a2b'};
-const PIX={
-  megaphone:[
-    '.......oo.',
-    '.....oorro',
-    '...oorrrro',
-    'ooorrrrrro',
-    'owwrrrrrro',
-    'ooorrrrrro',
-    '.o.oorrrro',
-    '.o...oorro',
-    '.oo....oo.'],
-  dumbbell:[
-    '.ooo.....ooo.',
-    'ogggo...ogggo',
-    'ogggooooogggo',
-    'ogggwwwwwgggo',
-    'ogggooooogggo',
-    'ogggo...ogggo',
-    '.ooo.....ooo.'],
-  recycle:[
-    '...ooo...',
-    'ooooooooo',
-    'obbbbbbbo',
-    'ooooooooo',
-    '.obbbbbo.',
-    '.obbwbbo.',
-    '.obwbwbo.',
-    '.owwwwwo.',
-    '.obbbbbo.',
-    '..ooooo..'],
-  sunny:[
-    '....y....',
-    '.y..y..y.',
-    '..yyyyy..',
-    '..yyyyy..',
-    'yyyyyyyyy',
-    '..yyyyy..',
-    '..yyyyy..',
-    '.y..y..y.',
-    '....y....'],
-  cloudy:[
-    '.........',
-    '....ggg..',
-    '...ggggg.',
-    '.ggggggg.',
-    'ggggggggg',
-    'ggggggggg',
-    '.ggggggg.',
-    '.........',
-    '.........'],
-  rain:[
-    '....o....',
-    '..ccccc..',
-    '.ccccccc.',
-    'ccccccccc',
-    'o.o.o.o.o',
-    '....o....',
-    '....o....',
-    '..o.o....',
-    '...o.....'],
-  cold:[
-    '....c....',
-    '.c..c..c.',
-    '..c.c.c..',
-    '...ccc...',
-    'ccccccccc',
-    '...ccc...',
-    '..c.c.c..',
-    '.c..c..c.',
-    '....c....']
+// Simple vector icons: one fill colour each, dark outline.
+const ICO_O='#263b2e';
+const ICO_C={red:'#c0392b',blue:'#2f6fa8',grey:'#9aa7a0',white:'#fbf6e4',yellow:'#e8b53a',brown:'#b07a45',sky:'#8fc0e8'};
+const icoP=(d,c)=>`<path d="${d}" fill="${ICO_C[c]}" stroke="${ICO_O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+const icoL=(d,c)=>`<path d="${d}" fill="none" stroke="${ICO_O}" stroke-width="4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${ICO_C[c]}" stroke-width="1.8" stroke-linecap="round"/>`;
+const icoRot=(pts,a,cx,cy)=>pts.map(([x,y])=>{const r=a*Math.PI/180,dx=x-cx,dy=y-cy;return[cx+dx*Math.cos(r)-dy*Math.sin(r),cy+dx*Math.sin(r)+dy*Math.cos(r)];});
+const icoPoly=pts=>'M'+pts.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z';
+const icoArrow=[[17.5,17.5],[9,17.5],[9,15.6],[4.6,19],[9,22.4],[9,20.5],[17.5,20.5]];
+const ICONS={
+  recycle:[0,120,240].map(a=>icoP(icoPoly(icoRot(icoArrow,a,12,13.2)),'blue')).join(''),
+  megaphone:icoP('M3 9.5H8L18.5 4V20L8 14.5H3Z','red')+icoP('M5 14.5H8.5L9.5 19.5H6Z','red'),
+  dumbbell:icoP('M7 10.5H17V13.5H7Z','grey')+icoP('M2.5 6.5H7.5V17.5H2.5Z','grey')+icoP('M16.5 6.5H21.5V17.5H16.5Z','grey'),
+  napkin:icoP('M2.5 6.5H21.5L12 19.5Z','white'),
+  plate:icoP('M12 3A9 9 0 1 1 11.99 3Z','white')+icoP('M12 7.5A4.5 4.5 0 1 1 11.99 7.5Z','white'),
+  pop:icoP('M7 3.5H17V20.5H7Z','red')+`<path d="M7 7H17M7 17H17" stroke="${ICO_O}" stroke-width="1.4"/>`,
+  broom:icoP('M17.5 2L20.5 4.5L13 12.5L10.5 10Z','yellow')+icoP('M9.5 10.5L13.5 14L9 21.5H2.5V15.5Z','yellow'),
+  clock:icoP('M12 3A9 9 0 1 1 11.99 3Z','white')+`<path d="M12 7V12.5H16" fill="none" stroke="${ICO_O}" stroke-width="1.8" stroke-linecap="round"/>`,
+  sunny:icoL('M12 1.5V4.5M12 19.5V22.5M1.5 12H4.5M19.5 12H22.5M4.6 4.6L6.7 6.7M17.3 17.3L19.4 19.4M4.6 19.4L6.7 17.3M17.3 6.7L19.4 4.6','yellow')+icoP('M12 6.5A5.5 5.5 0 1 1 11.99 6.5Z','yellow'),
+  cloudy:icoP('M6.5 18.5A4 4 0 0 1 6 10.6A5.5 5.5 0 0 1 16.6 9A4.5 4.5 0 0 1 17.5 18.5Z','grey'),
+  rain:icoP('M2.5 12.5A9.5 9.5 0 0 1 21.5 12.5Z','blue')+icoL('M12 12.5V19.5A2 2 0 0 1 8 19.5','blue'),
+  cold:icoL('M12 2.5V21.5M3.8 7.3L20.2 16.7M3.8 16.7L20.2 7.3','sky')
 };
-PIX.broom=[
-    '.........o',
-    '........ko',
-    '.......ko.',
-    '......ko..',
-    '..oooko...',
-    '.oyyyyo...',
-    'oyyyyyo...',
-    'oyyyyo....',
-    'oyyyo.....',
-    '.ooo......'];
-PIX.napkin=[
-    'oooooooooo',
-    'owwwwwwwoo',
-    'owwwwwwogo',
-    'owwwwwwogo',
-    'owwwwwwogo',
-    'owwwwwwogo',
-    'owwwwwwogo',
-    'owwwwwwogo',
-    'oooooooooo'];
-PIX.plate=[
-    '...oooo...',
-    '.oowwwwoo.',
-    '.owwggwwo.',
-    'owwgwwgwwo',
-    'owwgwwgwwo',
-    '.owwggwwo.',
-    '.oowwwwoo.',
-    '...oooo...'];
-PIX.pop=[
-    '.oooooo.',
-    'oggggggo',
-    'orrrrrro',
-    'orwwrrro',
-    'orwwrrro',
-    'orrrrrro',
-    'orrrrrro',
-    'oggggggo',
-    '.oooooo.'];
-PIX.clock=[
-    '..oooooo..',
-    '.owwwwwwo.',
-    'owwwwowwwo',
-    'owwwwowwwo',
-    'owwwwowwwo',
-    'owwwwooowo',
-    'owwwwwwwwo',
-    '.owwwwwwo.',
-    '..oooooo..'];
-PIX.hot=PIX.sunny;
-function pix(name,title){const g=PIX[name];if(!g)return'';const w=Math.max(...g.map(r=>r.length)),h=g.length;let r='';g.forEach((row,j)=>[...row].forEach((v,i)=>{if(PIX_COL[v])r+=`<rect x="${i}" y="${j}" width="1" height="1" fill="${PIX_COL[v]}"/>`;}));return`<svg class="pix" viewBox="0 0 ${w} ${h}" width="${w*2}" height="${h*2}" shape-rendering="crispEdges" ${title?`role="img" aria-label="${title}"`:'aria-hidden="true"'}>${r}</svg>`;}
+ICONS.hot=ICONS.sunny;
+function pix(name,title){const g=ICONS[name];if(!g)return'';return`<svg class="pix" viewBox="0 0 24 24" width="24" height="24" ${title?`role="img" aria-label="${title}"`:'aria-hidden="true"'}>${g}</svg>`;}
 function stars(r){const n=Math.round(r/20);return'★'.repeat(n)+'☆'.repeat(5-n);}
 function header(){
   $('dayLabel').textContent=`Day ${Math.min(run.day,CFG.days)} of ${CFG.days}`;
@@ -775,16 +675,16 @@ function renderPrep(){
   const cleanJob=JOBS.find(j=>j.id==='clean');
   const qtyCell=(n,label,lvl)=>`<b class="qty ${U(lvl)}">${n}<small>${label}</small></b>`;
   // icon: coloured when the action is done or can be done, grey otherwise. warn: something needs attention.
-  const row=({icon,on,done,warn},title,detail,btn,qty)=>`<div class="check ${warn?'warn':''} ${qty?'hasq':''}"><span class="ic ${on||done?'':'off'}">${pix(icon)}${done?'<span class="tick">✓</span>':''}</span><span><b>${title}</b><small>${detail}</small></span>${qty||''}${btn||''}</div>`;
+  const row=({icon,on,done,warn},title,detail,btn,qty)=>`<div class="check ${warn?'warn':''} ${qty?'hasq':''}"><span class="ic ${(on||done)&&!warn?'':'off'}">${pix(icon)}${done?'<span class="tick">✓</span>':''}</span><span><b>${title}</b><small>${detail}</small></span>${qty||''}${btn||''}</div>`;
   const can=id=>{const j=JOBS.find(x=>x.id===id);return !t.jobs[id]&&t.hours>=1&&run.cash>=j.cost&&!(id==='practice'&&run.skill>=CFG.maxSkill)&&!(id==='clean'&&run.clean>=100)&&!(id==='redeem'&&!run.cans);};
   const pop=Sim.have(run,'pop'),spop=stockOf('pop'),pcNow=Sim.popChance(run,fc),needPop=hi(vis*ch*pcNow);
   const job=(id,label)=>t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${can(id)?'':'disabled'}>${label}</button>`;
   $('checks').innerHTML=
-    row({icon:'broom',on:can('clean'),done:!!t.jobs.clean,warn:run.clean<80},`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1h'))+
-    row({icon:'napkin',on:run.cash>=s.cost,warn:nap<needNap},`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
-    row({icon:'plate',on:run.cash>=sp.cost,warn:plates<needNap},`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
-    row({icon:'pop',on:run.cash>=spop.cost,warn:pop<lo(vis*ch*pcNow)},`<span class="${U(Math.min(2,supplyLvl(pop,needPop)))}">Cans of pop</span>`,`1 per pop sold, ${money(CFG.pop.price)} each. Likely today: ${lo(vis*ch*pcNow)}–${needPop}. Never goes bad.`,`<button class="btn" data-buy="pop" ${run.cash<spop.cost?'disabled':''}>Buy ${spop.pack} · ${money(spop.cost)}</button>`,qtyCell(pop,'in stock',Math.min(2,supplyLvl(pop,needPop))))+
-    row({icon:'clock',on:old.length>0,warn:old.length>0},old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
+    row({icon:'broom',on:true,done:!!t.jobs.clean,warn:run.clean<80},`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1h'))+
+    row({icon:'napkin',on:true,warn:nap<needNap},`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
+    row({icon:'plate',on:true,warn:plates<needNap},`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
+    row({icon:'pop',on:true,warn:pop<lo(vis*ch*pcNow)},`<span class="${U(Math.min(2,supplyLvl(pop,needPop)))}">Cans of pop</span>`,`1 per pop sold, ${money(CFG.pop.price)} each. Likely today: ${lo(vis*ch*pcNow)}–${needPop}. Never goes bad.`,`<button class="btn" data-buy="pop" ${run.cash<spop.cost?'disabled':''}>Buy ${spop.pack} · ${money(spop.cost)}</button>`,qtyCell(pop,'in stock',Math.min(2,supplyLvl(pop,needPop))))+
+    row({icon:'clock',on:true,warn:old.length>0},old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
     row({icon:'recycle',on:can('redeem'),done:!!t.jobs.redeem},`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (can drive, '+recNow+'×)':`. A can drive event pays ${PLANNED.find(p=>p.id==='candrive').recycle}× on the day it happens`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1h'),qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
     row({icon:'megaphone',on:can('flyers'),done:!!t.jobs.flyers},'Hand out flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1h'))+
     row({icon:'dumbbell',on:can('practice'),done:!!t.jobs.practice},`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'));
@@ -853,10 +753,11 @@ let nbPick=[],nbMsg='';
 function showNotebook(){
   const tops=STOCK.filter(x=>x.top&&Sim.unlocked(run,x.id));
   const key=nbPick.length?Sim.comboKey(nbPick):'',tried=key&&run.tried.includes(key);
-  const short=nbPick.filter(id=>!has(run.inv,id));
+  const short=nbPick.length?['flour','sauce','cheese',...nbPick].filter(id=>!has(run.inv,id)):[];
   const h=`<h2>Recipe book</h2>
-  <p>Find recipes by testing topping combos, in any order. A test uses 1 of each chosen topping from the stockroom. A combo that isn't a recipe is remembered and never charged again. A specialty sells for your base price plus its premium, brings a few more visitors and keeps customers happier.</p>
+  <p>Find recipes by testing topping combos, in any order. A test bakes one test pie: it uses 1 flour, 1 sauce and 1 cheese plus 1 of each chosen topping from the stockroom. A combo that isn't a recipe is remembered and never charged again. A specialty sells for your base price plus its premium, brings a few more visitors and keeps customers happier.</p>
   <h3 style="margin:10px 0 0">Test a combo <small style="font-weight:400;color:var(--sub)">(pick 1 to 3)</small></h3>
+  <p class="hint">Base in stock: ${['flour','sauce','cheese'].map(id=>`${stockOf(id).name.toLowerCase()} ${Sim.have(run,id)}`).join(' · ')}</p>
   ${tops.length?`<div class="chips">${tops.map(x=>{const on=nbPick.includes(x.id),n=Sim.have(run,x.id);return`<button class="chip ${on?'on':''}" data-pick="${x.id}" ${!on&&nbPick.length>=3?'disabled':''}>${x.name} <small>(${n})</small></button>`;}).join('')}</div>
   <div class="testline"><button class="btn" id="nbTest" ${!nbPick.length||tried||short.length?'disabled':''}>Test ${nbPick.length?nbPick.map(id=>stockOf(id).name).join(' + '):'combo'}</button><span class="testmsg">${nbMsg||(tried?'Already tried: not a recipe.':short.length?`Need ${short.map(id=>stockOf(id).name.toLowerCase()).join(', ')} in stock.`:'')}</span></div>`
   :'<p class="hint">Unlock a topping in the stockroom first.</p>'}
@@ -868,7 +769,7 @@ function showNotebook(){
   $('card').innerHTML=h;$('overlay').hidden=false;
   $('card').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;nbPick=nbPick.includes(id)?nbPick.filter(x=>x!==id):[...nbPick,id];nbMsg='';showNotebook();});
   if($('nbTest'))$('nbTest').onclick=()=>{const r=Sim.testRecipe(run,nbPick);
-    if(r.err)nbMsg=r.err;else if(r.found){nbMsg=`Found: ${r.recipe.name} (+${money(r.recipe.bonus)}).${run.menu.includes(r.recipe.id)?' Added to the menu.':''}`;sfx('coin');nbPick=[];}else nbMsg='Not a recipe. Toppings used.';
+    if(r.err)nbMsg=r.err;else if(r.found){nbMsg=`Found: ${r.recipe.name} (+${money(r.recipe.bonus)}).${run.menu.includes(r.recipe.id)?' Added to the menu.':''}`;sfx('coin');nbPick=[];}else nbMsg='Not a recipe. The test pie used 1 flour, sauce and cheese plus the toppings.';
     save();showNotebook();};
   $('closeNb').onclick=()=>{$('overlay').hidden=true;nbPick=[];nbMsg='';renderPrep();};
 }
