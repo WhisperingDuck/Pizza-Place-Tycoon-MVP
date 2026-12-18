@@ -131,6 +131,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .phases{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0;padding:10px 0;border-top:1px dashed #a6aa88;border-bottom:1px dashed #a6aa88}
 .phases dt{font-weight:700}.phases dd{margin:0}
 .recy{color:#2f6fa8!important;font-size:1.25em;line-height:1;vertical-align:-1px}
+.sum .step span{font-weight:700}
 /* Column bands: value columns get a faint tint so columns read apart at a glance. Used across the UI. */
 :root{--colA:#e4ddbd;--colB:#e9e3c6}
 .shead{padding-bottom:0;align-items:stretch;white-space:nowrap}.shead span{padding:3px 0}
@@ -185,7 +186,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
      <h3><i>4</i> Price and menu</h3>
      <div class="pricerow"><div><label>Base price</label><small id="going"></small></div><div class="step"><button class="btn sq" data-price="-25" aria-label="Lower price">−</button><b id="vPrice"></b><button class="btn sq" data-price="25" aria-label="Raise price">+</button></div></div>
      <div id="menu"></div>
-     <div class="sum board" id="board"></div>
      <div id="mix"></div>
     </div>
    </section>
@@ -652,9 +652,6 @@ function renderPrep(){
   const nr=Sim.nextRecipe(run),ns=Sim.nextSlot(run);
   m+=`<p class="hint">${nr?`Next recipe: ${nr.name} at ${nr.at} slices sold (${run.sold} so far). `:''}${ns?`Another menu slot at ${ns}.`:''} <button class="link" id="notebook">Recipe book</button></p>`;
   $('menu').innerHTML=m;
-  const fs=Sim.factors(run,fc).filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004);
-  $('board').innerHTML=`<div class="tot"><span>Buy chance</span><b>${Math.round(ch*100)}%</b></div>
-   <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>`;
   // Pop: a slice buyer may add one.
   const pc=Sim.popChance(run,fc);
   // Auto-run bake mix.
@@ -667,9 +664,10 @@ function renderPrep(){
   const lb=lo(vis*ch),hb=hi(vis*ch);
   $('visitors').innerHTML=`<div class="tot"><span>Expected visitors</span><b>${lo(vis)}–${hi(vis)}</b></div>
    <div class="factors">${vparts.map(([k,v],j)=>`<span>${k}</span><span class="${j&&v<1?'neg':'pos'}">${j===0?Math.round(v)+' people':(v>=1?'+':'−')+Math.round(Math.abs(v-1)*100)+'%'}</span>`).join('')}</div>
-   <div class="tot"><span>Likely buyers <small>(× ${Math.round(ch*100)}% buy chance)</small></span><b>${lb}–${hb}</b></div>
-   <div><span>Likely pops <small>(× ${Math.round(pc*100)}% pop chance)</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
-   <div class="factors">${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>`<span>${j?k:'Pop chance, starting point'}</span><span class="${j&&v<0?'neg':'pos'}">${j?sgn(v):Math.round(v*100)+'%'}</span>`).join('')}</div>
+   <div class="tot step"><span>× Buy chance</span><b>${Math.round(ch*100)}%</b></div>
+   <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${Sim.factors(run,fc).filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
+   <div class="tot step"><span>= Likely buyers</span><b>${lb}–${hb}</b></div>
+   <div><span>Likely pops <small>(${Math.round(pc*100)}% of buyers: ${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>j?k.split(' (')[0].toLowerCase()+' '+sgn(v):Math.round(v*100)+'%').join(', ')})</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}`;
   const ready=pies>0;
   $('open').disabled=!ready;
