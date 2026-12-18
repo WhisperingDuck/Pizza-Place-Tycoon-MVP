@@ -106,6 +106,8 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .unlock{margin-top:10px;padding:8px 10px;background:#faf4d9;border:1px solid #bbb69b}.unlock small{display:block;color:var(--sub);font-size:11px;margin:2px 0 6px}.ulist{display:flex;flex-wrap:wrap;gap:6px}.ulist .btn{font-size:12px;padding:5px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font:inherit;font-size:13px;padding:6px 10px;border:1px solid #8f9378;background:#faf4d9;cursor:pointer}.chip.on{background:#3f5a43;color:#fff5cf;border-color:#263b2e}.chip:disabled{opacity:.45;cursor:default}.chip small{opacity:.8}
 .testline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.testmsg{font-size:13px;min-height:1.3em}.tried{font-size:12px;color:var(--sub);margin:4px 0 10px}
+.dodbox{margin:10px 0;border:1px solid #bbb69b;background:#faf4d9;padding:6px 10px}.dod{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px 92px;gap:6px;font-size:13px;padding:2px 0;align-items:center}.dod>span:nth-child(2),.dod>span:nth-child(3),.dod>b{text-align:right}.dod>span:nth-child(3){background:var(--colA);padding:0 6px}.dod>b{font-size:12px}.dod.head{font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:2px}
+@media(max-width:820px){.dod{grid-template-columns:minmax(0,1fr) 58px 58px 70px;font-size:12px}}
 .recipes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rec{border:1px dashed #a3aa8e;padding:6px 8px}.rec small{display:block;color:var(--sub);font-size:12px}.rec.known{border-style:solid;background:#faf4d9}
 @media(max-width:820px){.recipes{grid-template-columns:1fr}}
@@ -602,7 +604,8 @@ const Sim={
     if(this.slots(run)>before.slots)unlocks.push('a new menu slot');
     for(const id of run.known)if(id!=='plain'&&!run.menu.includes(id)&&run.menu.length<this.slots(run)){run.menu.push(id);if(run.mix[id]==null)run.mix[id]=1;}
     const redeemed=run.today&&run.today.redeemed?run.today.redeemed.cash:0;
-    run.history.push({day:run.day,net:res.revenue+res.popRevenue+res.tips+redeemed-(run.spent||0),sold:res.c.bought,pops:res.c.pops,rep:run.rep});
+    run.history.push({day:run.day,net:res.revenue+res.popRevenue+res.tips+redeemed-(run.spent||0),sold:res.c.bought,pops:res.c.pops,rep:run.rep,
+      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0),clean:run.clean,cash:run.cash});
     run.spent=0;run.day++;
     return{spoiled,unlocks,canDirt};
   }
@@ -752,6 +755,16 @@ document.addEventListener('change',e=>{
   const s=e.target.closest('select[data-slot]');if(!s)return;
   const i=+s.dataset.slot;const menu=Sim.menu(run);menu[i]=s.value;run.menu=menu.filter(Boolean);if(s.value&&run.mix[s.value]==null)run.mix[s.value]=1;save();renderPrep();
 });
+
+// Day over day: today against yesterday, from run.history.
+function dayOverDay(){
+  const h=run.history,t=h[h.length-1],y=h[h.length-2];if(!t||!y)return'';
+  const rows=[['Visitors','visitors',1],['Slices sold','sold',1],['Pops sold','pops',1],['Sales','revenue',1,true],['Net for the day','net',1,true],['Happy customers','happy',1],['Lost (gave up or line full)','lost',-1],['Reputation','rep',1],['Cleanliness','clean',1],['Cash','cash',1,true]];
+  const f=(v,m)=>v==null?'–':m?money(v):Math.round(v);
+  const body=rows.filter(([,k])=>t[k]!=null).map(([label,k,dir,m])=>{const a=y[k],b=t[k];const d=a==null?null:b-a;const good=d==null||Math.abs(d)<0.5?null:d*dir>0;
+    return`<div class="dod"><span>${label}</span><span>${f(a,m)}</span><span>${f(b,m)}</span><b class="${good==null?'':good?'pos':'neg'}">${d==null?'':Math.abs(d)<0.5?'same':(d>0?'▲ ':'▼ ')+(m?money(Math.abs(d)):Math.round(Math.abs(d)))}</b></div>`;}).join('');
+  return`<div class="dodbox"><div class="dod head"><span>Compared with yesterday</span><span>Day ${y.day}</span><span>Day ${t.day}</span><span>Change</span></div>${body}</div>`;
+}
 
 // ---- Recipe notebook ----
 let nbPick=[],nbMsg='';
@@ -930,6 +943,7 @@ function closeDay(){
   <p>${pix(res.act.wx.id)} ${res.act.wx.name}${res.fc.planned?' · '+res.fc.planned.name:''}${res.surprise?' · '+res.surprise.text.split(/[.!…]/)[0].toLowerCase():''} · ${res.arrived} visitors</p>
   <div class="why">${bars.map(([l,v,col])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b></div>`).join('')}</div>
   <div class="faces">${facesRow(c)}</div>
+  ${dayOverDay()}
   ${st.unlocks.length?`<div class="tip" style="background:#cfe3b8;border-color:#5f8d5a">Unlocked: ${st.unlocks.join(', ')}</div>`:''}
   <div class="receipt">
    ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No slices sold</span><b>$0.00</b></div>'}
