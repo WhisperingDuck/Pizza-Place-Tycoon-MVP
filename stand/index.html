@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid #c96622;outline-offset:2px}
 .prep>section+section{border-left:1px solid var(--line);padding-left:18px}
 h3{margin:0 0 10px;font-size:16px}
 .fc{background:#faf4d9;border:1px solid #bbb69b;padding:10px 12px}
-.fc .wx{font-size:22px;font-weight:700}.fc p{margin:6px 0 0;font-size:13px}
+.fc .wx{font-size:22px;font-weight:700}.wxfx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.wxfx div{background:var(--colA);padding:5px 8px}.wxfx small{display:block;font-size:11px;color:var(--sub)}.wxfx b{font-size:16px}.fc p{margin:6px 0 0;font-size:13px}
 .fc .ev{border-top:1px dashed #a6aa88;margin-top:8px;padding-top:8px;font-weight:700;color:#7a3b24}
 .mline{display:grid;grid-template-columns:minmax(6em,1fr) auto auto;gap:6px 12px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line)}.mline .name{font-weight:700}.mline .name small{display:block;font-weight:400;color:var(--sub);font-size:11px}.mline .step b{min-width:2.6em;font-size:16px}.mline .price b{min-width:3.8em}.mline .note{grid-column:1/-1;margin:0}.mline.off .name{opacity:.6}.mhead{display:grid;grid-template-columns:minmax(6em,1fr) auto auto;gap:12px;font-size:11px;color:var(--sub);font-weight:700}.mhead span:nth-child(2){width:8.6em;text-align:center}.mhead span:nth-child(3){width:10em;text-align:center}
 .choice{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dotted var(--line)}
@@ -242,7 +242,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 const CFG={
   days:14, goal:75000, startCash:4000, startRep:20, saveKey:'ppt.stand.v3',
   slicesPerBatch:8, priceMin:100, priceMax:800, startPrice:300, refPrice:300,
-  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2, forecastSure:0.7,
+  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2,
   speeds:[1,2,4],
   visitors:{base:16, perRep:0.12, sign:1.15, flyers:1.25},
   buy:{base:0.50, perRep:0.003, refRep:20, perSpecial:0.03, napkins:0.04, plates:0.03, perSkill:0.01, min:0.05, max:0.95},
@@ -359,10 +359,9 @@ const Sim={
     const wx=pickW(R,WEATHER),temp=Math.round(wx.t[0]+R()*(wx.t[1]-wx.t[0]));
     let planned=R()<0.3&&run.day>1?pickW(R,PLANNED):null;
     // The forecast can be wrong, and every crowd is a little different.
-    const sure=Math.round((CFG.forecastSure+(R()-0.5)*0.3)*10)/10;
-    const i=WEATHER.indexOf(wx),actual=R()<sure?wx:WEATHER[clamp(i+(R()<0.5?-1:1),0,WEATHER.length-1)];
+    const actual=wx; // the forecast is always right
     const swing=0.75+R()*0.55;
-    return{wx,temp,planned,sure,actual,swing};
+    return{wx,temp,planned,actual,swing};
   },
   // ---- stock ----
   fresh(run,s){return s.fresh+(s.cold&&run.ups.includes('fridge')?CFG.fridgeDays:0);},
@@ -626,17 +625,14 @@ const PIX={
     '.o.oorrrro',
     '.o...oorro',
     '.oo....oo.'],
-  arm:[
-    '.oooo......',
-    'osssso.....',
-    'osssso.....',
-    '.osso......',
-    '.osso..ooo.',
-    '.osso.ossso',
-    '.ossoosssso',
-    '.osssssssso',
-    '..osssssso.',
-    '...oooooo..'],
+  dumbbell:[
+    '.ooo.....ooo.',
+    'ogggo...ogggo',
+    'ogggooooogggo',
+    'ogggwwwwwgggo',
+    'ogggooooogggo',
+    'ogggo...ogggo',
+    '.ooo.....ooo.'],
   recycle:[
     '...ooo...',
     'ooooooooo',
@@ -763,9 +759,9 @@ function renderPrep(){
   const vis=Sim.visitors(run,fc),ch=Sim.buyChance(run,fc);
   const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
   // 1. The day: weather, events and who's coming.
-  const i=WEATHER.indexOf(fc.wx),alt=[WEATHER[i-1],WEATHER[i+1]].filter(Boolean).map(w=>w.name.toLowerCase()).join(' or ');
-  $('forecast').innerHTML=`<div class="wx">${pix(fc.wx.id)} ${fc.wx.name}, ${fc.temp}°</div><p>${[`Traffic ×${fc.wx.traffic}`,`buy chance ${sgn(fc.wx.buy)}`,`going rate ${fc.wx.rate<0?'−':'+'}${money(Math.abs(fc.wx.rate))}`,`pop chance ${sgn(fc.wx.pop)}`].join(' · ')}</p>
-   <p class="hint" style="margin-top:4px">Forecast is ${Math.round(fc.sure*100)}% sure. If it's wrong, expect ${alt}.</p>
+  const fx=(label,val,good)=>`<div><small>${label}</small><b class="${good==null?'':good?'pos':'neg'}">${val}</b></div>`;
+  $('forecast').innerHTML=`<div class="wx">${pix(fc.wx.id)} ${fc.wx.name}, ${fc.temp}°</div>
+   <div class="wxfx">${fx('Traffic','×'+fc.wx.traffic,fc.wx.traffic===1?null:fc.wx.traffic>1)}${fx('Buy chance',sgn(fc.wx.buy),fc.wx.buy?fc.wx.buy>0:null)}${fx('Going rate',(fc.wx.rate<0?'−':'+')+money(Math.abs(fc.wx.rate)),fc.wx.rate?fc.wx.rate>0:null)}</div>
    ${fc.planned?`<div class="ev">${fc.planned.name}<p style="font-weight:400;color:var(--ink)">${fc.planned.line}</p></div>`:''}`;
   const vparts=Sim.visitorParts(run,fc);
   // 2. Daily checks: each one is a small edge if you remember it.
@@ -787,7 +783,7 @@ function renderPrep(){
     row({icon:'clock',on:old.length>0,warn:old.length>0},old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
     row({icon:'recycle',on:can('redeem'),done:!!t.jobs.redeem},`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (can drive, '+recNow+'×)':`. A can drive event pays ${PLANNED.find(p=>p.id==='candrive').recycle}× on the day it happens`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1h'),qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
     row({icon:'megaphone',on:can('flyers'),done:!!t.jobs.flyers},'Hand out flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1h'))+
-    row({icon:'arm',on:can('practice'),done:!!t.jobs.practice},`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'));
+    row({icon:'dumbbell',on:can('practice'),done:!!t.jobs.practice},`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'));
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
   $('early').textContent=t.hours?`Unused hours mean opening early: ${t.hours} left = +${Math.round(CFG.earlyPerHour*t.hours*100)}% visitors.`:'No hours left. Time to open.';
   // 3. Stockroom: what you have, when it goes bad, buy more.
@@ -882,7 +878,6 @@ $('open').onclick=()=>{
   phase='open';paused=false;sprites=[];
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
-  if(res.act.wx.id!==res.fc.wx.id){banner(`The forecast was wrong: it's ${res.act.wx.name.toLowerCase()}.`);logLine(`Forecast said ${res.fc.wx.name.toLowerCase()}, it's ${res.act.wx.name.toLowerCase()}.`,true);}
   logLine('Open.');
   sfx('ding');renderControls();renderLive(true);header();
 };
