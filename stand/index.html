@@ -74,8 +74,8 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .check .dot{width:20px;height:20px;display:grid;place-items:center;font-weight:700;font-size:12px;border:1px solid}
 .check.opt .dot{border-color:var(--line)}.check.ok .dot{color:#2f6b32;border-color:#2f6b32}.check.warn .dot{color:#fff5cf;background:#b0612f;border-color:#8a4423}
 .check .btn{font-size:12px;padding:6px 8px;min-height:32px}.check .done{color:#2f6b32;font-weight:700;font-size:12px}
-.shead{display:grid;grid-template-columns:minmax(0,1fr) 48px 92px 112px;gap:8px;font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
-.srow{grid-template-columns:minmax(0,1fr) 48px 92px 112px!important}.shead span:nth-child(2){text-align:right}.srow .btn{width:100%;white-space:nowrap}.srow>span:nth-child(3){font-size:12px}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) 72px 88px 112px;gap:8px;font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
+.srow{grid-template-columns:minmax(0,1fr) 72px 88px 112px!important}.shead span:nth-child(2){text-align:right}.srow .btn{width:100%;white-space:nowrap}.srow>span:nth-child(3){font-size:12px}
 #canbake{margin-top:8px}
 .pricerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px dotted var(--line)}
 .pricerow label{font-weight:700}.pricerow small{display:block;font-size:11px;color:var(--sub)}
@@ -83,7 +83,7 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 #board{margin-top:8px}
 .openbar{display:grid;grid-template-columns:minmax(0,1fr) 16em;gap:16px;align-items:center;border-top:2px solid var(--ink);padding-top:12px}
 .openbar b{font-size:17px}.openbar small{display:block;font-size:12px;color:var(--sub)}.openbar .go{margin:0}
-@media(max-width:820px){.openbar{grid-template-columns:1fr}.shead{grid-template-columns:minmax(0,1fr) 42px 86px 104px}.srow{grid-template-columns:minmax(0,1fr) 42px 86px 104px!important}}
+@media(max-width:820px){.openbar{grid-template-columns:1fr}.shead{grid-template-columns:minmax(0,1fr) 66px 80px 104px}.srow{grid-template-columns:minmax(0,1fr) 66px 80px 104px!important}}
 .cleanrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:13px;font-weight:700}
 .sum small{font-weight:400;color:var(--sub);font-size:11px}
 .board .factors{display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:12px;color:var(--sub);padding:2px 0 4px 10px;border-left:2px solid #c9cdb0;margin:2px 0 4px}
@@ -124,9 +124,15 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .u1{color:#7d5a22!important}.u2{color:#9a4f1c!important;font-weight:700}.u3{color:#9d3b2b!important;font-weight:700}
 .srow>span.u1{background:#e8dcbc!important}.srow>span.u2{background:#ecd5b4!important}.srow>span.u3,.srow>b.u3{background:#eecbb0!important}
 .chip.u1{border-color:#c9a865}
+/* Quantity column on stand rows (supplies, cans) */
+.check.hasq{grid-template-columns:22px minmax(0,1fr) 64px auto}
+.check .qty{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--colA);font-size:18px;line-height:1}
+.check .qty small{font-size:10px;font-weight:400;color:var(--sub);margin-top:2px}
+.phases{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0;padding:10px 0;border-top:1px dashed #a6aa88;border-bottom:1px dashed #a6aa88}
+.phases dt{font-weight:700}.phases dd{margin:0}
 /* Column bands: value columns get a faint tint so columns read apart at a glance. Used across the UI. */
 :root{--colA:#e4ddbd;--colB:#e9e3c6}
-.shead{padding-bottom:0;align-items:stretch}.shead span{padding:3px 0}
+.shead{padding-bottom:0;align-items:stretch;white-space:nowrap}.shead span{padding:3px 0}
 .shead span:nth-child(2){background:var(--colA);padding:3px 6px;text-align:right}.shead span:nth-child(3){background:var(--colB);padding:3px 6px}
 .srow{padding:0!important;align-items:stretch!important}.srow .nm{padding:5px 0}
 .srow>b,.srow>span:nth-child(3){display:flex;align-items:center;padding:0 6px}
@@ -170,7 +176,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
    <section class="col">
     <div class="stepbox">
      <h3><i>3</i> Stock up</h3>
-     <div class="shead"><span>Item</span><span>Have</span><span>Goes bad</span><span></span></div>
+     <div class="shead"><span>Item</span><span>In stock</span><span>Goes bad</span><span></span></div>
      <div id="stock"></div>
      <div class="sum" id="canbake"></div>
     </div>
@@ -179,8 +185,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
      <div class="pricerow"><div><label>Base price</label><small id="going"></small></div><div class="step"><button class="btn sq" data-price="-25" aria-label="Lower price">−</button><b id="vPrice"></b><button class="btn sq" data-price="25" aria-label="Raise price">+</button></div></div>
      <div id="menu"></div>
      <div class="sum board" id="board"></div>
-     <div class="pricerow" style="margin-top:10px"><div><label>Pop price</label><small id="popNote"></small></div><div class="step"><button class="btn sq" data-pop="-25" aria-label="Lower pop price">−</button><b id="vPop"></b><button class="btn sq" data-pop="25" aria-label="Raise pop price">+</button></div></div>
-     <div class="sum board" id="popBoard"></div>
      <div id="mix"></div>
     </div>
    </section>
@@ -231,7 +235,7 @@ const CFG={
   buy:{base:0.50, perRep:0.003, refRep:20, perSpecial:0.03, napkins:0.04, plates:0.03, perSkill:0.01, min:0.05, max:0.95},
   price:{over:0.30, under:0.12}, // buy chance change per $1 above / below the going rate
   // A customer who buys a slice may add a pop. Weather adds to this (WEATHER.pop).
-  pop:{base:0.40, refPrice:100, startPrice:100, priceMin:25, priceMax:300, over:0.30, under:0.12, min:0.05, max:0.95},
+  pop:{base:0.40, price:100, min:0.05, max:0.95}, // pop always sells at this price
   // A customer whose slice isn't on the counter: chance they take another type right away, or after running out of patience.
   switchOnArrival:0.4, switchAfterWait:0.6,
   mood:{delight:0.12, perRep:0.001, perSkill:0.02, bargain:0.08, fast:0.05, disgust:0.03, stale:0.2, fallback:0.1, dirty:0.05},
@@ -326,13 +330,13 @@ const Sim={
   newRun(seed){
     const inv={};for(const s of STOCK)inv[s.id]=[];
     return{seed:seed??Math.floor(Math.random()*1e9),day:1,cash:CFG.startCash,rep:CFG.startRep,sold:0,inv,ups:[],
-      known:RECIPES.filter(r=>r.at<=0).map(r=>r.id),menu:['pepperoni'],price:CFG.startPrice,popPrice:CFG.pop.startPrice,
+      known:RECIPES.filter(r=>r.at<=0).map(r=>r.id),menu:['pepperoni'],price:CFG.startPrice,popPrice:CFG.pop.price,
       mix:{plain:1,pepperoni:1},cans:0,clean:100,skill:0,history:[]};
   },
   // Fill in fields an older v3 save may not have.
   migrate(r){
     for(const s of STOCK)if(!r.inv[s.id])r.inv[s.id]=[];
-    if(r.clean==null)r.clean=100;if(r.popPrice==null)r.popPrice=CFG.pop.startPrice;if(!r.mix)r.mix={plain:1,pepperoni:1};if(r.cans==null)r.cans=0;if(r.skill==null)r.skill=0;
+    if(r.clean==null)r.clean=100;r.popPrice=CFG.pop.price;if(!r.mix)r.mix={plain:1,pepperoni:1};if(r.cans==null)r.cans=0;if(r.skill==null)r.skill=0;
     for(const x of RECIPES)if(x.at<=r.sold&&!r.known.includes(x.id))r.known.push(x.id);
     return r;
   },
@@ -417,8 +421,7 @@ const Sim={
     return f;
   },
   buyChance(run,fc,live){return clamp(this.factors(run,fc,live).reduce((a,[,v])=>a+v,0),CFG.buy.min,CFG.buy.max);},
-  popFactors(run,fc){const d=(CFG.pop.refPrice-run.popPrice)/100;
-    return[['Base',CFG.pop.base],[`Weather (${fc.wx.name.toLowerCase()})`,fc.wx.pop],[`Price vs ${money(CFG.pop.refPrice)}`,d>=0?d*CFG.pop.under:d*CFG.pop.over]];},
+  popFactors(run,fc){return[['Base',CFG.pop.base],[`Weather (${fc.wx.name.toLowerCase()})`,fc.wx.pop]];},
   popChance(run,fc){return clamp(this.popFactors(run,fc).reduce((a,[,v])=>a+v,0),CFG.pop.min,CFG.pop.max);},
   orderWeights(run,fc){const fans=fc.planned&&fc.planned.fans;return[{id:'plain',w:1},...this.menu(run).map(id=>({id,w:2*(fans&&recipeOf(id).tops.includes(fans)?2:1)}))];},
   lineSpots(run){return CFG.lineSpots+(run.ups.includes('bench')?CFG.benchSpots:0);},
@@ -614,15 +617,16 @@ function renderPrep(){
   const recDay=Sim.nextScheduled(run,'recycling'),recNow=fc.planned&&fc.planned.recycle,canDirt=Math.floor(run.cans/CFG.recycle.dirtPer);
   const old=STOCK.map(x=>[x,Sim.staleSoon(run,x.id)]).filter(([x,q])=>q>0&&x.fresh<99);
   const cleanJob=JOBS.find(j=>j.id==='clean');
-  const row=(ok,title,detail,btn,opt)=>`<div class="check ${ok?'ok':opt?'opt':'warn'}"><span class="dot">${ok?'✓':opt?'':'!'}</span><span><b>${title}</b><small>${detail}</small></span>${btn||''}</div>`;
+  const qtyCell=(n,label,lvl)=>`<b class="qty ${U(lvl)}">${n}<small>${label}</small></b>`;
+  const row=(ok,title,detail,btn,opt,qty)=>`<div class="check ${ok?'ok':opt?'opt':'warn'} ${qty?'hasq':''}"><span class="dot">${ok?'✓':opt?'':'!'}</span><span><b>${title}</b><small>${detail}</small></span>${qty||''}${btn||''}</div>`;
   const job=(id,label)=>{const j=JOBS.find(x=>x.id===id);return t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${t.hours<1||run.cash<j.cost||(id==='practice'&&run.skill>=CFG.maxSkill)||(id==='clean'&&run.clean>=100)||(id==='redeem'&&!run.cans)?'disabled':''}>${label}</button>`;};
   $('checks').innerHTML=
     row(run.clean>=80,`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1 hour'))+
-    row(nap>=needNap,`<span class="${U(supplyLvl(nap,needNap))}">Napkins: ${nap}</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`)+
-    row(plates>=needNap,`<span class="${U(supplyLvl(plates,needNap))}">Plates: ${plates}</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`)+
+    row(nap>=needNap,`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,false,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
+    row(plates>=needNap,`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,false,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
     row(!old.length,old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
-    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans held: ${run.cans}</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true)+
-    row(!!t.jobs.flyers,'Flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1 hour'),true)+
+    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected ♻︎</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
+    row(!!t.jobs.flyers,'Hand out flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1 hour'),true)+
     row(run.skill>=CFG.maxSkill,`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1 hour'),true);
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
   $('early').textContent=t.hours?`Unused hours mean opening early: ${t.hours} left = +${Math.round(CFG.earlyPerHour*t.hours*100)}% visitors.`:'No hours left. Time to open.';
@@ -634,11 +638,11 @@ function renderPrep(){
     (nextAt!=null?`<p class="hint">Next: ${nextTops.map(x=>x.name).join(', ')} at ${nextAt} sold</p>`:'');
   const items=['plain',...Sim.menu(run)];
   const maxPies=Sim.piesPossible(run.inv,'plain');
-  $('canbake').innerHTML=`<div class="tot"><span>Stock bakes</span><b class="${maxPies?'':'neg'}">${maxPies} pie${maxPies===1?'':'s'}</b></div>`+
+  $('canbake').innerHTML=`<div class="tot"><span>Stock bakes</span><b class="${maxPies?'':'u3'}">${maxPies} pie${maxPies===1?'':'s'} (${maxPies*CFG.slicesPerBatch} slices)</b></div>`+
     items.slice(1).map(id=>{const n=Sim.piesPossible(run.inv,id);return`<div class="cov"><span>${recipeOf(id).name}</span><span class="${n?'ok':'low'}">up to ${n}</span></div>`}).join('');
   // 4. Price and menu, with the buy chance they produce.
   $('vPrice').textContent=money(run.price);
-  $('going').textContent=`Going rate today ${money(going)}. `+(run.price>going?`You're ${money(run.price-going)} over: −30% buy chance per $1.`:run.price<going?`You're ${money(going-run.price)} under: +12% buy chance per $1.`:`You're right on it.`);
+  $('going').textContent=`Going rate today ${money(going)}. `+(run.price>going?`You're ${money(run.price-going)} over: −30% buy chance per $1.`:run.price<going?`You're ${money(going-run.price)} under: +12% buy chance per $1.`:'');
   const slots=Sim.slots(run),menu=Sim.menu(run),known=run.known.filter(id=>id!=='plain');
   let m=`<div class="mrow"><span>Plain Slice</span><b>${money(run.price)}</b></div>`;
   for(let k=0;k<slots;k++){const id=menu[k];
@@ -651,10 +655,6 @@ function renderPrep(){
    <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>`;
   // Pop: a slice buyer may add one.
   const pc=Sim.popChance(run,fc);
-  $('vPop').textContent=money(run.popPrice);
-  $('popNote').textContent=`Pop is offered to each slice buyer. ${Sim.have(run,'pop')} cans in stock.`;
-  $('popBoard').innerHTML=`<div class="tot"><span>Pop chance per slice sold</span><b>${Math.round(pc*100)}%</b></div>
-   <div class="factors">${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>`<span>${j?k:'Starting point'}</span><span class="${j&&v<0?'neg':'pos'}">${j?sgn(v):Math.round(v*100)+'%'}</span>`).join('')}</div>`;
   // Auto-run bake mix.
   const order=Sim.mixOrder(run);
   $('mix').innerHTML=`<div class="mixbox"><b>Auto-run bake mix</b><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
@@ -666,7 +666,8 @@ function renderPrep(){
   $('visitors').innerHTML=`<div class="tot"><span>Expected visitors</span><b>${lo(vis)}–${hi(vis)}</b></div>
    <div class="factors">${vparts.map(([k,v],j)=>`<span>${k}</span><span class="${j&&v<1?'neg':'pos'}">${j===0?Math.round(v)+' people':(v>=1?'+':'−')+Math.round(Math.abs(v-1)*100)+'%'}</span>`).join('')}</div>
    <div class="tot"><span>Likely buyers <small>(× ${Math.round(ch*100)}% buy chance)</small></span><b>${lb}–${hb}</b></div>
-   <div><span>Likely pops <small>(× ${Math.round(pc*100)}% pop chance)</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
+   <div><span>Likely pops at ${money(CFG.pop.price)} <small>(× ${Math.round(pc*100)}% pop chance)</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
+   <div class="factors">${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>`<span>${j?k:'Pop chance, starting point'}</span><span class="${j&&v<0?'neg':'pos'}">${j?sgn(v):Math.round(v*100)+'%'}</span>`).join('')}</div>
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}
    <p class="hint">Crowds swing about 25% either way from this.</p>`;
   const ready=pies>0;
@@ -680,7 +681,6 @@ document.addEventListener('click',e=>{
   if(b.dataset.job){const err=Sim.doJob(run,b.dataset.job);if(!err){sfx('coin');save();renderPrep();}}
   if(b.id==='notebook')showNotebook();
   if(b.dataset.price){run.price=clamp(run.price+ +b.dataset.price,CFG.priceMin,CFG.priceMax);save();renderPrep();}
-  if(b.dataset.pop){run.popPrice=clamp(run.popPrice+ +b.dataset.pop,CFG.pop.priceMin,CFG.pop.priceMax);save();renderPrep();}
   if(b.dataset.mix){run.mix[b.dataset.mix]=clamp((run.mix[b.dataset.mix]||0)+ +b.dataset.d,0,4);save();renderPrep();}
 });
 document.addEventListener('change',e=>{
@@ -863,7 +863,7 @@ function closeDay(){
    ${spoiled?`<div class="neg"><span>Stale, tossed tonight</span><b>${spoiled}</b></div>`:''}
    <div><span>Reputation</span><b class="${dRep<0?'neg':'pos'}">${Math.round(before.rep)} → ${Math.round(run.rep)} (${dRep>=0?'+':''}${Math.round(dRep*10)/10})</b></div>
    <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})${st.canDirt?` · −${st.canDirt} from cans`:''}</b></div>
-   <div><span>Cans held</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
+   <div><span>Cans collected ♻︎</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.nextRecipe(run)?` · ${Sim.nextRecipe(run).name} at ${Sim.nextRecipe(run).at}`:''}</b></div>
   </div>`;
   if(finished){
@@ -979,10 +979,12 @@ function sfx(kind){
 
 function welcome(){
   $('card').innerHTML=`<h2>Welcome to the stand</h2>
-  <p>Each day has two halves.</p>
-  <div class="receipt"><div><span><b>Morning.</b> Four steps, top to bottom: read the day, do your checks, stock up, set your price and menu.</span></div>
-  <div style="margin-top:6px"><span><b>Open.</b> Bake pies while customers come by. Pause any time and set a pie, or turn on auto-run.</span></div>
-  <div style="margin-top:6px"><span><b>Night.</b> See the tally, then buy equipment.</span></div></div>
+  <p>Each day has three parts.</p>
+  <dl class="phases">
+   <dt>Morning</dt><dd>Read the day, look over the stand, stock up, set your price and menu.</dd>
+   <dt>Open</dt><dd>Bake pies while customers come by. Pause any time to set a pie, or turn on auto-run.</dd>
+   <dt>Night</dt><dd>See the tally, then buy equipment.</dd>
+  </dl>
   <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices unlocks recipes that sell for more.</p>
   <p><b>Goal:</b> ${money(CFG.goal)} by the end of Day ${CFG.days}.</p>
   <button class="go" id="startGame">Start Day 1 →</button>`;
