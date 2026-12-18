@@ -252,7 +252,7 @@ const STOCK=[
   {id:'flour',name:'Flour',pack:4,cost:400,fresh:10,base:true},
   {id:'sauce',name:'Sauce',pack:4,cost:400,fresh:6,base:true},
   {id:'cheese',name:'Cheese',pack:4,cost:800,fresh:4,base:true,cold:true},
-  {id:'pop',name:'Pop',pack:12,cost:300,fresh:30,drink:true},
+  {id:'pop',name:'Pop',pack:12,cost:300,fresh:999,drink:true}, // doesn't go bad
   {id:'napkins',name:'Napkins',pack:40,cost:200,fresh:999,supply:true},
   {id:'plates',name:'Plates',pack:40,cost:200,fresh:999,supply:true},
   {id:'pepperoni',name:'Pepperoni',pack:2,cost:600,fresh:3,top:true,cold:true},
@@ -634,7 +634,7 @@ function renderPrep(){
   const locked=STOCK.filter(x=>!Sim.unlocked(run,x.id)),nextAt=locked.length?Math.min(...locked.map(x=>Sim.toppingUnlock(x.id))):null,nextTops=locked.filter(x=>Sim.toppingUnlock(x.id)===nextAt);
   $('stock').innerHTML=STOCK.filter(x=>!x.supply&&Sim.unlocked(run,x.id)).map(x=>{
     const have=Sim.have(run,x.id),lots=run.inv[x.id],soon=lots.length?Math.min(...lots.map(l=>l.exp))-run.day:null;
-    return`<div class="srow"><span class="nm">${x.name}<small>${x.base?'1 per pie':x.drink?'1 per pop sold':'1 per pie with '+x.name.toLowerCase()} · pack of ${x.pack}</small></span><b class="${have?'':'u3'}">${have}</b><span class="${soon===null?'':U(daysLvl(soon))}">${soon===null?'–':soon<=1?'tonight':`in ${soon} days`}</span><button class="btn" data-buy="${x.id}" ${run.cash<x.cost?'disabled':''}>Buy · ${money(x.cost)}</button></div>`;}).join('')+
+    return`<div class="srow"><span class="nm">${x.name}<small>${x.base?'1 per pie':x.drink?'1 per pop sold':'1 per pie with '+x.name.toLowerCase()} · pack of ${x.pack}</small></span><b class="${have||!x.base?'':'u3'}">${have}</b><span class="${soon===null||x.fresh>=999?'':U(daysLvl(soon))}">${x.fresh>=999?'never':soon===null?'–':soon<=1?'tonight':`in ${soon} days`}</span><button class="btn" data-buy="${x.id}" ${run.cash<x.cost?'disabled':''}>Buy · ${money(x.cost)}</button></div>`;}).join('')+
     (nextAt!=null?`<p class="hint">Next: ${nextTops.map(x=>x.name).join(', ')} at ${nextAt} sold</p>`:'');
   const items=['plain',...Sim.menu(run)];
   const maxPies=Sim.piesPossible(run.inv,'plain');
