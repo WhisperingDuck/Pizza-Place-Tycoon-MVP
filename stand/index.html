@@ -120,6 +120,10 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .chip small{font-weight:400;color:var(--sub)}
 .wait{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.wait i{display:block;height:8px;border:1px solid #a4ad91;background:#d5d9bc}.wait i b{display:block;height:100%}
 @media(min-width:821px){.live{grid-template-columns:1.1fr 1fr}}
+/* Urgency levels, from calm to act now. Mostly colour; only the last adds a tint. */
+.u1{color:#7d5a22!important}.u2{color:#9a4f1c!important;font-weight:700}.u3{color:#9d3b2b!important;font-weight:700}
+.srow>span.u1{background:#e8dcbc!important}.srow>span.u2{background:#ecd5b4!important}.srow>span.u3,.srow>b.u3{background:#eecbb0!important}
+.chip.u1{border-color:#c9a865}
 /* Column bands: value columns get a faint tint so columns read apart at a glance. Used across the UI. */
 :root{--colA:#e4ddbd;--colB:#e9e3c6}
 .shead{padding-bottom:0;align-items:stretch}.shead span{padding:3px 0}
@@ -586,6 +590,11 @@ function header(){
   $('rep').innerHTML=`${Math.round(live?live.rep:run.rep)}<span class="stars">${stars(live?live.rep:run.rep)}</span>`;
   $('sold').textContent=(live&&res?run.sold+live.c.bought:run.sold);
 }
+// Urgency: text gets gradually more alerting as something gets close to a problem. 0 = calm, 3 = act now.
+const U=l=>['','u1','u2','u3'][l];
+const daysLvl=d=>d<=1?3:d===2?2:d===3?1:0;
+const cleanLvl=c=>c<25?3:c<50?2:c<80?1:0;
+const supplyLvl=(have,need)=>have<=0?3:have<need?2:have<need*1.5?1:0;
 // Ranges shown in the morning (and counted against during the day).
 const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
 function renderPrep(){
@@ -608,11 +617,11 @@ function renderPrep(){
   const row=(ok,title,detail,btn,opt)=>`<div class="check ${ok?'ok':opt?'opt':'warn'}"><span class="dot">${ok?'✓':opt?'':'!'}</span><span><b>${title}</b><small>${detail}</small></span>${btn||''}</div>`;
   const job=(id,label)=>{const j=JOBS.find(x=>x.id===id);return t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${t.hours<1||run.cash<j.cost||(id==='practice'&&run.skill>=CFG.maxSkill)||(id==='clean'&&run.clean>=100)||(id==='redeem'&&!run.cans)?'disabled':''}>${label}</button>`;};
   $('checks').innerHTML=
-    row(run.clean>=80,`Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1 hour'))+
-    row(nap>=needNap,`Napkins: ${nap}`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`)+
-    row(plates>=needNap,`Plates: ${plates}`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`)+
-    row(!old.length,old.length?`Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
-    row(canDirt===0,`Cans held: ${run.cans}`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true)+
+    row(run.clean>=80,`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`−${CFG.clean.perSale} per sale. Buy chance ${sgn(Sim.cleanAdj(run.clean))} at this level. A wipe during the day: +${CFG.clean.wipe}, ovens stop ${CFG.clean.wipeTime}s.`,job('clean','Scrub · 1 hour'))+
+    row(nap>=needNap,`<span class="${U(supplyLvl(nap,needNap))}">Napkins: ${nap}</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`)+
+    row(plates>=needNap,`<span class="${U(supplyLvl(plates,needNap))}">Plates: ${plates}</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`)+
+    row(!old.length,old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
+    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans held: ${run.cans}</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1 hour'),true)+
     row(!!t.jobs.flyers,'Flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1 hour'),true)+
     row(run.skill>=CFG.maxSkill,`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1 hour'),true);
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
@@ -621,7 +630,7 @@ function renderPrep(){
   const locked=STOCK.filter(x=>!Sim.unlocked(run,x.id)),nextAt=locked.length?Math.min(...locked.map(x=>Sim.toppingUnlock(x.id))):null,nextTops=locked.filter(x=>Sim.toppingUnlock(x.id)===nextAt);
   $('stock').innerHTML=STOCK.filter(x=>!x.supply&&Sim.unlocked(run,x.id)).map(x=>{
     const have=Sim.have(run,x.id),lots=run.inv[x.id],soon=lots.length?Math.min(...lots.map(l=>l.exp))-run.day:null;
-    return`<div class="srow"><span class="nm">${x.name}<small>${x.base?'1 per pie':x.drink?'1 per pop sold':'1 per pie with '+x.name.toLowerCase()} · pack of ${x.pack}</small></span><b class="${have?'':'neg'}">${have}</b><span class="${soon!==null&&soon<=1?'neg':''}">${soon===null?'–':soon<=1?'tonight':`in ${soon} days`}</span><button class="btn" data-buy="${x.id}" ${run.cash<x.cost?'disabled':''}>Buy · ${money(x.cost)}</button></div>`;}).join('')+
+    return`<div class="srow"><span class="nm">${x.name}<small>${x.base?'1 per pie':x.drink?'1 per pop sold':'1 per pie with '+x.name.toLowerCase()} · pack of ${x.pack}</small></span><b class="${have?'':'u3'}">${have}</b><span class="${soon===null?'':U(daysLvl(soon))}">${soon===null?'–':soon<=1?'tonight':`in ${soon} days`}</span><button class="btn" data-buy="${x.id}" ${run.cash<x.cost?'disabled':''}>Buy · ${money(x.cost)}</button></div>`;}).join('')+
     (nextAt!=null?`<p class="hint">Next: ${nextTops.map(x=>x.name).join(', ')} at ${nextAt} sold</p>`:'');
   const items=['plain',...Sim.menu(run)];
   const maxPies=Sim.piesPossible(run.inv,'plain');
@@ -734,7 +743,7 @@ function renderLive(force){
   if(force||sig!==bakeSig){bakeSig=sig;
     $('bakes').innerHTML=ids.map((id,i)=>{const n=Sim.piesPossible(D.inv,id);return`<button class="btn" data-bake="${id}" ${!n||!free||D.wiping>0?'disabled':''}>Bake ${recipeOf(id).name} <small>${n} pie${n===1?'':'s'} of stock · key ${i+1}</small></button>`;}).join('');}
   $('cleanLive').textContent=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()})${D.wiping>0?' · wiping…':''}`;
-  $('cleanLive').className=D.clean<50?'neg':'';$('wipe').disabled=D.wiping>0||D.clean>=100;
+  $('cleanLive').className=U(cleanLvl(D.clean));$('wipe').disabled=D.wiping>0||D.clean>=100;
   // Buy chance as it stands right now: cleanliness and supplies change during the day.
   const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
   const csig=fs.map(f=>f[1].toFixed(3)).join()+D.popChance;
@@ -743,7 +752,7 @@ function renderLive(force){
      <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
      <div><span>Pop chance per slice sold</span><b>${Math.round(D.popChance*100)}%</b></div>`;}
   const cs=Object.entries(D.counter).filter(([,C])=>C.n>0);
-  $('counter').innerHTML=cs.length?cs.map(([id,C])=>`<span class="chip">${recipeOf(id).name} × ${C.n} <small>${money(Sim.priceOf(run,id))}</small></span>`).join(''):'<span class="chip empty">Nothing ready</span>';
+  $('counter').innerHTML=cs.length?cs.map(([id,C])=>`<span class="chip ${C.n<=2?'u1':''}">${recipeOf(id).name} × ${C.n} <small>${money(Sim.priceOf(run,id))}</small></span>`).join(''):'<span class="chip empty">Nothing ready</span>';
   $('spots').textContent=`(${D.line.length}/${Sim.lineSpots(run)} spots)`;
   $('line').innerHTML=D.line.length?D.line.map(a=>{const f=1-a.waited/a.patience;return`<div class="wait"><span>${a.critic?'Critic':'Customer'} wants <b>${recipeOf(a.want).name}</b></span><i><b style="width:${f*100}%;background:${f>0.5?'#31593e':f>0.25?'#c59a3a':'#9d4431'}"></b></i></div>`}).join(''):'<p class="hint" style="margin:0">Nobody waiting.</p>';
   const v=live.c;
@@ -853,7 +862,7 @@ function closeDay(){
    <div><span>Pies baked</span><b>${res.pies} (${res.tossed} slices tossed${res.inOven?`, ${res.inOven} pie${res.inOven>1?'s':''} left in the oven`:''}${res.stolen?`, ${res.stolen} stolen`:''})</b></div>
    ${spoiled?`<div class="neg"><span>Stale, tossed tonight</span><b>${spoiled}</b></div>`:''}
    <div><span>Reputation</span><b class="${dRep<0?'neg':'pos'}">${Math.round(before.rep)} → ${Math.round(run.rep)} (${dRep>=0?'+':''}${Math.round(dRep*10)/10})</b></div>
-   <div><span>Cleanliness</span><b class="${run.clean<50?'neg':''}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})${st.canDirt?` · −${st.canDirt} from cans`:''}</b></div>
+   <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})${st.canDirt?` · −${st.canDirt} from cans`:''}</b></div>
    <div><span>Cans held</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.nextRecipe(run)?` · ${Sim.nextRecipe(run).name} at ${Sim.nextRecipe(run).at}`:''}</b></div>
   </div>`;
