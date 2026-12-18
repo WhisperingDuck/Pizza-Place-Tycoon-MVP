@@ -899,8 +899,8 @@ function freshCell(groups,byDay,when,cap,have){
   while(slots.length<cap)slots.push('<i class="fb fe"></i>');
   const tip=groups.length?groups.map(d=>`${byDay[d]} ${when(d)}`).join(', '):'None in stock';
   const n0=groups.length?byDay[groups[0]]:0,verb=n0===1?'goes':'go',w0=groups.length?when(groups[0]):'';
-  const label=!groups.length?`Empty, room for ${cap}`:groups.length===1&&have>1?`All ${verb} bad ${w0}`:`${n0} ${verb} bad ${w0}`;
-  return`<span class="stkt" title="${tip}"><span class="fbs">${slots.join('')}</span><b>${have}<small>/${cap}</small></b></span><span class="fl">${label}</span>`;
+  const label=!groups.length?'':groups.length===1&&have>1?`All ${verb} bad ${w0}`:`${n0} ${verb} bad ${w0}`;
+  return`<span class="stkt" title="${tip}"><span class="fbs">${slots.join('')}</span><b>${have}<small>/${cap}</small></b></span>${label?`<span class="fl">${label}</span>`:''}`;
 }
 // Day over day: today against yesterday, from run.history.
 function dayOverDay(){
