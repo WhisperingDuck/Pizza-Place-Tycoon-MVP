@@ -131,8 +131,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .check .qty small{font-size:10px;font-weight:400;color:var(--sub);margin-top:2px}
 .phases{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:10px 0;padding:10px 0;border-top:1px dashed #a6aa88;border-bottom:1px dashed #a6aa88}
 .phases dt{font-weight:700}.phases dd{margin:0}
-.recy{color:#2f6fa8!important;font-size:1.25em;line-height:1;vertical-align:-1px}
-.ico{font-size:1.05em;line-height:1;vertical-align:-1px;margin-left:2px}
+.pix{height:1.4em;width:auto;vertical-align:-5px;margin-left:3px;image-rendering:pixelated}
 .sum .step span{font-weight:700}
 /* Panels: each area of the morning is a titled card, in no particular order. */
 .prep>section+section{border-left:0;padding-left:0}
@@ -254,7 +253,7 @@ const CFG={
   hours:3, earlyPerHour:0.08, specialVisitors:0.05, maxSkill:5,
   clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100; a wipe stops the ovens for wipeTime seconds
   auto:{low:4, stopAt:0.9}, // auto-run bakes when slices on the counter + in the ovens <= low + people in line; no new pies after stopAt of the day
-  recycle:{pay:5, every:7, dirtPer:10} // cents per can; Recycling Day every N days; cleanliness -1 per dirtPer cans held, each night
+  recycle:{pay:5, dirtPer:10} // cents per can (a Can drive event multiplies it); cleanliness -1 per dirtPer cans held, each night
 };
 // Packs you buy in the stockroom. fresh = days a pack stays usable.
 const STOCK=[
@@ -300,19 +299,19 @@ const EQUIPMENT=[
 ];
 // pop = added to the pop chance.
 const WEATHER=[
-  {id:'sunny', name:'Sunny', icon:'☀', t:[20,25], traffic:1.0, buy:0.00, rate:0,  pop:0.05, w:3},
-  {id:'hot',   name:'Hot',   icon:'☀', t:[29,34], traffic:1.15,buy:-0.12,rate:-50,pop:0.20, w:2},
-  {id:'cloudy',name:'Cloudy',icon:'☁', t:[14,19], traffic:0.95,buy:0.02, rate:0,  pop:0.00, w:2},
-  {id:'rain',  name:'Rain',  icon:'☂', t:[9,14],  traffic:0.55,buy:0.05, rate:25, pop:-0.10,w:2},
-  {id:'cold',  name:'Cold',  icon:'❄', t:[1,7],   traffic:0.7, buy:0.08, rate:50, pop:-0.20,w:1}
+  {id:'sunny', name:'Sunny', t:[20,25], traffic:1.0, buy:0.00, rate:0,  pop:0.05, w:3},
+  {id:'hot',   name:'Hot',   t:[29,34], traffic:1.15,buy:-0.12,rate:-50,pop:0.20, w:2},
+  {id:'cloudy',name:'Cloudy', t:[14,19], traffic:0.95,buy:0.02, rate:0,  pop:0.00, w:2},
+  {id:'rain',  name:'Rain',  t:[9,14],  traffic:0.55,buy:0.05, rate:25, pop:-0.10,w:2},
+  {id:'cold',  name:'Cold',  t:[1,7],   traffic:0.7, buy:0.08, rate:50, pop:-0.20,w:1}
 ];
-// every = scheduled on every Nth day instead of drawn at random.
+// w = weight when a random event is drawn (default 1).
 const PLANNED=[
   {id:'game',name:'Ball game across the road',traffic:1.8,fans:'pepperoni',line:'Traffic ×1.8. The crowd orders more pepperoni.'},
   {id:'market',name:'Farmers market nearby',traffic:1.3,line:'Traffic ×1.3.'},
   {id:'roadwork',name:'Road work',traffic:0.6,line:'Traffic ×0.6.'},
   {id:'payday',name:'Payday at the plant',traffic:1.1,buy:0.04,rate:50,line:'Traffic ×1.1, buy chance +4%, going rate +$0.50.'},
-  {id:'recycling',name:'Recycling Day',traffic:1,recycle:3,every:7,line:'Cans redeemed today pay 3×.'}
+  {id:'candrive',name:'Can drive in town',traffic:1,recycle:3,w:2,line:'Cans redeemed today pay 3×.'}
 ];
 const SURPRISES=[
   {id:'bus',   text:'A tour bus stopped. More customers.'},
@@ -352,16 +351,13 @@ const Sim={
   forecast(run){
     const R=rng(run.seed*31+run.day*7919);
     const wx=pickW(R,WEATHER),temp=Math.round(wx.t[0]+R()*(wx.t[1]-wx.t[0]));
-    const random=PLANNED.filter(p=>!p.every);
-    let planned=R()<0.3&&run.day>1?random[Math.floor(R()*random.length)]:null;
-    const sched=PLANNED.find(p=>p.every&&run.day%p.every===0);if(sched)planned=sched;
+    let planned=R()<0.3&&run.day>1?pickW(R,PLANNED):null;
     // The forecast can be wrong, and every crowd is a little different.
     const sure=Math.round((CFG.forecastSure+(R()-0.5)*0.3)*10)/10;
     const i=WEATHER.indexOf(wx),actual=R()<sure?wx:WEATHER[clamp(i+(R()<0.5?-1:1),0,WEATHER.length-1)];
     const swing=0.75+R()*0.55;
     return{wx,temp,planned,sure,actual,swing};
   },
-  nextScheduled(run,id){const p=PLANNED.find(x=>x.id===id);return Math.ceil(run.day/p.every)*p.every;},
   // ---- stock ----
   fresh(run,s){return s.fresh+(s.cold&&run.ups.includes('fridge')?CFG.fridgeDays:0);},
   have(run,id){return run.inv[id].reduce((a,l)=>a+l.q,0);},
@@ -594,6 +590,84 @@ const $=id=>document.getElementById(id);
 let run,fc,res=null,phase='prep',speed=1,last=0,live=null;
 function save(){try{localStorage.setItem(CFG.saveKey,JSON.stringify(run))}catch(e){}}
 function load(){try{const r=JSON.parse(localStorage.getItem(CFG.saveKey));if(r&&r.day&&r.inv)return Sim.migrate(r);}catch(e){}return null}
+// Pixel icons drawn as inline SVG. o = dark outline; other letters map to colours.
+const PIX_COL={o:'#263b2e',r:'#b23a2a',w:'#f4ead0',s:'#e0a77a',b:'#2f6fa8',y:'#e8b53a',g:'#9aa7a0',c:'#5d8fbf',k:'#8a5a2b'};
+const PIX={
+  megaphone:[
+    '.......oo.',
+    '.....oorro',
+    '...oorrrro',
+    'ooorrrrrro',
+    'owwrrrrrro',
+    'ooorrrrrro',
+    '.o.oorrrro',
+    '.o...oorro',
+    '.oo....oo.'],
+  arm:[
+    '.oooo......',
+    'osssso.....',
+    'osssso.....',
+    '.osso......',
+    '.osso..ooo.',
+    '.osso.ossso',
+    '.ossoosssso',
+    '.osssssssso',
+    '..osssssso.',
+    '...oooooo..'],
+  recycle:[
+    '...ooo...',
+    'ooooooooo',
+    'obbbbbbbo',
+    'ooooooooo',
+    '.obbbbbo.',
+    '.obbwbbo.',
+    '.obwbwbo.',
+    '.owwwwwo.',
+    '.obbbbbo.',
+    '..ooooo..'],
+  sunny:[
+    '....y....',
+    '.y..y..y.',
+    '..yyyyy..',
+    '..yyyyy..',
+    'yyyyyyyyy',
+    '..yyyyy..',
+    '..yyyyy..',
+    '.y..y..y.',
+    '....y....'],
+  cloudy:[
+    '.........',
+    '....ggg..',
+    '...ggggg.',
+    '.ggggggg.',
+    'ggggggggg',
+    'ggggggggg',
+    '.ggggggg.',
+    '.........',
+    '.........'],
+  rain:[
+    '....o....',
+    '..ccccc..',
+    '.ccccccc.',
+    'ccccccccc',
+    'o.o.o.o.o',
+    '....o....',
+    '....o....',
+    '..o.o....',
+    '...o.....'],
+  cold:[
+    '....c....',
+    '.c..c..c.',
+    '..c.c.c..',
+    '...ccc...',
+    'ccccccccc',
+    '...ccc...',
+    '..c.c.c..',
+    '.c..c..c.',
+    '....c....']
+};
+PIX.hot=PIX.sunny;
+function pix(name,title){const g=PIX[name];if(!g)return'';const w=Math.max(...g.map(r=>r.length)),h=g.length;let r='';g.forEach((row,j)=>[...row].forEach((v,i)=>{if(PIX_COL[v])r+=`<rect x="${i}" y="${j}" width="1" height="1" fill="${PIX_COL[v]}"/>`;}));return`<svg class="pix" viewBox="0 0 ${w} ${h}" width="${w*2}" height="${h*2}" shape-rendering="crispEdges" ${title?`role="img" aria-label="${title}"`:'aria-hidden="true"'}>${r}</svg>`;}
 function stars(r){const n=Math.round(r/20);return'★'.repeat(n)+'☆'.repeat(5-n);}
 function header(){
   $('dayLabel').textContent=`Day ${Math.min(run.day,CFG.days)} of ${CFG.days}`;
@@ -617,13 +691,13 @@ function renderPrep(){
   const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
   // 1. The day: weather, events and who's coming.
   const i=WEATHER.indexOf(fc.wx),alt=[WEATHER[i-1],WEATHER[i+1]].filter(Boolean).map(w=>w.name.toLowerCase()).join(' or ');
-  $('forecast').innerHTML=`<div class="wx">${fc.wx.icon} ${fc.wx.name}, ${fc.temp}°</div><p>${[`Traffic ×${fc.wx.traffic}`,`buy chance ${sgn(fc.wx.buy)}`,`going rate ${fc.wx.rate<0?'−':'+'}${money(Math.abs(fc.wx.rate))}`,`pop chance ${sgn(fc.wx.pop)}`].join(' · ')}</p>
+  $('forecast').innerHTML=`<div class="wx">${pix(fc.wx.id)} ${fc.wx.name}, ${fc.temp}°</div><p>${[`Traffic ×${fc.wx.traffic}`,`buy chance ${sgn(fc.wx.buy)}`,`going rate ${fc.wx.rate<0?'−':'+'}${money(Math.abs(fc.wx.rate))}`,`pop chance ${sgn(fc.wx.pop)}`].join(' · ')}</p>
    <p class="hint" style="margin-top:4px">Forecast is ${Math.round(fc.sure*100)}% sure. If it's wrong, expect ${alt}.</p>
    ${fc.planned?`<div class="ev">${fc.planned.name}<p style="font-weight:400;color:var(--ink)">${fc.planned.line}</p></div>`:''}`;
   const vparts=Sim.visitorParts(run,fc);
   // 2. Daily checks: each one is a small edge if you remember it.
   const nap=Sim.have(run,'napkins'),plates=Sim.have(run,'plates'),needNap=hi(vis*ch),s=stockOf('napkins'),sp=stockOf('plates');
-  const recDay=Sim.nextScheduled(run,'recycling'),recNow=fc.planned&&fc.planned.recycle,canDirt=Math.floor(run.cans/CFG.recycle.dirtPer);
+  const recNow=fc.planned&&fc.planned.recycle,canDirt=Math.floor(run.cans/CFG.recycle.dirtPer);
   const old=STOCK.map(x=>[x,Sim.staleSoon(run,x.id)]).filter(([x,q])=>q>0&&x.fresh<99);
   const cleanJob=JOBS.find(j=>j.id==='clean');
   const qtyCell=(n,label,lvl)=>`<b class="qty ${U(lvl)}">${n}<small>${label}</small></b>`;
@@ -634,9 +708,9 @@ function renderPrep(){
     row(nap>=needNap,`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,false,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
     row(plates>=needNap,`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,false,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
     row(!old.length,old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
-    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected <span class="recy">♻︎</span></span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (Recycling Day, '+recNow+'×)':`. Recycling Day: day ${recDay}, cans pay ${PLANNED.find(p=>p.id==='recycling').recycle}×`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1h'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
-    row(!!t.jobs.flyers,'Hand out flyers <span class="ico" aria-hidden="true">📣</span>',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1h'),true)+
-    row(run.skill>=CFG.maxSkill,`Crust skill <span class="ico" aria-hidden="true">💪</span> ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'),true);
+    row(canDirt===0,`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected ${pix('recycle')}</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (can drive, '+recNow+'×)':`. A can drive event pays ${PLANNED.find(p=>p.id==='candrive').recycle}× on the day it happens`}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1h'),true,qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
+    row(!!t.jobs.flyers,`Hand out flyers ${pix('megaphone')}`,`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1h'),true)+
+    row(run.skill>=CFG.maxSkill,`Crust skill ${pix('arm')} ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'),true);
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
   $('early').textContent=t.hours?`Unused hours mean opening early: ${t.hours} left = +${Math.round(CFG.earlyPerHour*t.hours*100)}% visitors.`:'No hours left. Time to open.';
   // 3. Stockroom: what you have, when it goes bad, buy more.
@@ -855,7 +929,7 @@ function closeDay(){
   const spoiled=Object.entries(st.spoiled).map(([id,q])=>`${q} ${stockOf(id).name.toLowerCase()}`).join(', ');
   const net=res.revenue+res.popRevenue+res.tips+(redeemed?redeemed.cash:0)-spentToday;
   let h=`<h2>Day ${run.day-1} tally</h2>
-  <p>${res.act.wx.icon} ${res.act.wx.name}${res.fc.planned?' · '+res.fc.planned.name:''}${res.surprise?' · '+res.surprise.text.split(/[.!…]/)[0].toLowerCase():''} · ${res.arrived} visitors</p>
+  <p>${pix(res.act.wx.id)} ${res.act.wx.name}${res.fc.planned?' · '+res.fc.planned.name:''}${res.surprise?' · '+res.surprise.text.split(/[.!…]/)[0].toLowerCase():''} · ${res.arrived} visitors</p>
   <div class="why">${bars.map(([l,v,col])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b></div>`).join('')}</div>
   <div class="faces">${facesRow(c)}</div>
   ${st.unlocks.length?`<div class="tip" style="background:#cfe3b8;border-color:#5f8d5a">Unlocked: ${st.unlocks.join(', ')}</div>`:''}
@@ -870,7 +944,7 @@ function closeDay(){
    ${spoiled?`<div class="neg"><span>Stale, tossed tonight</span><b>${spoiled}</b></div>`:''}
    <div><span>Reputation</span><b class="${dRep<0?'neg':'pos'}">${Math.round(before.rep)} → ${Math.round(run.rep)} (${dRep>=0?'+':''}${Math.round(dRep*10)/10})</b></div>
    <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})${st.canDirt?` · −${st.canDirt} from cans`:''}</b></div>
-   <div><span>Cans collected <span class="recy">♻︎</span></span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
+   <div><span>Cans collected ${pix('recycle')}</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.nextRecipe(run)?` · ${Sim.nextRecipe(run).name} at ${Sim.nextRecipe(run).at}`:''}</b></div>
   </div>`;
   if(finished){
