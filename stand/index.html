@@ -373,7 +373,7 @@ const CFG={
   ingAt:[10,25,45,70,100,135,175], // lifetime slices sold -> one more topping you may unlock (pay its unlock cost)
   fridgeDays:3,
   storeCap:[4,6,8,12], // most units of each ingredient you can hold: start, then each storage upgrade
-  hours:3, earlyPerHour:0.08, specialVisitors:0.05, maxSkill:5,
+  hours:3, earlyPerHour:0.08, specialVisitors:0.05, maxSkill:5, maxBake:5, bakeCut:0.08, // baking practice (after crust is maxed): bake time -8% per level
   clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100; a wipe stops the ovens for wipeTime seconds
   auto:{low:4, stopAt:0.9}, // auto-run bakes when slices on the counter + in the ovens <= low + people in line; no new pies after stopAt of the day
   recycle:{pay:5, dirtPer:10} // cents per can (a Can drive event multiplies it); cleanliness -1 per dirtPer cans held, each night
@@ -410,7 +410,7 @@ const RECIPES=[
 const JOBS=[
   {id:'flyers',name:'Hand out flyers',cost:200,desc:'+25% visitors today.'},
   {id:'clean',name:'Scrub the stand',cost:0,desc:'Cleanliness back to 100.'},
-  {id:'practice',name:'Practice your crust',cost:0,desc:'Crust skill +1, permanent.'},
+  {id:'practice',name:'Practice your crust',cost:0,desc:'Crust skill +1, permanent. Once crust is maxed: baking skill +1 (shorter bake time).'},
   {id:'redeem',name:'Redeem recycling',cost:0,desc:'Cash for all cans held.'}
 ];
 const EQUIPMENT=[
@@ -466,12 +466,12 @@ const Sim={
     const inv={};for(const s of STOCK)inv[s.id]=[];
     return{seed:seed??Math.floor(Math.random()*1e9),day:1,cash:CFG.startCash,rep:CFG.startRep,sold:0,inv,ups:[],
       known:['plain'],menu:[],ings:[],tried:[],price:CFG.startPrice,popPrice:CFG.pop.price,
-      mix:{plain:1},cans:0,clean:100,skill:0,history:[]};
+      mix:{plain:1},cans:0,clean:100,skill:0,bake:0,history:[]};
   },
   // Fill in fields an older v3 save may not have.
   migrate(r){
     for(const s of STOCK)if(!r.inv[s.id])r.inv[s.id]=[];
-    if(r.clean==null)r.clean=100;r.popPrice=CFG.pop.price;if(!r.mix)r.mix={plain:1,pepperoni:1};if(r.cans==null)r.cans=0;if(r.skill==null)r.skill=0;
+    if(r.clean==null)r.clean=100;r.popPrice=CFG.pop.price;if(!r.mix)r.mix={plain:1,pepperoni:1};if(r.cans==null)r.cans=0;if(r.skill==null)r.skill=0;if(r.bake==null)r.bake=0;
     if(!r.ings)r.ings=[...new Set(r.known.flatMap(id=>recipeOf(id).tops))];if(!r.tried)r.tried=[];
     return r;
   },
@@ -541,14 +541,16 @@ const Sim={
   redeemValue(run,fc){return run.cans*CFG.recycle.pay*(fc.planned&&fc.planned.recycle||1);},
   doJob(run,id){const t=this.today(run),j=JOBS.find(x=>x.id===id);
     if(t.hours<1)return'No hours left this morning.';if(t.jobs[id])return'Already done today.';
-    if(id==='practice'&&run.skill>=CFG.maxSkill)return'Crust skill is at its maximum.';
+    if(id==='practice'&&run.skill>=CFG.maxSkill&&(run.bake||0)>=CFG.maxBake)return'Crust and baking skill are at their maximum.';
     if(run.cash<j.cost)return'Not enough cash.';
     if(id==='clean'&&run.clean>=100)return'The stand is already spotless.';
     if(id==='redeem'&&!this.canRedeem(run))return'No cans to redeem.';
     run.cash-=j.cost;run.spent=(run.spent||0)+j.cost;t.hours--;t.jobs[id]=true;
-    if(id==='practice')run.skill++;if(id==='clean')run.clean=100;
+    if(id==='practice'){if(run.skill<CFG.maxSkill)run.skill++;else run.bake=(run.bake||0)+1;}if(id==='clean')run.clean=100;
     if(id==='redeem'){const v=this.redeemValue(run,this.forecast(run));run.cash+=v;t.redeemed={cans:run.cans,cash:v};run.cans=0;}
     return null;},
+  // Seconds per pie: crust practice first, then baking practice shortens this.
+  bakeTime(run){return CFG.bakeTime*(1-CFG.bakeCut*(run.bake||0));},
   goingRate(run,fc){return Math.round((CFG.refPrice+fc.wx.rate+(fc.planned&&fc.planned.rate||0)+run.rep*0.5)/25)*25;},
   // ---- forecast numbers shown in the morning ----
   visitors(run,fc){return Math.max(3,Math.round(this.visitorParts(run,fc).reduce((a,[,m])=>a*m,1)));},
@@ -605,7 +607,7 @@ const Sim={
       a.want=pickW(R,weights).id;a.patience=a.critic?CFG.patience*0.7:CFG.patience;
     }
     run.today=this.today(run);
-    return{fc,act,going:this.goingRate(run,act),popChance:this.popChance(run,act),clean:run.clean,wiping:0,
+    return{fc,act,bakeTime:this.bakeTime(run),going:this.goingRate(run,act),popChance:this.popChance(run,act),clean:run.clean,wiping:0,
       expected:base,menu:this.menu(run),price:run.price,popPrice:run.popPrice,mixOrder:this.mixOrder(run),mixIdx:0,auto:false,
       inv:clone(run.inv),t:0,next:0,arrivals,surprise,at,surpriseDone:false,arrived:0,
       line:[],counter:{},ovens:Array(run.ups.includes('oven2')?2:1).fill(null),queue:[],
@@ -628,12 +630,12 @@ const Sim={
     let stale=false;for(const k of [...BASE,...recipeOf(id).tops])stale=this.take(D.inv,k,run.day).stale||stale;
     D.pies++;D.piesBy[id]=(D.piesBy[id]||0)+1;
     if(o<0){D.queue.push({id,stale});return null;}
-    D.ovens[o]={id,left:CFG.bakeTime,stale};return null;
+    D.ovens[o]={id,left:D.bakeTime,total:D.bakeTime,stale};return null;
   },
   // Move queued pies into free ovens.
   fillFromQueue(D,ev){
     if(D.wiping>0)return;
-    for(let i=0;i<D.ovens.length&&D.queue.length;i++)if(!D.ovens[i]){const q=D.queue.shift();D.ovens[i]={id:q.id,left:CFG.bakeTime,stale:q.stale};ev.push({type:'oven',id:q.id,queued:true});}
+    for(let i=0;i<D.ovens.length&&D.queue.length;i++)if(!D.ovens[i]){const q=D.queue.shift();D.ovens[i]={id:q.id,left:D.bakeTime,total:D.bakeTime,stale:q.stale};ev.push({type:'oven',id:q.id,queued:true});}
   },
   // Auto-run: a free oven bakes the next pie in the mix when the counter runs low,
   // or right away for a type someone in line is waiting for.
@@ -770,6 +772,7 @@ const ICONS={
   plate:icoP('M12 3A9 9 0 1 1 11.99 3Z','white')+icoP('M12 7.5A4.5 4.5 0 1 1 11.99 7.5Z','white'),
   pop:icoP('M7 3.5H17V20.5H7Z','red')+`<path d="M7 7H17M7 17H17" stroke="${ICO_O}" stroke-width="1.4"/>`,
   spray:icoP('M6.5 12.5Q6.5 10.5 8.5 10.5H13.5Q15.5 10.5 15.5 12.5V21.5H6.5Z','pink')+icoP('M8.5 6.5H13V10.5H8.5Z','pink')+icoP('M7 3H16L19.5 4.5V6.5H7Z','pink')+icoP('M13 6.5L15 9.5L13.6 10.2L12 7.5Z','pink'),
+  oven:icoP('M3.5 5.5H20.5V20.5H3.5Z','grey')+icoP('M6.5 10.5H17.5V17.5H6.5Z','yellow')+icoP('M6 7H8V8.6H6Z','red')+icoP('M10 7H12V8.6H10Z','red'),
   clock:icoP('M12 3A9 9 0 1 1 11.99 3Z','white')+`<path d="M12 7V12.5H16" fill="none" stroke="${ICO_O}" stroke-width="1.8" stroke-linecap="round"/>`,
   sunny:icoL('M12 1.5V4.5M12 19.5V22.5M1.5 12H4.5M19.5 12H22.5M4.6 4.6L6.7 6.7M17.3 17.3L19.4 19.4M4.6 19.4L6.7 17.3M17.3 6.7L19.4 4.6','yellow')+icoP('M12 6.5A5.5 5.5 0 1 1 11.99 6.5Z','yellow'),
   cloudy:icoP('M6.5 18.5A4 4 0 0 1 6 10.6A5.5 5.5 0 0 1 16.6 9A4.5 4.5 0 0 1 17.5 18.5Z','grey'),
@@ -813,7 +816,7 @@ function renderPrep(){
   const qtyCell=(n,label,lvl)=>`<b class="qty ${U(lvl)}">${n}<small>${label}</small></b>`;
   // icon: coloured when the action is done or can be done, grey otherwise. warn: something needs attention.
   const row=({icon,on,done,warn},title,detail,btn,qty)=>`<div class="check ${warn?'warn':''} ${qty?'hasq':''}"><span class="ic ${(on||done)&&!warn?'':'off'}">${pix(icon)}${done?'<span class="tick">✓</span>':''}</span><span><b>${title}</b><small>${detail}</small></span>${qty||''}${btn||''}</div>`;
-  const can=id=>{const j=JOBS.find(x=>x.id===id);return !t.jobs[id]&&t.hours>=1&&run.cash>=j.cost&&!(id==='practice'&&run.skill>=CFG.maxSkill)&&!(id==='clean'&&run.clean>=100)&&!(id==='redeem'&&!run.cans);};
+  const can=id=>{const j=JOBS.find(x=>x.id===id);return !t.jobs[id]&&t.hours>=1&&run.cash>=j.cost&&!(id==='practice'&&run.skill>=CFG.maxSkill&&run.bake>=CFG.maxBake)&&!(id==='clean'&&run.clean>=100)&&!(id==='redeem'&&!run.cans);};
   const pop=Sim.have(run,'pop'),spop=stockOf('pop'),pcNow=Sim.popChance(run,fc),needPop=hi(vis*ch*pcNow);
   const job=(id,label)=>t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn" data-job="${id}" ${can(id)?'':'disabled'}>${label}</button>`;
   $('checks').innerHTML=
@@ -824,7 +827,8 @@ function renderPrep(){
     row({icon:'clock',on:true,warn:old.length>0},old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.')+
     row({icon:'recycle',on:can('redeem'),done:!!t.jobs.redeem},`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected</span>`,`${t.redeemed?`Redeemed ${t.redeemed.cans} cans for ${money(t.redeemed.cash)}.`:`Worth ${money(Sim.redeemValue(run,fc))} today${recNow?' (can drive, '+recNow+'×)':''}.`} Each night, cleanliness −1 per ${CFG.recycle.dirtPer} cans held${canDirt?` (−${canDirt} at ${run.cans})`:''}.`,job('redeem','Redeem · 1h'),qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
     row({icon:'megaphone',on:can('flyers'),done:!!t.jobs.flyers},'Hand out flyers',`$2.00 and 1 hour: +25% visitors today.`,job('flyers','Hand out · 1h'))+
-    row({icon:'dumbbell',on:can('practice'),done:!!t.jobs.practice},`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted.`,job('practice','Practice · 1h'));
+    (run.skill<CFG.maxSkill?row({icon:'dumbbell',on:can('practice'),done:!!t.jobs.practice},`Crust skill ${run.skill}/${CFG.maxSkill}`,`1 hour: +1 skill, permanent. Each level: +1% buy chance, +2% chance a buyer is delighted. At ${CFG.maxSkill}, baking practice opens.`,job('practice','Practice · 1h'))
+      :row({icon:'oven',on:can('practice'),done:!!t.jobs.practice},`Baking skill ${run.bake}/${CFG.maxBake}`,`Crust skill is maxed (${CFG.maxSkill}/${CFG.maxSkill}). 1 hour: +1 baking skill, permanent, each level bakes pies ${Math.round(CFG.bakeCut*100)}% faster. A pie now takes ${gameMin(Sim.bakeTime(run))} min${run.bake<CFG.maxBake?`, next level ${gameMin(CFG.bakeTime*(1-CFG.bakeCut*(run.bake+1)))} min`:''}.`,run.bake<CFG.maxBake?job('practice','Practice · 1h'):'<span class="done">Maxed</span>'));
   $('hours').textContent='●'.repeat(t.hours)+'○'.repeat(CFG.hours-t.hours);
   $('early').textContent=t.hours?`Unused hours mean opening early: ${t.hours} left = +${Math.round(CFG.earlyPerHour*t.hours*100)}% visitors.`:'No hours left. Time to open.';
   // 3. Stockroom: what you have, when it goes bad, buy more.
@@ -1005,8 +1009,8 @@ function renderLive(force){
   // Ovens.
   $('ovens').innerHTML=D.ovens.map((o,i)=>{
     if(!o)return`<div class="ovr idle"><b>Oven ${i+1}</b><span class="what">Empty<span class="pbar"></span></span><span>free</span></div>`;
-    const setOnly=paused&&o.left>=CFG.bakeTime;
-    return`<div class="ovr"><b>Oven ${i+1}</b><span class="what"><span>${sliceIco(o.id)} ${shortName(o.id)}${setOnly?' <small>starts on resume</small>':D.wiping>0?' <small>stopped, wiping</small>':''}</span><span class="pbar"><i style="width:${(1-o.left/CFG.bakeTime)*100}%"></i></span></span><span>${gameMin(o.left)} min</span></div>`;}).join('');
+    const tot=o.total||CFG.bakeTime,setOnly=paused&&o.left>=tot;
+    return`<div class="ovr"><b>Oven ${i+1}</b><span class="what"><span>${sliceIco(o.id)} ${shortName(o.id)}${setOnly?' <small>starts on resume</small>':D.wiping>0?' <small>stopped, wiping</small>':''}</span><span class="pbar"><i style="width:${(1-o.left/tot)*100}%"></i></span></span><span>${gameMin(o.left)} min</span></div>`;}).join('');
   const free=D.wiping>0?false:D.ovens.some(o=>!o),canQueue=D.queue.length<CFG.queueMax;
   $('ovenNote').textContent=D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?'Full: a pick waits in the queue':'';
   // Bake buttons, with how many in line want each type that nobody is baking.
