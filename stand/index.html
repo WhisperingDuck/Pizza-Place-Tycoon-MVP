@@ -53,6 +53,7 @@ h3{margin:0 0 10px;font-size:16px}
 .log li{border-top:1px dotted var(--line);padding:4px 0}.log li.ev{font-weight:700;color:#7a3b24}
 .bar{height:8px;background:#d5d9bc;border:1px solid #a4ad91;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--green);width:0}
 .overlay{position:fixed;inset:0;background:#1b2c24c4;display:grid;place-items:start center;z-index:5;padding:20px 10px;overflow:auto}
+.receipt .cashnow{border-top:0;margin:2px 0 6px;padding:2px 0 6px;border-bottom:1px dashed #a6aa88}.receipt .cashnow>:last-child{background:#e8b53a!important;color:#263b2e}
 .card{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 #172c26;width:min(680px,100%);padding:18px 22px}
 .card h2{margin:0 0 8px;font-size:22px}.card p{margin:6px 0}
 .receipt{background:#faf4d9;border:1px solid #bbb69b;border-bottom:2px dashed #a7a58c;padding:10px 14px;margin:10px 0}
@@ -934,6 +935,7 @@ function closeDay(){
    ${redeemed?`<div><span>Recycling: ${redeemed.cans} cans</span><b>${money(redeemed.cash)}</b></div>`:''}
    <div class="neg"><span>Bought this morning</span><b>-${money(spentToday)}</b></div>
    <div class="tot"><span>Today</span><span class="${net<0?'neg':'pos'}">${money(net)}</span></div>
+   <div class="tot cashnow"><span>Cash on hand</span><span id="tallyCash">${money(run.cash)}</span></div>
    <div><span>Pies baked</span><b>${res.pies} (${res.tossed} slices tossed${res.inOven?`, ${res.inOven} pie${res.inOven>1?'s':''} left in the oven`:''}${res.stolen?`, ${res.stolen} stolen`:''})</b></div>
    ${spoiled?`<div class="neg"><span>Stale, tossed tonight</span><b>${spoiled}</b></div>`:''}
    <div><span>Reputation</span><b class="${dRep<0?'neg':'pos'}">${Math.round(before.rep)} → ${Math.round(run.rep)} (${dRep>=0?'+':''}${Math.round(dRep*10)/10})</b></div>
@@ -951,7 +953,7 @@ function closeDay(){
      `</div><button class="go" id="next">Day ${run.day} morning →</button>`;
   }
   $('card').innerHTML=h;$('overlay').hidden=false;$('overlay').scrollTop=0;
-  $('card').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(run.cash<u.cost)return;run.cash-=u.cost;run.ups.push(u.id);save();sfx('coin');header();
+  $('card').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(run.cash<u.cost)return;run.cash-=u.cost;run.ups.push(u.id);save();sfx('coin');header();if($('tallyCash'))$('tallyCash').textContent=money(run.cash);
     $('card').querySelectorAll('[data-up]').forEach(x=>{const v=EQUIPMENT.find(y=>y.id===x.dataset.up),own=run.ups.includes(v.id);x.disabled=own||run.cash<v.cost;if(own)x.querySelector('b').textContent=v.name+' · Owned';});});
   const nx=$('next');if(nx)nx.onclick=()=>{$('overlay').hidden=true;checkBroke()||renderPrep();};
   const ag=$('again');if(ag)ag.onclick=()=>{run=Sim.newRun();save();$('overlay').hidden=true;renderPrep();};
