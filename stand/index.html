@@ -114,7 +114,7 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .job b{font-size:14px}.job small{display:block;color:var(--sub);font-size:11px}.job .done{color:#2f6b32;font-weight:700;font-size:12px}
 .going{background:#faf4d9;border:1px solid #bbb69b;padding:8px 10px;font-size:13px;margin-bottom:6px}.going b{font-size:18px}
 .mixbox{margin-top:12px;border-top:1px dotted var(--line);padding-top:8px}.mixbox>small{display:block;font-size:11px;color:var(--sub);margin:2px 0 4px}
-.mixrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 0;font-weight:700;font-size:13px}.mixrow .step b{min-width:1.6em;font-size:15px}.mixrow .sq{width:30px;min-height:30px}
+.mixrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 0;font-weight:700;font-size:13px}.mixrow .step b{min-width:1.6em;font-size:15px}.mixrow .sq{width:30px;min-height:30px}.mord{display:flex;align-items:center;gap:4px}.mord .mv{width:24px;min-height:26px;padding:0;font-size:13px}.mord>span{margin-left:4px}
 .cov{font-size:12px;display:flex;justify-content:space-between}.cov .ok{color:#2f6b32}.cov .low{color:#9d4431;font-weight:700}
 .oven{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700}
 .ovenbar{height:26px;border:1px solid var(--ink);background:#d5d9bc;position:relative}.ovenbar i{position:absolute;inset:0 auto 0 0;background:#d47a3a}.ovenbar span{position:relative;display:block;padding:5px 8px;font-size:12px}
@@ -403,7 +403,9 @@ const Sim={
   menu(run){return run.menu.filter(id=>run.known.includes(id)).slice(0,this.slots(run));},
   priceOf(run,id){return run.price+recipeOf(id).bonus;},
   // The auto-run bake mix, limited to what's on today's menu.
-  mix(run){const ids=['plain',...this.menu(run)];return ids.map(id=>[id,run.mix[id]??0]);},
+  // Bake mix in the player's chosen order (run.mixSeq); new types go to the end.
+  mix(run){const ids=['plain',...this.menu(run)],seq=(run.mixSeq||[]).filter(id=>ids.includes(id));for(const id of ids)if(!seq.includes(id))seq.push(id);return seq.map(id=>[id,run.mix[id]??0]);},
+  moveMix(run,id,d){const seq=this.mix(run).map(([x])=>x),i=seq.indexOf(id),j=i+d;if(i<0||j<0||j>=seq.length)return;[seq[i],seq[j]]=[seq[j],seq[i]];run.mixSeq=seq;},
   mixOrder(run){const m=this.mix(run).filter(([,w])=>w>0),out=[];const left=Object.fromEntries(m);
     while(out.length<m.reduce((a,[,w])=>a+w,0))for(const [id] of m)if(left[id]-->0)out.push(id);return out;},
   // ---- cleanliness ----
@@ -719,7 +721,7 @@ function renderPrep(){
   // Auto-run bake mix.
   const order=Sim.mixOrder(run);
   $('mix').innerHTML=`<div class="mixbox"><b>Auto-run bake mix</b><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
-    Sim.mix(run).map(([id,w])=>`<div class="mixrow"><span>${recipeOf(id).name}</span><div class="step"><button class="btn sq" data-mix="${id}" data-d="-1" aria-label="Fewer ${recipeOf(id).name}" ${w<=0?'disabled':''}>−</button><b>${w}</b><button class="btn sq" data-mix="${id}" data-d="1" aria-label="More ${recipeOf(id).name}" ${w>=4?'disabled':''}>+</button></div></div>`).join('')+
+    Sim.mix(run).map(([id,w],k,all)=>`<div class="mixrow"><span class="mord"><button class="btn sq mv" data-move="${id}" data-d="-1" aria-label="Move ${recipeOf(id).name} up" ${k===0?'disabled':''}>↑</button><button class="btn sq mv" data-move="${id}" data-d="1" aria-label="Move ${recipeOf(id).name} down" ${k===all.length-1?'disabled':''}>↓</button><span>${k+1}. ${recipeOf(id).name}</span></span><div class="step"><button class="btn sq" data-mix="${id}" data-d="-1" aria-label="Fewer ${recipeOf(id).name}" ${w<=0?'disabled':''}>−</button><b>${w}</b><button class="btn sq" data-mix="${id}" data-d="1" aria-label="More ${recipeOf(id).name}" ${w>=4?'disabled':''}>+</button></div></div>`).join('')+
     `<small>Order: ${order.length?order.map(id=>recipeOf(id).name).join(', ')+', then repeat':'<span class="neg">empty: auto-run bakes nothing</span>'}</small></div>`;
   // Open bar: the one number that ties it together.
   const pies=Sim.piesPossible(run.inv,'plain');
@@ -743,6 +745,7 @@ document.addEventListener('click',e=>{
   if(b.id==='notebook')showNotebook();
   if(b.dataset.unlock){if(!Sim.unlockIng(run,b.dataset.unlock)){sfx('coin');save();renderPrep();}}
   if(b.dataset.price){run.price=clamp(run.price+ +b.dataset.price,CFG.priceMin,CFG.priceMax);save();renderPrep();}
+  if(b.dataset.move){Sim.moveMix(run,b.dataset.move,+b.dataset.d);save();renderPrep();}
   if(b.dataset.mix){run.mix[b.dataset.mix]=clamp((run.mix[b.dataset.mix]||0)+ +b.dataset.d,0,4);save();renderPrep();}
 });
 document.addEventListener('change',e=>{
