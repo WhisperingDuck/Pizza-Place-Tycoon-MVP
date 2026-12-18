@@ -74,8 +74,8 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .check .dot{width:20px;height:20px;display:grid;place-items:center;font-weight:700;font-size:12px;border:1px solid}
 .check.opt .dot{border-color:var(--line)}.check.ok .dot{color:#2f6b32;border-color:#2f6b32}.check.warn .dot{color:#fff5cf;background:#b0612f;border-color:#8a4423}
 .check .btn{font-size:12px;padding:6px 8px;min-height:32px}.check .done{color:#2f6b32;font-weight:700;font-size:12px}
-.shead{display:grid;grid-template-columns:minmax(0,1fr) 40px 86px 112px;gap:8px;font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
-.srow{grid-template-columns:minmax(0,1fr) 40px 86px 112px!important}.shead span:nth-child(2){text-align:right}.srow .btn{width:100%;white-space:nowrap}.srow>span:nth-child(3){font-size:12px}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) 48px 92px 112px;gap:8px;font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
+.srow{grid-template-columns:minmax(0,1fr) 48px 92px 112px!important}.shead span:nth-child(2){text-align:right}.srow .btn{width:100%;white-space:nowrap}.srow>span:nth-child(3){font-size:12px}
 #canbake{margin-top:8px}
 .pricerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px dotted var(--line)}
 .pricerow label{font-weight:700}.pricerow small{display:block;font-size:11px;color:var(--sub)}
@@ -83,7 +83,7 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 #board{margin-top:8px}
 .openbar{display:grid;grid-template-columns:minmax(0,1fr) 16em;gap:16px;align-items:center;border-top:2px solid var(--ink);padding-top:12px}
 .openbar b{font-size:17px}.openbar small{display:block;font-size:12px;color:var(--sub)}.openbar .go{margin:0}
-@media(max-width:820px){.openbar{grid-template-columns:1fr}.shead{grid-template-columns:minmax(0,1fr) 34px 76px 104px}.srow{grid-template-columns:minmax(0,1fr) 34px 76px 104px!important}}
+@media(max-width:820px){.openbar{grid-template-columns:1fr}.shead{grid-template-columns:minmax(0,1fr) 42px 86px 104px}.srow{grid-template-columns:minmax(0,1fr) 42px 86px 104px!important}}
 .cleanrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:13px;font-weight:700}
 .sum small{font-weight:400;color:var(--sub);font-size:11px}
 .board .factors{display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:12px;color:var(--sub);padding:2px 0 4px 10px;border-left:2px solid #c9cdb0;margin:2px 0 4px}
@@ -120,6 +120,20 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .chip small{font-weight:400;color:var(--sub)}
 .wait{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.wait i{display:block;height:8px;border:1px solid #a4ad91;background:#d5d9bc}.wait i b{display:block;height:100%}
 @media(min-width:821px){.live{grid-template-columns:1.1fr 1fr}}
+/* Column bands: value columns get a faint tint so columns read apart at a glance. Used across the UI. */
+:root{--colA:#e4ddbd;--colB:#e9e3c6}
+.shead{padding-bottom:0;align-items:stretch}.shead span{padding:3px 0}
+.shead span:nth-child(2){background:var(--colA);padding:3px 6px;text-align:right}.shead span:nth-child(3){background:var(--colB);padding:3px 6px}
+.srow{padding:0!important;align-items:stretch!important}.srow .nm{padding:5px 0}
+.srow>b,.srow>span:nth-child(3){display:flex;align-items:center;padding:0 6px}
+.srow>b{justify-content:flex-end;background:var(--colA)}.srow>span:nth-child(3){background:var(--colB)}
+.srow .btn{align-self:center;margin:5px 0}
+.board .factors{gap:0 10px;padding-top:0;padding-bottom:0}.board .factors span{padding:1px 0}.board .factors span:nth-child(2n){background:var(--colA);padding:1px 6px}
+.sum>div>b,.cov>span:last-child{background:var(--colA);padding:1px 6px}
+.mrow>b{background:var(--colA);padding:4px 8px;text-align:right;min-width:5em}
+.receipt div{gap:0}.receipt div>:last-child{background:var(--colA);padding:1px 8px;text-align:right;min-width:7em}
+.why b{background:var(--colA);padding:0 6px;text-align:right}
+.mixrow .step b{background:var(--colA);align-self:stretch;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
