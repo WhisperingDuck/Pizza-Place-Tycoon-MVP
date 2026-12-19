@@ -295,6 +295,13 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .details .receipt{margin:4px 0;font-size:13px}.details .receipt .tot{font-size:14px}
 .details .why div{font-size:12px}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.hnet>b{font-size:28px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Price and menu: titled sub-sections so price, menu, recipes and the bake mix read apart. */
+.subh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:14px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.mixbox{border-top:0!important;padding-top:0!important;margin-top:0!important}.mixbox>.subh{margin-bottom:0}
+.recrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.recrow b{font-size:14px}.recrow small{display:block;font-size:11px;color:var(--sub)}
+.recrow .btn.hot{background:#f0d27a;border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -339,7 +346,10 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
     <div class="stepbox">
      <h3>Price and menu</h3>
      <div class="pricerow"><div><label>Base price</label><small id="going"></small></div><div class="step"><button class="btn sq" data-price="-25" aria-label="Lower price">−</button><b id="vPrice"></b><button class="btn sq" data-price="25" aria-label="Raise price">+</button></div></div>
+     <div class="subh">Menu</div>
      <div id="menu"></div>
+     <div class="subh">Recipes</div>
+     <div id="recipes"></div>
      <div id="mix"></div>
     </div>
    </section>
@@ -894,13 +904,16 @@ function renderPrep(){
     m+=`<div class="mrow"><select data-slot="${k}" aria-label="Menu slot ${k+1}"><option value="">Empty slot</option>${known.map(r=>`<option value="${r}" ${r===id?'selected':''} ${menu.includes(r)&&r!==id?'disabled':''}>${recipeOf(r).name} (+${money(recipeOf(r).bonus)})</option>`).join('')}</select>${id?`<b>${money(Sim.priceOf(run,id))}</b>`:'<span></span>'}</div>`;}
   m+=`<div class="mrow"><span>Can of pop</span><b>${money(CFG.pop.price)}</b></div>`;
   const ns=Sim.nextSlot(run);
-  m+=`<p class="hint">Recipes found: ${run.known.length-1} of ${RECIPES.length-1}. ${ns?`Another menu slot at ${ns} slices sold (${run.sold} so far).`:''} <button class="link" id="notebook">Recipe book</button></p>`;
+  if(ns)m+=`<p class="hint">Another menu slot at ${ns} slices sold (${run.sold} so far).</p>`;
   $('menu').innerHTML=m;
+  // Recipes: found so far, and how many more your unlocked toppings can make.
+  const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
+  $('recipes').innerHTML=`<div class="recrow"><span><b>${run.known.length-1} of ${RECIPES.length-1} found</b><small>${findable?`${findable} more to find with your toppings`:run.ings.length?'None left to find with your toppings':'Unlock a topping in the stockroom to start'}</small></span><button class="btn ${findable?'hot':''}" id="notebook">Recipe book</button></div>`;
   // Pop: a slice buyer may add one.
   const pc=Sim.popChance(run,fc);
   // Auto-run bake mix.
   const order=Sim.mixOrder(run);
-  $('mix').innerHTML=`<div class="mixbox"><b>Auto-run bake mix</b><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
+  $('mix').innerHTML=`<div class="mixbox"><div class="subh">Auto-run bake mix</div><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
     Sim.mix(run).map(([id,w],k,all)=>`<div class="mixrow"><span class="mord"><button class="btn sq mv" data-move="${id}" data-d="-1" aria-label="Move ${recipeOf(id).name} up" ${k===0?'disabled':''}>↑</button><button class="btn sq mv" data-move="${id}" data-d="1" aria-label="Move ${recipeOf(id).name} down" ${k===all.length-1?'disabled':''}>↓</button><span>${k+1}. ${recipeOf(id).name}</span></span><div class="step"><button class="btn sq" data-mix="${id}" data-d="-1" aria-label="Fewer ${recipeOf(id).name}" ${w<=0?'disabled':''}>−</button><b>${w}</b><button class="btn sq" data-mix="${id}" data-d="1" aria-label="More ${recipeOf(id).name}" ${w>=4?'disabled':''}>+</button></div></div>`).join('')+
     `<small>Order: ${order.length?order.map(id=>recipeOf(id).name).join(', ')+', then repeat':'<span class="neg">empty: auto-run bakes nothing</span>'}</small></div>`;
   // Open bar: the one number that ties it together.
@@ -922,7 +935,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||phase!=='prep')return;
   if(b.dataset.buy){if(Sim.buy(run,b.dataset.buy,+(b.dataset.n||1))){sfx('coin');save();renderPrep();}}
   if(b.dataset.job){const err=Sim.doJob(run,b.dataset.job);if(!err){sfx('coin');save();renderPrep();}}
-  if(b.id==='notebook')showNotebook();
+  if(b.id==='notebook'||b.closest('#notebook'))showNotebook();
   if(b.dataset.unlock){if(!Sim.unlockIng(run,b.dataset.unlock)){sfx('coin');save();renderPrep();}}
   if(b.dataset.price){run.price=clamp(run.price+ +b.dataset.price,CFG.priceMin,CFG.priceMax);save();renderPrep();}
   if(b.dataset.move){Sim.moveMix(run,b.dataset.move,+b.dataset.d);save();renderPrep();}
