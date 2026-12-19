@@ -866,7 +866,7 @@ function renderPrep(){
       :nextIng!=null?`<p class="hint">Next topping unlock at ${nextIng} slices sold (${run.sold} so far).</p>`:'');
   const items=['plain',...Sim.menu(run)];
   const maxPies=Sim.piesPossible(run.inv,'plain');
-  $('canbake').innerHTML=`<div class="tot"><span>Stock bakes</span><b class="${maxPies?'':'u3'}">${maxPies} pie${maxPies===1?'':'s'} (${maxPies*CFG.slicesPerBatch} slices)</b></div>`+
+  $('canbake').innerHTML=`<div class="tot"><span>Stock bakes</span><b class="${maxPies?'':'u3'}">${maxPies} pie${maxPies===1?'':'s'} × ${CFG.slicesPerBatch} = ${maxPies*CFG.slicesPerBatch} slices</b></div>`+
     items.slice(1).map(id=>{const n=Sim.piesPossible(run.inv,id);return`<div class="cov"><span>${recipeOf(id).name}</span><span class="${n?'ok':'low'}">up to ${n}</span></div>`}).join('');
   // 4. Price and menu, with the buy chance they produce.
   $('vPrice').textContent=money(run.price);
