@@ -837,8 +837,7 @@ function renderPrep(){
     const cap=Sim.cap(run,x.id),room=Math.max(0,cap-have),uc=Sim.unitCost(x),fill=Math.min(room,Math.floor(run.cash/uc));
     return`<div class="srow"><span class="nm">${x.name}<small>${money(uc)} each</small></span><span class="stk ${soon===null?(x.base?'u3':''):U(daysLvl(soon))}">${freshCell(groups,byDay,when,cap,have)}</span><span class="bb"><button class="btn" data-buy="${x.id}" ${room&&run.cash>=uc?'':'disabled'}>+1 ${money(uc)}</button><button class="btn" data-buy="${x.id}" data-n="${fill}" ${fill?'':'disabled'} title="${!room?'Full':fill<room?`Buy ${fill}, all you can afford`:`Buy ${fill} to fill up to ${cap}`}">${room?`Fill ${money(Math.max(fill,1)*uc)}`:'Full'}</button></span></div>`;}).join('')+
     (!locked.length?'':picks>0?`<div class="unlock"><b>Unlock a topping</b><small>${picks} unlock${picks>1?'s':''} available. Pick any; cheaper toppings cost less.</small><div class="ulist">${locked.sort((a,b)=>a.unlock-b.unlock).map(x=>`<button class="btn" data-unlock="${x.id}" ${run.cash<x.unlock?'disabled':''}>${x.name} · ${money(x.unlock)}</button>`).join('')}</div></div>`
-      :nextIng!=null?`<p class="hint">Next topping unlock at ${nextIng} slices sold (${run.sold} so far).</p>`:'')+
-    (Sim.cap(run,'flour')<CFG.storeCap[CFG.storeCap.length-1]?`<p class="hint">Storage holds ${Sim.cap(run,'flour')} of each ingredient. Storage upgrades are in the evening equipment shop.</p>`:'');
+      :nextIng!=null?`<p class="hint">Next topping unlock at ${nextIng} slices sold (${run.sold} so far).</p>`:'');
   const items=['plain',...Sim.menu(run)];
   const maxPies=Sim.piesPossible(run.inv,'plain');
   $('canbake').innerHTML=`<div class="tot"><span>Stock bakes</span><b class="${maxPies?'':'u3'}">${maxPies} pie${maxPies===1?'':'s'} (${maxPies*CFG.slicesPerBatch} slices)</b></div>`+
