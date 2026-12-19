@@ -255,6 +255,29 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
  .lrow.empty{min-height:44px}
  .tally .t{padding:4px 6px}.tally .t b{font-size:15px}.tally .t span{font-size:10px}
 }
+
+/* Customers: who is at the window, the line, and the feed of what happened, as one column. */
+.csub{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:-3px}.csub span+span{font-weight:400}
+.wrow{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;border:2px dashed #c5c0a2;padding:5px 8px;min-height:42px}
+.wrow .slice{width:18px;height:18px}.wrow b{display:block;font-size:13px}.wrow small{display:block;font-size:11px;color:var(--sub)}
+.wrow.none{grid-template-columns:1fr}.wrow.none b{color:var(--sub);font-weight:400}
+.wrow:not(.none){border:2px solid var(--line);background:var(--colB)}.wrow.here{border-color:var(--ink);background:#fbf1cc}
+@media(min-width:1001px){
+ .strip,.below{align-items:stretch}
+ .strip>.cust{border-bottom:0;box-shadow:2px 0 0 #c9c3a4;padding-bottom:4px}
+ .below>.feedp{margin-top:-12px;border-top:1px dashed #bbb69b;padding-top:8px}
+ .below>section:not(.feedp){align-self:start}
+ .feedp .log{max-height:none;height:0;flex:1 1 auto;min-height:200px}
+}
+@media(max-width:1000px) and (min-width:821px){.below>.feedp .log{max-height:240px}}
+@media(max-width:820px){
+ .strip .csub{display:none}
+
+ .wrow{min-height:0;padding:3px 7px}.wrow small{display:inline;margin-left:6px}.wrow b{display:inline}
+ .below>.feedp{order:-1}
+ .feedp .log{max-height:160px}
+ .wrow.none small{display:none}
+}
 </style>
 </head>
 <body>
@@ -322,8 +345,11 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
      <div id="counter"></div>
      <p class="svfoot">Leftovers are tossed at close.</p>
     </section>
-    <section class="svc">
-     <div class="svh"><h3>Line</h3><span id="spots"></span></div>
+    <section class="svc cust">
+     <div class="svh"><h3>Customers</h3><span id="spots"></span></div>
+     <div class="csub">At the window</div>
+     <div id="window"></div>
+     <div class="csub">In line</div>
      <div id="line"></div>
     </section>
    </div>
@@ -334,11 +360,11 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
      <div class="faces" id="faces"></div>
     </section>
     <section class="svc">
-     <button class="svtog" id="chanceTog" aria-expanded="false"><b id="chanceHead">Buy chance</b><span id="chanceArrow">show</span></button>
-     <div class="sum board" id="chanceLive" hidden></div>
+     <button class="svtog" id="chanceTog" aria-expanded="true"><b id="chanceHead">Buy chance</b><span id="chanceArrow">hide</span></button>
+     <div class="sum board" id="chanceLive"></div>
     </section>
-    <section class="svc">
-     <h3>Latest</h3>
+    <section class="svc feedp">
+     <div class="csub"><span>What happened</span><span>newest first</span></div>
      <ul class="log" id="log"></ul>
     </section>
    </div>
@@ -943,7 +969,7 @@ const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:
 $('open').onclick=()=>{
   const vis=Sim.visitors(run,Sim.forecast(run));
   res=Sim.startDay(run);res.auto=!!run.autoRun;res.range=[lo(vis),hi(vis)];
-  phase='open';paused=false;sprites=[];
+  phase='open';paused=false;sprites=[];winSig='';
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
   setOpenLayout(true);logLine('Open.');
@@ -964,7 +990,7 @@ const SLICE_C={plain:'#e8b53a',pepperoni:'#c0392b',mushroom:'#a8794a',classic:'#
 const sliceIco=(id,t)=>`<svg class="slice" viewBox="0 0 24 24" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}><path d="M3 4L21 4L12 21Z" fill="${SLICE_C[id]||'#e8b53a'}" stroke="#263b2e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const shortName=id=>recipeOf(id).name.replace(/ Slice$/,'');
 const gameMin=sec=>Math.max(1,Math.round(sec/CFG.dayLength*480));
-let bakeSig='',chanceSig='',chanceOpen=false;
+let bakeSig='',chanceSig='',chanceOpen=true,winSig='';
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
 $('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
   if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);
@@ -1074,7 +1100,7 @@ let sprites=[];
 function spriteEvent(e,show){
   if(!e.a)return;
   let sp=sprites.find(s=>s.id===e.a.id);
-  if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,look:makeLook(e.a),face:null,faceT:0};sprites.push(sp);}
+  if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,want:e.a.want,look:makeLook(e.a),face:null,faceT:0};sprites.push(sp);}
   if(show){if(sp.pending)sp.pending.show();sp.pending={face:e.face,show,at:e.type==='busy'?250:e.type==='gaveup'?-99:320};}
   if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'||e.type==='gaveup'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
@@ -1309,11 +1335,20 @@ function draw(now){
   }
   if(wet&&!dark){x.fillStyle='#d7e2e888';for(const d of drops){const y=(d.y+now/4*d.s/3)%200;x.fillRect(d.x,y,1,d.s+2);}}
 }
+// At the window: the visitor walking up (their outcome shows when they reach it), plus how many more are on the way.
+function renderWindow(){
+  if(phase!=='open'||!res)return;
+  const up=sprites.filter(sp=>sp.pending&&sp.pending.at>0&&sp.x<sp.pending.at+2&&sp.want).sort((a,b)=>b.x-a.x);
+  const c=up[0],at=c&&c.x>=c.pending.at-40,more=up.length-1;
+  const sig=c?`${c.id}|${at}|${more}`:'none';if(sig===winSig)return;winSig=sig;
+  $('window').innerHTML=c?`<div class="wrow ${at?'here':''}">${sliceIco(c.want,recipeOf(c.want).name)}<span><b>${c.critic?'Critic, wants ':'Wants '}${shortName(c.want)}</b><small>${at?'At the window':'Walking up'}${more>0?` · ${more} more on the way`:''}</small></span></div>`
+    :`<div class="wrow none"><span><b>Nobody at the window</b><small>${res.done?'Closed':'Waiting for the next visitor'}</small></span></div>`;
+}
 function loop(now){
   const dt=Math.min(0.1,(now-last)/1000||0);last=now;
   if(phase==='open')stepOpen(dt);
   updateSprites(phase==='open'&&paused?0:dt*(phase==='open'?speed:1),paused?0:dt);
-  draw(now);requestAnimationFrame(loop);
+  renderWindow();draw(now);requestAnimationFrame(loop);
 }
 
 
