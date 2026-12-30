@@ -545,12 +545,13 @@ const PLANNED=[
   {id:'market',name:'Farmers market nearby',traffic:1.3,line:'Traffic ×1.3.'},
   {id:'roadwork',name:'Road work',traffic:0.6,line:'Traffic ×0.6.'},
   {id:'payday',name:'Payday at the plant',traffic:1.1,buy:0.04,rate:50,line:'Traffic ×1.1, buy chance +4%, going rate +$0.50.'},
-  {id:'candrive',name:'Can drive in town',traffic:1,recycle:3,w:2,line:'Cans redeemed today pay 3×.'}
+  {id:'candrive',name:'Can drive in town',traffic:1,recycle:3,w:2,line:'Cans redeemed that morning pay 3×.'}
 ];
+// ahead = announced the night before and in the morning, because you can prepare for it. {t} is the time. The rest stay unannounced.
 const SURPRISES=[
-  {id:'bus',   text:'A tour bus stopped. More customers.'},
-  {id:'critic',text:'A food critic is coming to the window.'},
-  {id:'shower',text:'Sudden rain. Some people went home.'},
+  {id:'bus',   text:'A tour bus stopped. More customers.',name:'Tour bus',ahead:'Around {t}: 7 extra customers at once, on top of expected visitors, with +15% buy chance.'},
+  {id:'critic',text:'A food critic is coming to the window.',name:'Food critic',ahead:'Around {t}: one customer whose visit moves reputation by −8 to +8. Waits 30% less time in line.'},
+  {id:'shower',text:'Sudden rain. Some people went home.',name:'Afternoon shower',ahead:'From around {t}: about half of the remaining visitors go home.'},
   {id:'dog',   text:'A stray dog stole slices off the counter.'},
   {id:'tipper',text:'A trucker left a $10 tip.'},
   {id:'news',  text:'Local radio mentioned the stand. +5 reputation.'},
@@ -593,6 +594,9 @@ const Sim={
     const swing=0.75+R()*0.55;
     return{wx,temp,planned,actual,swing};
   },
+  // The day's surprise and when it happens. Drawn from its own seed, so it's fixed the night before and nothing you do changes it.
+  surprise(run){const R=rng(run.seed*53+run.day*15485863+7);R();
+    const s=R()<0.4?SURPRISES[Math.floor(R()*SURPRISES.length)]:null;return{s,at:CFG.dayLength*(0.25+R()*0.45)};},
   // ---- seasons: 14-day stretches of one endless game. Nothing resets between them. ----
   season(day){return Math.floor((day-1)/CFG.seasonDays)+1;},
   seasonDay(day){return(day-1)%CFG.seasonDays+1;},
@@ -736,7 +740,7 @@ const Sim={
     const base=this.visitors(run,act),n=Math.max(3,Math.round(base*fc.swing));
     const L=CFG.dayLength;
     const arrivals=[];for(let i=0;i<n;i++)arrivals.push({t:L*(0.04+0.84*(i+R())/n)});
-    const surprise=R()<0.4?SURPRISES[Math.floor(R()*SURPRISES.length)]:null,at=L*(0.25+R()*0.45);
+    const{s:surprise,at}=this.surprise(run);
     if(surprise&&surprise.id==='bus')for(let i=0;i<7;i++)arrivals.push({t:at+i*0.8,bus:true});
     if(surprise&&surprise.id==='critic')arrivals.push({t:at,critic:true});
     arrivals.sort((a,b)=>a.t-b.t);
@@ -943,6 +947,20 @@ const cleanLvl=c=>c<25?3:c<50?2:c<80?1:0;
 const supplyLvl=(have,need)=>have<=0?3:have<need?2:have<need*1.5?1:0;
 // Ranges shown in the morning (and counted against during the day).
 const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
+// The events you can know about for run.day: the planned one, plus a surprise that's announced ahead.
+function eventsHTML(f){
+  const {s,at}=Sim.surprise(run),q=CFG.dayLength/32,ev=[]; // q = 15 game minutes
+  if(f.planned)ev.push([f.planned.name,f.planned.line]);
+  if(s&&s.ahead)ev.push([s.name,s.ahead.replace('{t}',clockText(Math.round(at/q)*q))]);
+  return ev.map(([n,l])=>`<div class="ev">${n}<p style="font-weight:400;color:var(--ink)">${l}</p></div>`).join('');
+}
+// On the night tally: the next day's weather and events, above the equipment shop. The day has already moved on, so run.day is tomorrow.
+function tomorrowHTML(){
+  const f=Sim.forecast(run),w=f.wx,pc=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+'%',g=v=>v?(v>0?'pos':'neg'):'';
+  return`<h3 style="margin-top:14px">Tomorrow</h3><div class="fc" id="tomorrow"><div class="wx">${pix(w.id)} ${w.name}, ${f.temp}°</div>
+   <div class="wxfx"><div><small>Traffic</small><b class="${g(w.traffic-1)}">×${w.traffic}</b></div><div><small>Buy chance</small><b class="${g(w.buy)}">${pc(w.buy)}</b></div><div><small>Pop chance</small><b class="${g(w.pop)}">${pc(w.pop)}</b></div></div>
+   ${eventsHTML(f)||'<p>No events announced.</p>'}</div>`;
+}
 let buyersSeen={day:0,mid:null,delta:0}; // likely buyers at the last render, for the change badge
 function renderPrep(){
   phase='prep';fc=Sim.forecast(run);live=null;sprites=[];
@@ -954,7 +972,7 @@ function renderPrep(){
   const fx=(label,val,good)=>`<div><small>${label}</small><b class="${good==null?'':good?'pos':'neg'}">${val}</b></div>`;
   $('forecast').innerHTML=`<div class="wx">${pix(fc.wx.id)} ${fc.wx.name}, ${fc.temp}°</div>
    <div class="wxfx">${fx('Traffic','×'+fc.wx.traffic,fc.wx.traffic===1?null:fc.wx.traffic>1)}${fx('Buy chance',sgn(fc.wx.buy),fc.wx.buy?fc.wx.buy>0:null)}<div class="lbtile" id="buyersTop"><small>Likely buyers</small><b>${lo(vis*ch)}–${hi(vis*ch)}</b></div></div>
-   ${fc.planned?`<div class="ev">${fc.planned.name}<p style="font-weight:400;color:var(--ink)">${fc.planned.line}</p></div>`:''}`;
+   ${eventsHTML(fc)}`;
   const vparts=Sim.visitorParts(run,fc);
   // 2. Daily checks: each one is a small edge if you remember it.
   const nap=Sim.have(run,'napkins'),plates=Sim.have(run,'plates'),needNap=hi(vis*ch),s=stockOf('napkins'),sp=stockOf('plates');
@@ -1372,7 +1390,7 @@ function closeDay(){
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.ingPicks(run)>0?' · topping unlock ready':Sim.nextIngAt(run)!=null&&STOCK.some(x=>x.top&&!Sim.unlocked(run,x.id))?` · next topping unlock at ${Sim.nextIngAt(run)}`:''}</b></div>
   </div>
   </div>`;
-  h+=`<h3 style="margin-top:14px">Equipment</h3><div class="shop" id="shop">${shopHTML()}</div><button class="go" id="next">${run.seasonEnd?`Season ${run.seasonEnd} summary →`:`Day ${Sim.seasonDay(run.day)} morning →`}</button>`;
+  h+=tomorrowHTML()+`<h3 style="margin-top:14px">Equipment</h3><div class="shop" id="shop">${shopHTML()}</div><button class="go" id="next">${run.seasonEnd?`Season ${run.seasonEnd} summary →`:`Day ${Sim.seasonDay(run.day)} morning →`}</button>`;
   $('card').innerHTML=h;$('overlay').hidden=false;$('overlay').scrollTop=0;
   const shop=$('shop');if(shop)shop.onclick=e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(run.cash<u.cost||run.ups.includes(u.id)||strandsUp(u))return;
     run.cash-=u.cost;run.ups.push(u.id);save();sfx('coin');header();if($('tallyCash'))$('tallyCash').textContent=money(run.cash);shop.innerHTML=shopHTML();};
@@ -1611,7 +1629,7 @@ function welcome(){
   <dl class="phases">
    <dt>Morning</dt><dd>Read the day, spend ${CFG.actions} actions on jobs around the stand, stock up, set your price and menu.</dd>
    <dt>Open</dt><dd>Bake pies while customers come by. Pause any time to set a pie. A prep station (equipment) adds auto-run.</dd>
-   <dt>Night</dt><dd>See the tally, then buy equipment.</dd>
+   <dt>Night</dt><dd>See the tally and tomorrow's weather and events, then buy equipment.</dd>
   </dl>
   <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices earns topping unlocks. Test topping combos in the recipe book to find specialties that sell for more.</p>
   <p>The game runs in ${CFG.seasonDays}-day seasons with a summary after each, and everything carries over. It ends only if you go bankrupt: no cash for the flour, sauce and cheese for one pie, and nothing left to sell.</p>
