@@ -531,12 +531,12 @@ const EQUIPMENT=[
   {id:'rack',name:'Pantry rack',cost:2500,desc:'Hold up to 8 of each ingredient.',store:2,needs:'shelf'},
   {id:'storeroom',name:'Back storeroom',cost:4500,desc:'Hold up to 12 of each ingredient.',store:3,needs:'rack'}
 ];
-// pop = added to the pop chance.
+// pop = added to the pop chance. notDay1 = never on Day 1 of a new game (also used in SURPRISES).
 const WEATHER=[
   {id:'sunny', name:'Sunny', t:[20,25], traffic:1.0, buy:0.00, rate:0,  pop:0.05, w:3},
   {id:'hot',   name:'Hot',   t:[29,34], traffic:1.15,buy:-0.12,rate:-50,pop:0.20, w:2},
   {id:'cloudy',name:'Cloudy', t:[14,19], traffic:0.95,buy:0.02, rate:0,  pop:0.00, w:2},
-  {id:'rain',  name:'Rain',  t:[9,14],  traffic:0.55,buy:0.05, rate:25, pop:-0.10,w:2},
+  {id:'rain',  name:'Rain',  t:[9,14],  traffic:0.55,buy:0.05, rate:25, pop:-0.10,w:2,notDay1:true},
   {id:'cold',  name:'Cold',  t:[1,7],   traffic:0.7, buy:0.08, rate:50, pop:-0.20,w:1}
 ];
 // w = weight when a random event is drawn (default 1).
@@ -551,7 +551,7 @@ const PLANNED=[
 const SURPRISES=[
   {id:'bus',   text:'A tour bus stopped. More customers.',name:'Tour bus',ahead:'Around {t}: 7 extra customers at once, on top of expected visitors, with +15% buy chance.'},
   {id:'critic',text:'A food critic is coming to the window.',name:'Food critic',ahead:'Around {t}: one customer whose visit moves reputation by −8 to +8. Waits 30% less time in line.'},
-  {id:'shower',text:'Sudden rain. Some people went home.',name:'Afternoon shower',ahead:'From around {t}: about half of the remaining visitors go home.'},
+  {id:'shower',text:'Sudden rain. Some people went home.',name:'Afternoon shower',notDay1:true,ahead:'From around {t}: about half of the remaining visitors go home.'},
   {id:'dog',   text:'A stray dog stole slices off the counter.'},
   {id:'tipper',text:'A trucker left a $10 tip.'},
   {id:'news',  text:'Local radio mentioned the stand. +5 reputation.'},
@@ -568,6 +568,8 @@ const recipeOf=id=>RECIPES.find(r=>r.id===id);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const BASE=['flour','sauce','cheese'];
 const has=(inv,id)=>inv[id].some(l=>l.q>0);
+
+const allowed=(list,day)=>day===1?list.filter(x=>!x.notDay1):list;
 
 const Sim={
   newRun(seed){
@@ -587,7 +589,7 @@ const Sim={
   },
   forecast(run){
     const R=rng(run.seed*31+run.day*7919);
-    const wx=pickW(R,WEATHER),temp=Math.round(wx.t[0]+R()*(wx.t[1]-wx.t[0]));
+    const wx=pickW(R,allowed(WEATHER,run.day)),temp=Math.round(wx.t[0]+R()*(wx.t[1]-wx.t[0]));
     let planned=R()<0.3&&run.day>1?pickW(R,PLANNED):null;
     // The forecast can be wrong, and every crowd is a little different.
     const actual=wx; // the forecast is always right
@@ -596,7 +598,7 @@ const Sim={
   },
   // The day's surprise and when it happens. Drawn from its own seed, so it's fixed the night before and nothing you do changes it.
   surprise(run){const R=rng(run.seed*53+run.day*15485863+7);R();
-    const s=R()<0.4?SURPRISES[Math.floor(R()*SURPRISES.length)]:null;return{s,at:CFG.dayLength*(0.25+R()*0.45)};},
+    const L=allowed(SURPRISES,run.day),s=R()<0.4?L[Math.floor(R()*L.length)]:null;return{s,at:CFG.dayLength*(0.25+R()*0.45)};},
   // ---- seasons: 14-day stretches of one endless game. Nothing resets between them. ----
   season(day){return Math.floor((day-1)/CFG.seasonDays)+1;},
   seasonDay(day){return(day-1)%CFG.seasonDays+1;},
