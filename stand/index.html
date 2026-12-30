@@ -55,9 +55,9 @@ h3{margin:0 0 10px;font-size:16px}
 .bar{height:8px;background:#d5d9bc;border:1px solid #a4ad91;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--green);width:0}
 .overlay{position:fixed;inset:0;background:#1b2c24c4;display:grid;place-items:start center;z-index:5;padding:20px 10px;overflow:auto}
 #visitors b{white-space:nowrap}
-#visitors .buyers{background:#e8b53a;border:2px solid #263b2e;border-radius:6px;padding:7px 10px;margin-top:8px;font-size:15px;align-items:center}#visitors .buyers b{font-size:22px;color:#263b2e}#visitors .buyers.bump{animation:bump .6s}
+#visitors .buyers{background:#f1e2a6;border:1px solid #c9ab55;border-radius:4px;padding:5px 8px;margin-top:6px;align-items:center}#visitors .buyers b{font-size:18px;color:#263b2e}#visitors .buyers.bump{animation:bump .6s}
 
-.wxfx .lbtile{background:#e8b53a;border:2px solid #263b2e;border-radius:6px;padding:2px 8px}.wxfx .lbtile small{color:#5b4317}.wxfx .lbtile b{color:#263b2e}.wxfx .lbtile.bump{animation:bump .6s}
+.wxfx .lbtile{background:#f1e2a6;outline:1px solid #c9ab55;outline-offset:-1px}.wxfx .lbtile small{color:#5b4317}.wxfx .lbtile b{color:#263b2e}.wxfx .lbtile.bump{animation:bump .6s}
 #visitors .bdelta{font-size:12px;font-weight:700;margin-right:8px;padding:2px 6px;border-radius:4px;background:#263b2e;color:#f4ead0;vertical-align:middle}#visitors .bdelta.down{background:#b23a2a}
 .receipt .pix{height:1em;vertical-align:-2px}.receipt .cashnow{border-top:0;margin:2px 0 6px;padding:2px 0 6px;border-bottom:1px dashed #a6aa88}.receipt .cashnow>:last-child{background:#e8b53a!important;color:#263b2e}
 .card{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 #172c26;width:min(680px,100%);padding:18px 22px}
@@ -294,7 +294,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 #line,#upslot{display:flex;flex-direction:column;gap:4px}
 .lrow{grid-template-columns:5.2em 16px minmax(0,1fr) 54px 7.4em}
 .lk{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
-.lrow.up{background:none;border:2px dashed #c5c0a2}.lrow.up b{font-weight:400}.lrow.up.none b{color:var(--sub)}
+.lrow.up{background:none;border:2px dashed #c5c0a2;grid-template-columns:16px minmax(0,1fr) auto!important}.lrow.up .lk{display:none}.lrow.up b{font-weight:400}.lrow.up.none b{color:var(--sub)}
 .lrow.empty{min-height:30px}
 .cust .log:empty::before{content:'No customers yet';display:block;padding:6px 7px;font-size:12px;color:var(--sub)}
 .cust .log li.new{animation:newrow 1.6s ease-out}@keyframes newrow{from{background:#f3e2a6}to{background:transparent}}
@@ -1135,7 +1135,7 @@ function renderLive(force){
     bar.style.width=w+'%';bar.style.background=f>0.5?'#5f8a4a':f>0.25?'#c9822b':'#9d3b2b';});
   const u=ups[0],usig=u?u.id+ucues[0][0]+ups.length:'none'+D.done;
   if(force||usig!==upSig){upSig=usig;
-    $('upslot').innerHTML=u?`<div class="lrow up"><span class="lk"></span>${sliceIco(u.want,recipeOf(u.want).name)}<b>${shortName(u.want)}${u.critic?' <span class="crit">critic</span>':''}${ups.length>1?` <span class="crit">+${ups.length-1} more</span>`:''}</b><span></span><em class="cue-${ucues[0][1]==='no'?'no':'wait'}">${ucues[0][0]}</em></div>`
+    $('upslot').innerHTML=u?`<div class="lrow up"><span class="lk"></span>${sliceIco(u.want,recipeOf(u.want).name)}<b>${shortName(u.want)}${u.critic?' <span class="crit">critic</span>':''}${ups.length>1?` <span class="crit">+${ups.length-1} more</span>`:''}</b><em class="cue-${ucues[0][1]==='no'?'no':'wait'}">${ucues[0][0]}</em></div>`
       :`<div class="lrow up none"><span class="lk"></span><span></span><b>${D.done?'Closed':'Nobody on the way'}</b></div>`;}
   $('spots').textContent=`${D.line.length} of ${spots}`;$('spots').className=D.line.length>=spots?'u3':'';
   // Ovens.
