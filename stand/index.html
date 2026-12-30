@@ -168,7 +168,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 /* ---- Open day: service strip (ovens, counter, line) right under the scene; the rest below. ---- */
 .live:not([hidden]){display:block!important;padding:12px 14px 14px}
 .strip{display:grid;grid-template-columns:1.45fr .9fr 1.25fr;gap:12px;align-items:start}
-.below{display:grid;grid-template-columns:1.45fr .9fr 1.25fr;gap:12px;margin-top:12px;align-items:start}
 .svc{background:#f4efd8;border:1px solid #bbb69b;box-shadow:2px 2px 0 #c9c3a4;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .svc h3{margin:0;font-size:15px}
 .svh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.svh>span{font-size:12px;color:var(--sub);text-align:right}.svh>b{font-size:13px}
@@ -202,7 +201,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .faces{margin:0!important}
 .svtog{display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;font-size:15px;color:var(--ink);text-align:left}.svtog span{font-size:12px;font-weight:400;text-decoration:underline}
 #chanceLive{margin:0}
-.below .log{max-height:118px}
 /* Clock and speed live in the header while open, so they stay in view. */
 .mast.opening .brand{display:none}
 .dayctl{flex:1;display:flex;flex-direction:column;gap:4px;min-width:200px}
@@ -231,7 +229,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
  .lrow{grid-template-columns:1fr;justify-items:center;gap:3px;padding:4px 3px}.lrow b,.lrow .crit{display:none}.lrow .pbar{width:100%}.lrow em{font-size:10px;text-align:center}
  .lrow.empty{min-height:48px}
  .tally{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- .below .log{max-height:84px}
  .dayctl{order:5;flex-basis:100%;min-width:0}.speeds{order:6;flex-basis:100%}.speeds button{flex:1;height:32px}
  .world.short canvas{aspect-ratio:5/2;object-position:50% 85%}
 }
@@ -256,28 +253,9 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
  .tally .t{padding:4px 6px}.tally .t b{font-size:15px}.tally .t span{font-size:10px}
 }
 
-/* Customers: who is at the window, the line, and the feed of what happened, as one column. */
+/* Customers: walking up, the line in fixed slots, and what happened. */
 .csub{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:-3px}.csub span+span{font-weight:400}
-.wrow{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;border:2px dashed #c5c0a2;padding:5px 8px;min-height:42px}
-.wrow .slice{width:18px;height:18px}.wrow b{display:block;font-size:13px}.wrow small{display:block;font-size:11px;color:var(--sub)}
-.wrow.none{grid-template-columns:1fr}.wrow.none b{color:var(--sub);font-weight:400}
-.wrow:not(.none){border:2px solid var(--line);background:var(--colB)}.wrow.here{border-color:var(--ink);background:#fbf1cc}
-@media(min-width:1001px){
- .strip,.below{align-items:stretch}
- .strip>.cust{border-bottom:0;box-shadow:2px 0 0 #c9c3a4;padding-bottom:4px}
- .below>.feedp{margin-top:-12px;border-top:1px dashed #bbb69b;padding-top:8px}
- .below>section:not(.feedp){align-self:start}
- .feedp .log{max-height:none;height:0;flex:1 1 auto;min-height:200px}
-}
-@media(max-width:1000px) and (min-width:821px){.below>.feedp .log{max-height:240px}}
-@media(max-width:820px){
- .strip .csub{display:none}
-
- .wrow{min-height:0;padding:3px 7px}.wrow small{display:inline;margin-left:6px}.wrow b{display:inline}
- .below>.feedp{order:-1}
- .feedp .log{max-height:160px}
- .wrow.none small{display:none}
-}
+@media(max-width:820px){.strip .csub{display:none}}
 
 /* Day: one slim bar (today so far, buy chance and why), then one service area: Ovens over Counter, Customers beside them. */
 .daybar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;background:#f4efd8;border:1px solid #bbb69b;box-shadow:2px 2px 0 #c9c3a4;padding:6px 12px;margin-bottom:12px}
@@ -302,7 +280,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .pie{background:var(--colB);border:2px solid transparent;padding:7px 8px;display:flex;flex-direction:column;gap:4px}
 .pie.hot{border-color:#9d3b2b}
 .pt{display:flex;align-items:center;gap:6px;font-size:13px}.pt span{margin-left:auto;font-size:12px;color:var(--sub)}
-.pn{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--sub)}.pn>b{font-size:24px;line-height:1;color:var(--ink)}.pie.none .pn>b{color:#9d3b2b}
+.pn{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--sub)}.pn>b{font-size:24px;line-height:1;color:var(--ink)}.pie.none .pn>b{color:var(--sub)}.pie.hot .pn>b{color:#9d3b2b}
 .pie .ts{display:flex;flex-wrap:wrap;gap:2px;min-height:14px;font-size:11px;color:var(--sub);align-items:center}
 .pd{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub);min-height:1.3em}.pd b{font-size:11px}
 .pie .bk{min-height:0;margin-top:2px}
@@ -316,7 +294,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .cust .log li.new{animation:newrow 1.6s ease-out}@keyframes newrow{from{background:#f3e2a6}to{background:transparent}}
 .cust .log li.bad.new{animation:none}
 .cs-log{margin-top:6px;border-top:2px solid var(--ink);padding-top:5px}
-.nowbar{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:3px;font-size:11px;color:var(--sub)}.nowbar b{color:var(--ink);font-size:12px}
 .cust .log{margin:0;padding:0;list-style:none}
 .cust .log li{display:grid;grid-template-columns:5.2em 18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 7px;border-bottom:1px dotted #c9c3a4;font-size:13px}
 .cust .log li .lt{font-size:11px;color:var(--sub)}.cust .log li .ln{font-size:11px;color:var(--sub);text-align:right}
@@ -356,7 +333,8 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .hnet>span,.hcash>span{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--sub);text-transform:uppercase}
 .hnet>b{font-size:34px;line-height:1.05}.hnet small{font-size:12px;color:var(--sub)}
 .hcash{background:#e8b53a;border:2px solid var(--ink);padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-width:150px}.hcash>span{color:#5b4317}.hcash>b{font-size:24px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.whyr{display:flex;flex-direction:column;gap:2px;font-size:12px;margin:0 0 10px}.whyr div{display:flex;gap:8px}.whyr span{color:var(--sub);min-width:9.5em}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .kpis>div{background:#f4efd8;border:1px solid #bbb69b;padding:6px 9px;display:flex;flex-direction:column;gap:1px}
 .kpis span{font-size:11px;color:var(--sub)}.kpis b{font-size:20px}
 .vs{font-size:11px;color:var(--sub);font-weight:400}.vs.pos{color:#2f6b32}.vs.neg{color:#9d4431}
@@ -791,6 +769,7 @@ const Sim={
     let pop=false;
     if(a.popRoll<D.popChance&&has(D.inv,'pop')){this.take(D.inv,'pop',run.day);pop=true;D.c.pops++;D.popRevenue+=run.popPrice;}
     const why=mood==='disgusted'?(stale?'stale':fallback?'fallback':dirty?'dirty':''):mood==='delighted'?((a.waited||0)<1?'fast':run.price<=D.going-100?'bargain':recipeOf(id).delight>0?'recipe':''):'';
+    if(why){D.why=D.why||{};D.why[why]=(D.why[why]||0)+1;}
     ev.push({type:'sold',a,id,price,pop,mood,why,fallback,face:{delighted:'delighted',satisfied:'happy',neutral:'neutral',disgusted:'unhappy'}[mood],rep:dr});
   },
   // Advance the day by dt seconds (already scaled by speed). Returns what happened, for the screen.
@@ -1153,7 +1132,7 @@ function renderLive(force){
     $('counter').innerHTML=ids.map((id,i)=>{const C=D.counter[id]||{n:0,stale:0},n=C.n,np=Sim.piesPossible(D.inv,id),w=want[id]||0,u=uncovered[id]||0,ov=inOv(id),off=!np||D.done||(!free&&!canQueue);
       return`<div class="pie ${n?'':'none'} ${u?'hot':''}">
         <div class="pt">${sliceIco(id)}<b>${shortName(id)}</b><span>${money(Sim.priceOf(run,id))}</span></div>
-        <div class="pn"><b class="${n?'':'u3'}">${n}</b><span>slice${n===1?'':'s'} ready${C.stale?`, <span class="u2">${C.stale} stale</span>`:''}</span></div>
+        <div class="pn"><b>${n}</b><span>slice${n===1?'':'s'} ready${C.stale?`, <span class="u2">${C.stale} stale</span>`:''}</span></div>
         <div class="ts">${Array.from({length:Math.min(n,8)},()=>sliceIco(id)).join('')}${n>8?` +${n-8}`:''}</div>
         <div class="pd"><span>${w?`${w} want${w===1?'s':''} it`:'nobody waiting'}${ov?` · ${ov} baking`:''}</span>${u?`<b class="cue-no">need ${u} more</b>`:''}</div>
         <button class="btn bk ${u&&np?'hot':''}" data-bake="${id}" ${off?'disabled':''}><span class="bt"><b>Bake a pie</b><kbd>${i+1}</kbd></span><small>${np?`${np} pie${np===1?'':'s'} of stock${!free&&canQueue?', goes in the queue':''}`:'out of stock'}</small></button>
@@ -1290,6 +1269,7 @@ function closeDay(){
    <div><span>Slices sold</span><b>${c.bought}</b>${vs(c.bought,yd&&yd.sold)}</div>
    <div><span>Visitors</span><b>${res.arrived}</b>${vs(res.arrived,yd&&yd.visitors)}</div>
    <div><span>Reputation</span><b>${Math.round(run.rep)}</b><small class="vs ${dRep<0?'neg':dRep>0?'pos':''}">${Math.abs(dRep)<0.05?'no change':`${dRep>0?'▲':'▼'} ${Math.round(Math.abs(dRep)*10)/10} today`}</small></div>
+   <div><span>Happy buyers</span><b>${c.bought?Math.round(((c.delighted||0)+(c.satisfied||0))/c.bought*100)+'%':'–'}</b>${c.bought&&yd&&yd.sold?(()=>{const t=Math.round(((c.delighted||0)+(c.satisfied||0))/c.bought*100),y=Math.round(yd.happy/yd.sold*100);return t===y?'<small class="vs">same as yesterday</small>':`<small class="vs ${t>y?'pos':'neg'}">${t>y?'▲':'▼'} ${Math.abs(t-y)} pts vs yesterday</small>`;})():''}</div>
    <div><span>Lost customers</span><b class="${lost?'neg':''}">${lost}</b><small class="vs">${c.gaveup} gave up, ${c.busy} line full</small></div>
   </div>
   ${st.unlocks.length?`<div class="tip" style="background:#cfe3b8;border-color:#5f8d5a">Unlocked: ${st.unlocks.join(', ')}</div>`:''}
@@ -1306,6 +1286,8 @@ function closeDay(){
   <h3>Customers</h3>
   <div class="why">${bars.map(([l,v,col])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b></div>`).join('')}</div>
   <div class="faces">${facesRow(c)}</div>
+  ${res.why?(()=>{const W={stale:'stale slice',fallback:'not what they wanted',dirty:'dirty stand',fast:'served right away',bargain:'good price',recipe:'loved the recipe'},bad=['stale','fallback','dirty'].filter(k=>res.why[k]),good=['fast','bargain','recipe'].filter(k=>res.why[k]);
+    return`<div class="whyr">${good.length?`<div><span>Delighted because</span><b class="pos">${good.map(k=>`${res.why[k]} ${W[k]}`).join(', ')}</b></div>`:''}${bad.length?`<div><span>Unhappy because</span><b class="neg">${bad.map(k=>`${res.why[k]} ${W[k]}`).join(', ')}</b></div>`:''}</div>`;})():''}
   ${dayOverDay()}
   <h3>The stand</h3>
   <div class="receipt notes">
