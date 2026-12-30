@@ -24,6 +24,7 @@ button:focus-visible{outline:3px solid #c96622;outline-offset:2px}
 .stars{color:#e8b53a;font-size:12px;margin-left:6px;letter-spacing:-1px}
 .world{position:relative;border-bottom:2px solid var(--ink);background:#abcab6}
 .world canvas{display:block;width:100%;aspect-ratio:640/200;image-rendering:pixelated}
+.world.canopen canvas{cursor:pointer}.openscene{position:absolute;right:12px;bottom:12px;font:700 14px var(--mono);padding:8px 14px;min-height:40px;background:#e8b53a;color:#263b2e;border:2px solid #263b2e;border-radius:6px;cursor:pointer;box-shadow:0 2px 0 #263b2e}.world.canopen:hover .openscene{background:#f3cd5e}
 .banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fbf2cf;border:2px solid #354d37;box-shadow:3px 3px 0 #34483865;padding:6px 12px;font-weight:700;max-width:90%;text-align:center}
 .panel{padding:16px 20px;display:grid;gap:18px}
 
@@ -374,7 +375,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
     <div class="stat"><dt>SLICES SOLD</dt><dd id="sold">0</dd></div>
    </dl>
   </header>
-  <div class="world"><canvas id="scene" width="640" height="200"></canvas><div class="banner" id="banner" hidden></div></div>
+  <div class="world"><canvas id="scene" width="640" height="200"></canvas><button class="openscene" id="openScene" hidden>Open the stand →</button><div class="banner" id="banner" hidden></div></div>
 
   <div class="panel prep" id="prepPanel">
    <section class="col">
@@ -984,7 +985,7 @@ function renderPrep(){
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}`;
   if(changed)for(const br of [$('buyersRow'),$('buyersTop')]){br.classList.remove('bump');void br.offsetWidth;br.classList.add('bump');}
   const ready=pies>0;
-  $('open').disabled=!ready;
+  $('open').disabled=!ready;$('openScene').hidden=!ready;$('scene').parentElement.classList.toggle('canopen',ready);
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
   header();
 }
@@ -1055,7 +1056,11 @@ function showNotebook(){
 // ---- Open ----
 let paused=false;
 const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left'};
+// The scene itself opens the stand in the morning, once there's stock for a pie.
+$('scene').addEventListener('click',()=>{if(phase==='prep'&&!$('open').disabled)$('open').click();});
+$('openScene').onclick=()=>{if(phase==='prep'&&!$('open').disabled)$('open').click();};
 $('open').onclick=()=>{
+  $('openScene').hidden=true;$('scene').parentElement.classList.remove('canopen');
   const vis=Sim.visitors(run,Sim.forecast(run));
   res=Sim.startDay(run);res.auto=!!run.autoRun&&run.ups.includes('prep');res.range=[lo(vis),hi(vis)];
   phase='open';paused=false;sprites=[];lineSig='';upSig='';
