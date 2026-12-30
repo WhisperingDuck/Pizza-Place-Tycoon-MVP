@@ -350,6 +350,14 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .details .why div{font-size:12px}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.hnet>b{font-size:28px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* Season summary: one bar per day, the best day in yellow. */
+.bestday{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:center}.bestday b{font-size:15px}.bestday .pix{height:1.2em;width:1.2em;vertical-align:-3px}
+.sbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:8px}
+.sbars>div{text-align:center}.sbars>div>span{display:flex;align-items:flex-end;justify-content:center;height:72px;border-bottom:1px solid var(--ink)}
+.sbars i{display:block;width:100%;max-width:26px;background:#31593e}.sbars i.best{background:#e8b53a;box-shadow:inset 0 0 0 2px var(--ink)}
+.sbars>div:hover i{opacity:.8}.sbars small{font-size:11px;color:var(--sub)}
+.card .sbcap{font-size:11px;color:var(--sub);margin:0;text-align:center}
+
 /* Price and menu: titled sub-sections so price, menu, recipes and the bake mix read apart. */
 .subh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:14px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
 .mixbox{border-top:0!important;padding-top:0!important;margin-top:0!important}.mixbox>.subh{margin-bottom:0}
@@ -454,7 +462,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 'use strict';
 // ---- Tuning (money in cents) ----
 const CFG={
-  days:14, goal:75000, startCash:4000, startRep:20, saveKey:'ppt.stand.v3',
+  seasonDays:14, startCash:4000, startRep:20, saveKey:'ppt.stand.v3',
   slicesPerBatch:8, priceMin:100, priceMax:800, startPrice:300, refPrice:300,
   dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2, queueMax:2,
   speeds:[1,2,4],
@@ -564,7 +572,7 @@ const Sim={
   newRun(seed){
     const inv={};for(const s of STOCK)inv[s.id]=[];
     return{seed:seed??Math.floor(Math.random()*1e9),day:1,cash:CFG.startCash,rep:CFG.startRep,sold:0,inv,ups:[],
-      known:['plain'],menu:[],ings:[],tried:[],price:CFG.startPrice,popPrice:CFG.pop.price,
+      known:['plain'],menu:[],ings:[],tried:[],seasonStart:this.startMarks(),price:CFG.startPrice,popPrice:CFG.pop.price,
       mix:{plain:1},cans:0,clean:100,skill:0,bake:0,history:[]};
   },
   // Fill in fields an older v3 save may not have.
@@ -572,6 +580,7 @@ const Sim={
     for(const s of STOCK)if(!r.inv[s.id])r.inv[s.id]=[];
     if(r.clean==null)r.clean=100;r.popPrice=CFG.pop.price;if(!r.mix)r.mix={plain:1,pepperoni:1};if(r.cans==null)r.cans=0;if(r.skill==null)r.skill=0;if(r.bake==null)r.bake=0;
     if(r.today&&r.today.actions==null){r.today.actions=r.today.hours??CFG.actions;delete r.today.hours;} // saved mid-morning under the old hours rule
+    if(!r.seasonStart)r.seasonStart=this.startMarks(); // saves from before endless seasons are all in Season 1
     if(!r.ings)r.ings=[...new Set(r.known.flatMap(id=>recipeOf(id).tops))];if(!r.tried)r.tried=[];
     return r;
   },
@@ -584,6 +593,40 @@ const Sim={
     const swing=0.75+R()*0.55;
     return{wx,temp,planned,actual,swing};
   },
+  // ---- seasons: 14-day stretches of one endless game. Nothing resets between them. ----
+  season(day){return Math.floor((day-1)/CFG.seasonDays)+1;},
+  seasonDay(day){return(day-1)%CFG.seasonDays+1;},
+  // What the player had when the season began, so the summary can show what was added.
+  startMarks(run){return run?{rep:run.rep,known:run.known.length,ings:run.ings.length,ups:[...run.ups],skill:run.skill,bake:run.bake||0}
+    :{rep:CFG.startRep,known:1,ings:0,ups:[],skill:0,bake:0};},
+  // Totals over some days of run.history. Reaction counts are null if any of the days was saved before they were recorded.
+  totals(days){
+    const sum=f=>days.reduce((a,d)=>a+(f(d)||0),0),R=['delighted','satisfied','neutral','passed','disgusted','gaveup','busy'];
+    const t={days:days.length,net:sum(d=>d.net),sales:sum(d=>d.sales??d.revenue),sold:sum(d=>d.sold),pops:sum(d=>d.pops),visitors:sum(d=>d.visitors),happy:sum(d=>d.happy),lost:sum(d=>d.lost)};
+    t.reactions=days.length&&days.every(d=>d.reactions)?Object.fromEntries(R.map(k=>[k,sum(d=>d.reactions[k])])):null;
+    t.happyPct=t.sold?t.happy/t.sold*100:null;t.lostPct=t.visitors?t.lost/t.visitors*100:null;
+    t.unhappyPct=t.reactions&&t.sold?t.reactions.disgusted/t.sold*100:null;
+    return t;
+  },
+  // Season n in numbers: totals, both halves, each day, and the best day (most sales).
+  seasonSummary(run,n){
+    const days=run.history.filter(d=>this.season(d.day)===n),half=CFG.seasonDays/2;
+    const sales=d=>d.sales??d.revenue;
+    return{n,days,total:this.totals(days),first:this.totals(days.filter(d=>this.seasonDay(d.day)<=half)),second:this.totals(days.filter(d=>this.seasonDay(d.day)>half)),
+      best:days.reduce((a,d)=>!a||sales(d)>sales(a)?d:a,null),rep:days.length?days[days.length-1].rep:run.rep};
+  },
+  // Leave the summary and carry on. Everything carries over; only the season's starting marks move.
+  nextSeason(run){run.seasonEnd=0;run.seasonStart=this.startMarks(run);},
+  // ---- bankruptcy: the only way to lose ----
+  // Cash for the base ingredients still missing for one plain pie.
+  pieNeed(run){return BASE.filter(id=>this.have(run,id)<1).reduce((a,id)=>a+this.unitCost(stockOf(id)),0);},
+  // Broke = no pie in stock, and cash plus any cans you can still redeem this morning don't cover one.
+  broke(run){
+    const t=this.today(run),cans=run.cans>0&&t.actions>=1&&!t.jobs.redeem?this.redeemValue(run,this.forecast(run)):0;
+    return run.cash+cans<this.pieNeed(run);
+  },
+  // Would doing this leave the player broke? Tried on a copy.
+  strands(run,act){const r=clone(run);act(r);return this.broke(r);},
   // ---- stock ----
   fresh(run,s){return s.fresh+(s.cold&&run.ups.includes('fridge')?CFG.fridgeDays:0);},
   have(run,id){return run.inv[id].reduce((a,l)=>a+l.q,0);},
@@ -839,8 +882,10 @@ const Sim={
     for(const id of run.known)if(id!=='plain'&&!run.menu.includes(id)&&run.menu.length<this.slots(run)){run.menu.push(id);if(run.mix[id]==null)run.mix[id]=1;}
     const redeemed=run.today&&run.today.redeemed?run.today.redeemed.cash:0;
     run.history.push({day:run.day,net:res.revenue+res.popRevenue+res.tips+redeemed-(run.spent||0),sold:res.c.bought,pops:res.c.pops,rep:run.rep,
-      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0),clean:run.clean,cash:run.cash});
+      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0),clean:run.clean,cash:run.cash,sales:res.revenue+res.popRevenue+res.tips+redeemed,
+      reactions:{delighted:res.c.delighted,satisfied:res.c.satisfied,neutral:res.c.neutral,passed:res.c.passed,disgusted:res.c.disgusted,gaveup:res.c.gaveup,busy:res.c.busy}});
     run.spent=0;run.day++;
+    if(this.seasonDay(run.day)===1)run.seasonEnd=this.season(run.day-1); // the summary to show; kept in the save until it's been seen
     return{spoiled,unlocks,canDirt};
   }
 };
@@ -884,8 +929,9 @@ ICONS.hot=ICONS.sunny;
 function pix(name,title){const g=ICONS[name];if(!g)return'';return`<svg class="pix" viewBox="0 0 24 24" width="24" height="24" ${title?`role="img" aria-label="${title}"`:'aria-hidden="true"'}>${g}</svg>`;}
 function stars(r){const n=Math.round(r/20);return'★'.repeat(n)+'☆'.repeat(5-n);}
 function header(){
-  $('dayLabel').textContent=`Day ${Math.min(run.day,CFG.days)} of ${CFG.days}`;
-  $('phaseLabel').textContent=phase==='prep'?'Morning prep':phase==='open'?'Open for business':'Closed';
+  const day=phase==='closed'?Math.max(1,run.day-1):run.day; // at night the day has already been settled
+  $('dayLabel').textContent=`Day ${Sim.seasonDay(day)} of ${CFG.seasonDays}`;
+  $('phaseLabel').textContent=`Season ${Sim.season(day)} · `+(phase==='prep'?'Morning prep':phase==='open'?'Open for business':'Closed');
   const cashTxt=money(live?live.cash:run.cash);if($('cash').textContent!==cashTxt){if($('cash').textContent!=='$0'){const cb=$('cashBox');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}$('cash').textContent=cashTxt;}
   $('rep').innerHTML=`${Math.round(live?live.rep:run.rep)}<span class="stars">${stars(live?live.rep:run.rep)}</span>`;
   $('sold').textContent=(live&&res?run.sold+live.c.bought:run.sold);
@@ -989,12 +1035,20 @@ function renderPrep(){
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
   header();
 }
+// Do something that spends cash, stock or an action, unless it would leave no way to bake a pie (and so end the game).
+function spend(act){
+  if(!Sim.strands(run,act))return act(run);
+  const r=JSON.parse(JSON.stringify(run));act(r);
+  $('card').innerHTML=`<h2>Not enough left for a pie</h2><p>This would leave you with ${money(r.cash)}. The flour, sauce and cheese you'd still need for one pie cost ${money(Sim.pieNeed(r))}, so the stand would go bankrupt.</p><button class="go" id="backPrep">Back to the morning</button>`;
+  $('overlay').hidden=false;$('backPrep').onclick=()=>{$('overlay').hidden=true;};
+  return'stranded';
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||phase!=='prep')return;
-  if(b.dataset.buy){if(Sim.buy(run,b.dataset.buy,+(b.dataset.n||1))){sfx('coin');save();renderPrep();}}
-  if(b.dataset.job){const err=Sim.doJob(run,b.dataset.job);if(!err){sfx('coin');save();renderPrep();}}
+  if(b.dataset.buy){if(spend(r=>Sim.buy(r,b.dataset.buy,+(b.dataset.n||1)))===true){sfx('coin');save();renderPrep();}}
+  if(b.dataset.job){const err=spend(r=>Sim.doJob(r,b.dataset.job));if(!err){sfx('coin');save();renderPrep();}}
   if(b.id==='notebook'||b.closest('#notebook'))showNotebook();
-  if(b.dataset.unlock){if(!Sim.unlockIng(run,b.dataset.unlock)){sfx('coin');save();renderPrep();}}
+  if(b.dataset.unlock){if(!spend(r=>Sim.unlockIng(r,b.dataset.unlock))){sfx('coin');save();renderPrep();}}
   if(b.dataset.price){run.price=clamp(run.price+ +b.dataset.price,CFG.priceMin,CFG.priceMax);save();renderPrep();}
   if(b.dataset.move){Sim.moveMix(run,b.dataset.move,+b.dataset.d);save();renderPrep();}
   if(b.dataset.mix){run.mix[b.dataset.mix]=clamp((run.mix[b.dataset.mix]||0)+ +b.dataset.d,0,4);save();renderPrep();}
@@ -1022,7 +1076,7 @@ function dayOverDay(){
   const f=(v,m)=>v==null?'–':m?money(v):Math.round(v);
   const body=rows.filter(([,k])=>t[k]!=null).map(([label,k,dir,m])=>{const a=y[k],b=t[k];const d=a==null?null:b-a;const good=d==null||Math.abs(d)<0.5?null:d*dir>0;
     return`<div class="dod"><span>${label}</span><span>${f(a,m)}</span><span>${f(b,m)}</span><b class="${good==null?'':good?'pos':'neg'}">${d==null?'':Math.abs(d)<0.5?'same':(d>0?'▲ ':'▼ ')+(m?money(Math.abs(d)):Math.round(Math.abs(d)))}</b></div>`;}).join('');
-  return`<div class="dodbox"><div class="dod head"><span>Compared with yesterday</span><span>Day ${y.day}</span><span>Day ${t.day}</span><span>Change</span></div>${body}</div>`;
+  return`<div class="dodbox"><div class="dod head"><span>Compared with yesterday</span><span>Day ${Sim.seasonDay(y.day)}</span><span>Day ${Sim.seasonDay(t.day)}</span><span>Change</span></div>${body}</div>`;
 }
 
 // ---- Recipe notebook ----
@@ -1047,7 +1101,7 @@ function showNotebook(){
   <button class="go" id="closeNb" style="background:var(--pale);margin-top:10px">Back to the morning</button>`;
   $('card').innerHTML=h;$('overlay').hidden=false;
   $('card').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;nbPick=nbPick.includes(id)?nbPick.filter(x=>x!==id):[...nbPick,id];nbMsg='';showNotebook();});
-  if($('nbTest'))$('nbTest').onclick=()=>{const r=Sim.testRecipe(run,nbPick);
+  if($('nbTest'))$('nbTest').onclick=()=>{const r=Sim.strands(run,x=>Sim.testRecipe(x,nbPick))?{err:'That would use your last pie, and you can\'t afford another.'}:Sim.testRecipe(run,nbPick);
     if(r.err)nbMsg=r.err;else if(r.found){nbMsg=`Found: ${r.recipe.name} (+${money(r.recipe.bonus)}).${run.menu.includes(r.recipe.id)?' Added to the menu.':''}`;sfx('coin');nbPick=[];}else nbMsg='Not a recipe. The test pie used 1 flour, sauce and cheese plus the toppings.';
     save();showNotebook();};
   $('closeNb').onclick=()=>{$('overlay').hidden=true;nbPick=[];nbMsg='';renderPrep();};
@@ -1268,7 +1322,6 @@ function closeDay(){
   const spentToday=run.spent||0,redeemed=run.today&&run.today.redeemed;
   Sim.finish(run,res);
   const st=Sim.settle(run,res);
-  const finished=run.day>CFG.days;
   save();live=null;header();
   const c=res.c;
   const bars=[['Slices sold',c.bought,'#31593e'],['Walked on',c.passed,'#a3aa8e'],['Gave up waiting',c.gaveup,'#9d4431'],['Line full',c.busy,'#9d4431']];
@@ -1280,7 +1333,7 @@ function closeDay(){
   const sales=res.revenue+res.popRevenue+res.tips+(redeemed?redeemed.cash:0);
   const vs=(now,was,m)=>{if(was==null)return'';const d=now-was;if(Math.abs(d)<0.5)return'<small class="vs">same as yesterday</small>';return`<small class="vs ${d>0?'pos':'neg'}">${d>0?'▲':'▼'} ${m?money(Math.abs(d)):Math.round(Math.abs(d))} vs yesterday</small>`;};
   const lost=c.gaveup+c.busy;
-  let h=`<h2>Day ${run.day-1} tally</h2>
+  let h=`<h2>Day ${Sim.seasonDay(run.day-1)} tally</h2>
   <p class="tsub">${pix(res.act.wx.id)} ${res.act.wx.name}${res.fc.planned?' · '+res.fc.planned.name:''}${res.surprise?' · '+res.surprise.text.split(/[.!…]/)[0].toLowerCase():''}</p>
   <div class="hero">
    <div class="hnet"><span>Net for the day</span><b class="${net<0?'neg':'pos'}">${net<0?'−':'+'}${money(Math.abs(net))}</b>${vs(net,yd&&yd.net,true)}<small>${money(sales)} in sales, ${money(spentToday)} on stock</small></div>
@@ -1319,40 +1372,91 @@ function closeDay(){
    <div><span>Lifetime slices sold</span><b>${run.sold}${Sim.ingPicks(run)>0?' · topping unlock ready':Sim.nextIngAt(run)!=null&&STOCK.some(x=>x.top&&!Sim.unlocked(run,x.id))?` · next topping unlock at ${Sim.nextIngAt(run)}`:''}</b></div>
   </div>
   </div>`;
-  if(finished){
-    const win=run.cash>=CFG.goal;
-    h+=`<h2 style="margin-top:14px">Season over</h2><p>You finished with <b>${money(run.cash)}</b> and ${run.known.length} of ${RECIPES.length} recipes. Season target: ${money(CFG.goal)}${win?' (reached)':''}.</p><button class="go" id="again">Play another season</button>`;
-    try{localStorage.removeItem(CFG.saveKey)}catch(e){}
-  }else{
-    h+=`<h3 style="margin-top:14px">Equipment</h3><div class="shop" id="shop">${shopHTML()}</div><button class="go" id="next">Day ${run.day} morning →</button>`;
-  }
+  h+=`<h3 style="margin-top:14px">Equipment</h3><div class="shop" id="shop">${shopHTML()}</div><button class="go" id="next">${run.seasonEnd?`Season ${run.seasonEnd} summary →`:`Day ${Sim.seasonDay(run.day)} morning →`}</button>`;
   $('card').innerHTML=h;$('overlay').hidden=false;$('overlay').scrollTop=0;
-  const shop=$('shop');if(shop)shop.onclick=e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(run.cash<u.cost||run.ups.includes(u.id))return;
+  const shop=$('shop');if(shop)shop.onclick=e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(run.cash<u.cost||run.ups.includes(u.id)||strandsUp(u))return;
     run.cash-=u.cost;run.ups.push(u.id);save();sfx('coin');header();if($('tallyCash'))$('tallyCash').textContent=money(run.cash);shop.innerHTML=shopHTML();};
-  const nx=$('next');if(nx)nx.onclick=()=>{$('overlay').hidden=true;checkBroke()||renderPrep();};
-  const ag=$('again');if(ag)ag.onclick=()=>{run=Sim.newRun();save();$('overlay').hidden=true;renderPrep();};
+  $('next').onclick=toMorning;
 }
+// From the night to the next morning, by way of the season summary or bankruptcy if either is due.
+function toMorning(){$('overlay').hidden=true;if(run.seasonEnd)showSeason();else checkBroke()||renderPrep();}
+
+// ---- Season summary: the night tally's words and numbers, over 14 days ----
+function showSeason(){
+  phase='closed';live=null;header();
+  const n=run.seasonEnd,S=Sim.seasonSummary(run,n),T=S.total,P=n>1?Sim.seasonSummary(run,n-1):null,PT=P&&P.days.length?P.total:null,was=run.seasonStart;
+  const vs=(now,old,m)=>{if(!PT||old==null||now==null)return'';const d=now-old,u=m==='pts'?' pts':'';if(Math.abs(d)<0.5)return`<small class="vs">same as Season ${n-1}</small>`;return`<small class="vs ${d>0?'pos':'neg'}">${d>0?'▲':'▼'} ${m==='$'?money(Math.abs(d)):Math.round(Math.abs(d))+u} vs Season ${n-1}</small>`;};
+  const pct=v=>v==null?'–':Math.round(v)+'%',dRep=S.rep-was.rep;
+  const sales=d=>d.sales??d.revenue,top=Math.max(1,...S.days.map(sales)),best=S.best,bf=best&&Sim.forecast({...run,day:best.day});
+  const newUps=run.ups.filter(id=>!was.ups.includes(id)),upCost=newUps.reduce((a,id)=>a+EQUIPMENT.find(u=>u.id===id).cost,0);
+  // Week by week, as shares, so a busier week doesn't look worse.
+  const wk=(label,k,dir)=>{const a=S.first[k],b=S.second[k];if(a==null&&b==null)return'';const d=a==null||b==null?null:Math.round(b)-Math.round(a);
+    return`<div class="dod"><span>${label}</span><span>${pct(a)}</span><span>${pct(b)}</span><b class="${d?(d*dir>0?'pos':'neg'):''}">${d==null?'':d?`${d>0?'▲':'▼'} ${Math.abs(d)} pts`:'same'}</b></div>`;};
+  const add=d=>d>0?` <small class="pos">+${d} this season</small>`:'';
+  const tops=STOCK.filter(x=>x.top).length;
+  $('card').innerHTML=`<h2>Season ${n} summary</h2>
+  <div class="hero">
+   <div class="hnet"><span>Net for the season</span><b class="${T.net<0?'neg':'pos'}">${T.net<0?'−':'+'}${money(Math.abs(T.net))}</b>${vs(T.net,PT&&PT.net,'$')}<small>${money(T.sales)} in sales, ${money(T.sales-T.net)} on stock and jobs${upCost?`. Equipment: ${money(upCost)} more`:''}</small></div>
+   <div class="hcash"><span>Cash on hand</span><b>${money(run.cash)}</b></div>
+  </div>
+  <div class="kpis">
+   <div><span>Slices sold</span><b>${T.sold}</b>${vs(T.sold,PT&&PT.sold)}</div>
+   <div><span>Visitors</span><b>${T.visitors}</b>${vs(T.visitors,PT&&PT.visitors)}</div>
+   <div><span>Reputation</span><b>${Math.round(S.rep)}</b><small class="vs ${dRep<0?'neg':dRep>0?'pos':''}">${Math.abs(dRep)<0.5?'no change':`${dRep>0?'▲':'▼'} ${Math.round(Math.abs(dRep))} this season`}</small></div>
+   <div><span>Happy buyers</span><b>${pct(T.happyPct)}</b>${vs(T.happyPct,PT&&PT.happyPct,'pts')}</div>
+   <div><span>Lost customers</span><b class="${T.lost?'neg':''}">${T.lost}</b><small class="vs">${pct(T.lostPct)} of visitors</small></div>
+  </div>
+  <div class="details">
+  ${best?`<h3>Best day</h3>
+  <div class="bestday"><b>Day ${Sim.seasonDay(best.day)}: ${money(sales(best))} in sales</b><span>${pix(bf.wx.id)} ${bf.wx.name}${bf.planned?' · '+bf.planned.name:''} · ${best.sold} slices${best.pops?`, ${best.pops} pops`:''}</span></div>
+  <div class="sbars" role="img" aria-label="Sales each day. ${S.days.map(d=>`Day ${Sim.seasonDay(d.day)}: ${money(sales(d))}`).join(', ')}">${S.days.map(d=>`<div title="Day ${Sim.seasonDay(d.day)}: ${money(sales(d))}, ${d.sold} slices"><span><i class="${d===best?'best':''}" style="height:${Math.max(2,sales(d)/top*100)}%"></i></span><small>${Sim.seasonDay(d.day)}</small></div>`).join('')}</div>
+  <p class="sbcap">Sales each day</p>`:''}
+  <h3>Customers</h3>
+  ${T.reactions?`<div class="faces">${facesRow(T.reactions)}</div>`:''}
+  <div class="dodbox"><div class="dod head"><span>Reactions</span><span>Week 1</span><span>Week 2</span><span>Change</span></div>${wk('Happy buyers','happyPct',1)}${wk('Unhappy buyers','unhappyPct',-1)}${wk('Lost, of all visitors','lostPct',-1)}</div>
+  <h3>Carried into Season ${n+1}</h3>
+  <div class="receipt notes">
+   <div><span>Recipes found</span><b>${run.known.length-1} of ${RECIPES.length-1}${add(run.known.length-was.known)}</b></div>
+   <div><span>Toppings unlocked</span><b>${run.ings.length} of ${tops}${add(run.ings.length-was.ings)}</b></div>
+   <div><span>Equipment owned</span><b>${run.ups.length} of ${EQUIPMENT.length}${add(newUps.length)}</b></div>
+   <div><span>Crust skill</span><b>${run.skill} of ${CFG.maxSkill}${add(run.skill-was.skill)}</b></div>
+   ${run.skill>=CFG.maxSkill?`<div><span>Baking skill</span><b>${run.bake} of ${CFG.maxBake}${add(run.bake-was.bake)}</b></div>`:''}
+  </div>
+  </div>
+  <button class="go" id="nextSeason">Start Season ${n+1} →</button>`;
+  $('overlay').hidden=false;$('overlay').scrollTop=0;
+  $('nextSeason').onclick=()=>{Sim.nextSeason(run);save();toMorning();};
+}
+const strandsUp=u=>Sim.strands(run,r=>{r.cash-=u.cost;});
 // Equipment shop: a storage upgrade shows once the one before it is owned; an owned storage tier hides when the next is owned.
 function shopHTML(){
   return EQUIPMENT.filter(u=>!(u.needs&&!run.ups.includes(u.needs))&&!(u.store&&EQUIPMENT.some(v=>v.needs===u.id&&run.ups.includes(v.id)))).map(u=>{const own=run.ups.includes(u.id);
-    return`<button class="item" data-up="${u.id}" ${own||run.cash<u.cost?'disabled':''}><b>${u.name} · ${own?'Owned':money(u.cost)}</b><small>${u.desc}</small></button>`}).join('');
+    const stuck=!own&&run.cash>=u.cost&&strandsUp(u);
+    return`<button class="item" data-up="${u.id}" ${own||stuck||run.cash<u.cost?'disabled':''}><b>${u.name} · ${own?'Owned':money(u.cost)}</b><small>${u.desc}${stuck?' <b class="neg">Leaves too little for a pie.</b>':''}</small></button>`}).join('');
 }
-// Stuck = no batch possible and too little cash to buy the missing base ingredients.
+// Bankruptcy ends the game. The save is kept, so reloading shows this again until a new game starts.
 function checkBroke(){
-  const need=['flour','sauce','cheese'].filter(id=>Sim.have(run,id)===0).reduce((a,id)=>a+Sim.unitCost(stockOf(id)),0);
-  if(Sim.piesPossible(run.inv,'plain')>0||run.cash>=need)return false;
+  if(!Sim.broke(run))return false;
   phase='closed';header();
-  $('card').innerHTML=`<h2>Out of money</h2><p>You can't afford the flour, sauce and cheese for even one batch, so the stand closes for the season.</p><button class="go" id="again">Start a new season</button>`;
+  const day=Math.max(1,run.day-1),T=Sim.totals(run.history);
+  $('card').innerHTML=`<h2>Bankrupt</h2><p>You have ${money(run.cash)}. The flour, sauce and cheese you'd need for one pie cost ${money(Sim.pieNeed(run))}, and there's nothing left to sell.</p>
+  <div class="receipt">
+   <div><span>Lasted until</span><b>Season ${Sim.season(day)}, Day ${Sim.seasonDay(day)}</b></div>
+   <div><span>Slices sold</span><b>${run.sold}</b></div>
+   <div><span>Total sales</span><b>${money(T.sales)}</b></div>
+   <div><span>Reputation</span><b>${Math.round(run.rep)}</b></div>
+   <div><span>Recipes found</span><b>${run.known.length-1} of ${RECIPES.length-1}</b></div>
+  </div><button class="go" id="again">New game</button>`;
   $('overlay').hidden=false;$('again').onclick=()=>{run=Sim.newRun();save();$('overlay').hidden=true;renderPrep();};
   return true;
 }
 $('newGame').onclick=()=>{
   if(phase==='open')return;
   const was=$('card').innerHTML,wasOpen=!$('overlay').hidden;
-  $('card').innerHTML=`<h2>Start a new season?</h2><p>Cash, stock, recipes and equipment will be wiped.</p><button class="go" id="yes">Yes, start over</button><button class="go" id="no" style="background:var(--pale)">Keep playing</button>`;
+  $('card').innerHTML=`<h2>Start a new game?</h2><p>You go back to Season 1, Day 1. Cash, stock, recipes, equipment, reputation and skills are wiped.</p><button class="go" id="yes">Yes, start over</button><button class="go" id="no" style="background:var(--pale)">Keep playing</button>`;
   $('overlay').hidden=false;
   $('yes').onclick=()=>{run=Sim.newRun();save();renderPrep();welcome();};
-  $('no').onclick=()=>{$('overlay').hidden=true;renderPrep();};
+  $('no').onclick=toMorning;
 };
 
 // =================== Scene ===================
@@ -1510,12 +1614,12 @@ function welcome(){
    <dt>Night</dt><dd>See the tally, then buy equipment.</dd>
   </dl>
   <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices earns topping unlocks. Test topping combos in the recipe book to find specialties that sell for more.</p>
-  <p><b>Goal:</b> ${money(CFG.goal)} by the end of Day ${CFG.days}.</p>
+  <p>The game runs in ${CFG.seasonDays}-day seasons with a summary after each, and everything carries over. It ends only if you go bankrupt: no cash for the flour, sauce and cheese for one pie, and nothing left to sell.</p>
   <button class="go" id="startGame">Start Day 1 →</button>`;
   $('overlay').hidden=false;$('startGame').onclick=()=>{$('overlay').hidden=true;};
 }
 const saved=load();run=saved||Sim.newRun();
-checkBroke()||renderPrep();if(!saved)welcome();requestAnimationFrame(loop);
+toMorning();if(!saved)welcome();requestAnimationFrame(loop);
 // Exposed for automated play-tests.
 window.__RB=id=>recipeOf(id).bonus;window.__RT=id=>recipeOf(id).tops;
 window.__game={Sim,CFG,get run(){return run},set run(v){run=v},get sprites(){return sprites}};
