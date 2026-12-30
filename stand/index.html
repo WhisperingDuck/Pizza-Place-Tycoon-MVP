@@ -54,6 +54,10 @@ h3{margin:0 0 10px;font-size:16px}
 .bar{height:8px;background:#d5d9bc;border:1px solid #a4ad91;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--green);width:0}
 .overlay{position:fixed;inset:0;background:#1b2c24c4;display:grid;place-items:start center;z-index:5;padding:20px 10px;overflow:auto}
 #visitors b{white-space:nowrap}
+#visitors .buyers{background:#e8b53a;border:2px solid #263b2e;border-radius:6px;padding:7px 10px;margin-top:8px;font-size:15px;align-items:center}#visitors .buyers b{font-size:22px;color:#263b2e}#visitors .buyers.bump{animation:bump .6s}
+
+.wxfx .lbtile{background:#e8b53a;border:2px solid #263b2e;border-radius:6px;padding:2px 8px}.wxfx .lbtile small{color:#5b4317}.wxfx .lbtile b{color:#263b2e}.wxfx .lbtile.bump{animation:bump .6s}
+#visitors .bdelta{font-size:12px;font-weight:700;margin-right:8px;padding:2px 6px;border-radius:4px;background:#263b2e;color:#f4ead0;vertical-align:middle}#visitors .bdelta.down{background:#b23a2a}
 .receipt .pix{height:1em;vertical-align:-2px}.receipt .cashnow{border-top:0;margin:2px 0 6px;padding:2px 0 6px;border-bottom:1px dashed #a6aa88}.receipt .cashnow>:last-child{background:#e8b53a!important;color:#263b2e}
 .card{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 #172c26;width:min(680px,100%);padding:18px 22px}
 .card h2{margin:0 0 8px;font-size:22px}.card p{margin:6px 0}
@@ -893,6 +897,7 @@ const cleanLvl=c=>c<25?3:c<50?2:c<80?1:0;
 const supplyLvl=(have,need)=>have<=0?3:have<need?2:have<need*1.5?1:0;
 // Ranges shown in the morning (and counted against during the day).
 const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
+let buyersSeen={day:0,mid:null,delta:0}; // likely buyers at the last render, for the change badge
 function renderPrep(){
   phase='prep';fc=Sim.forecast(run);live=null;sprites=[];
   $('prepPanel').hidden=false;$('livePanel').hidden=true;$('banner').hidden=true;setOpenLayout(false);
@@ -902,7 +907,7 @@ function renderPrep(){
   // 1. The day: weather, events and who's coming.
   const fx=(label,val,good)=>`<div><small>${label}</small><b class="${good==null?'':good?'pos':'neg'}">${val}</b></div>`;
   $('forecast').innerHTML=`<div class="wx">${pix(fc.wx.id)} ${fc.wx.name}, ${fc.temp}°</div>
-   <div class="wxfx">${fx('Traffic','×'+fc.wx.traffic,fc.wx.traffic===1?null:fc.wx.traffic>1)}${fx('Buy chance',sgn(fc.wx.buy),fc.wx.buy?fc.wx.buy>0:null)}${fx('Going rate',(fc.wx.rate<0?'−':'+')+money(Math.abs(fc.wx.rate)),fc.wx.rate?fc.wx.rate>0:null)}</div>
+   <div class="wxfx">${fx('Traffic','×'+fc.wx.traffic,fc.wx.traffic===1?null:fc.wx.traffic>1)}${fx('Buy chance',sgn(fc.wx.buy),fc.wx.buy?fc.wx.buy>0:null)}<div class="lbtile" id="buyersTop"><small>Likely buyers</small><b>${lo(vis*ch)}–${hi(vis*ch)}</b></div></div>
    ${fc.planned?`<div class="ev">${fc.planned.name}<p style="font-weight:400;color:var(--ink)">${fc.planned.line}</p></div>`:''}`;
   const vparts=Sim.visitorParts(run,fc);
   // 2. Daily checks: each one is a small edge if you remember it.
@@ -965,13 +970,19 @@ function renderPrep(){
   // Open bar: the one number that ties it together.
   const pies=Sim.piesPossible(run.inv,'plain');
   const lb=lo(vis*ch),hb=hi(vis*ch);
+  // Show how the last change moved likely buyers (resets each morning).
+  const mid=vis*ch;let buyDelta=0;
+  if(buyersSeen.day===run.day&&buyersSeen.mid!=null){const d=Math.round(mid-buyersSeen.mid);buyDelta=d||(Math.abs(mid-buyersSeen.mid)<0.01?buyersSeen.delta:0);}
+  const changed=buyersSeen.day===run.day&&buyersSeen.mid!=null&&Math.abs(mid-buyersSeen.mid)>=0.01;
+  buyersSeen={day:run.day,mid,delta:buyDelta};
   $('visitors').innerHTML=`<div class="tot"><span>Expected visitors</span><b>${lo(vis)}–${hi(vis)}</b></div>
    <div class="factors">${vparts.map(([k,v],j)=>`<span>${k}</span><span class="${j&&v<1?'neg':'pos'}">${j===0?Math.round(v)+' people':(v>=1?'+':'−')+Math.round(Math.abs(v-1)*100)+'%'}</span>`).join('')}</div>
    <div class="tot step"><span>× Buy chance</span><b>${Math.round(ch*100)}%</b></div>
    <div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${Sim.factors(run,fc).filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
-   <div class="tot step"><span>= Likely buyers</span><b>${lb}–${hb}</b></div>
+   <div class="tot step buyers" id="buyersRow"><span>= Likely buyers</span><span>${buyDelta?`<span class="bdelta${buyDelta<0?' down':''}" title="Change from your last action">${buyDelta>0?'+':'−'}${Math.abs(buyDelta)}</span>`:''}<b>${lb}–${hb}</b></span></div>
    <div><span>Likely pops <small>(${Math.round(pc*100)}% of buyers: ${Sim.popFactors(run,fc).filter(([k,v],j)=>!j||Math.abs(v)>0.004).map(([k,v],j)=>j?k.split(' (')[0].toLowerCase()+' '+sgn(v):Math.round(v*100)+'%').join(', ')})</small></span><b>${lo(vis*ch*pc)}–${hi(vis*ch*pc)}</b></div>
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}`;
+  if(changed)for(const br of [$('buyersRow'),$('buyersTop')]){br.classList.remove('bump');void br.offsetWidth;br.classList.add('bump');}
   const ready=pies>0;
   $('open').disabled=!ready;
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
