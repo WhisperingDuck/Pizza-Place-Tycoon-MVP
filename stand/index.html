@@ -294,7 +294,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
  .cust .log{max-height:none;height:0;flex:1 1 auto;min-height:170px}
 }
 @media(min-width:821px) and (max-width:1100px){
- #ahead .lrow{grid-template-columns:16px minmax(0,1fr) 40px 6.4em}#ahead .lrow .lk{display:none}
+ #line .lrow,#upslot .lrow{grid-template-columns:16px minmax(0,1fr) 40px 6.4em}.cust .lrow .lk{display:none}
  .cust .log li{grid-template-columns:3.4em 18px minmax(0,1fr)!important}.cust .log li .ln{grid-column:3;justify-self:start;text-align:left;margin-top:-3px}
 }
 /* Counter: one card per pie type, with what is ready, who wants it, and its bake button. */
@@ -307,11 +307,15 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .pd{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub);min-height:1.3em}.pd b{font-size:11px}
 .pie .bk{min-height:0;margin-top:2px}
 /* Customers: walking up and in line above "now", what happened below it. Rows share columns. */
-#ahead{display:flex;flex-direction:column;gap:4px}
+#line,#upslot{display:flex;flex-direction:column;gap:4px}
 .lrow{grid-template-columns:5.2em 16px minmax(0,1fr) 54px 7.4em}
 .lk{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
-.lrow.up{background:none;border:2px dashed #c5c0a2}.lrow.up b{font-weight:400}
-.lrow.none{display:block;background:none;border:2px dashed #c5c0a2;color:var(--sub);font-size:12px}
+.lrow.up{background:none;border:2px dashed #c5c0a2}.lrow.up b{font-weight:400}.lrow.up.none b{color:var(--sub)}
+.lrow.empty{min-height:30px}
+.cust .log:empty::before{content:'No customers yet';display:block;padding:6px 7px;font-size:12px;color:var(--sub)}
+.cust .log li.new{animation:newrow 1.6s ease-out}@keyframes newrow{from{background:#f3e2a6}to{background:transparent}}
+.cust .log li.bad.new{animation:none}
+.cs-log{margin-top:6px;border-top:2px solid var(--ink);padding-top:5px}
 .nowbar{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:3px;font-size:11px;color:var(--sub)}.nowbar b{color:var(--ink);font-size:12px}
 .cust .log{margin:0;padding:0;list-style:none}
 .cust .log li{display:grid;grid-template-columns:5.2em 18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 7px;border-bottom:1px dotted #c9c3a4;font-size:13px}
@@ -331,10 +335,11 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
  .dbf{grid-column:1/-1;display:none;order:6}#dayBar.openwhy .dbf{display:flex}
  .dbbr{display:none}
  .live .strip>.cust{order:1}.live .strip>.ctp{order:2}.live .strip>.ovp{order:3}
- .strip .cust .svh,.strip .nowbar,.strip .ctp .svh{display:none}
- #ahead{flex-direction:row;overflow-x:auto;gap:5px}
- #ahead .lrow{flex:0 0 74px;grid-template-columns:1fr;justify-items:center;gap:3px;padding:4px 3px}#ahead .lrow b,#ahead .lrow .lk,#ahead .lrow .crit{display:none}#ahead .lrow .pbar{width:100%}#ahead .lrow em{font-size:10px;text-align:center}
- #ahead .lrow.none{flex:1;text-align:center;padding:6px}
+ .strip .cust .svh,.strip .ctp .svh{display:none}
+ #upslot,.strip .cust .csub{display:none}
+ #line{display:grid;grid-template-columns:repeat(var(--spots,5),minmax(0,1fr));gap:5px}
+ #line .lrow{grid-template-columns:1fr;justify-items:center;gap:3px;padding:4px 3px}#line .lrow b,#line .lrow .lk,#line .lrow .crit{display:none}#line .lrow .pbar{width:100%}#line .lrow em{font-size:10px;text-align:center}
+ #line .lrow.empty{min-height:44px}
  .cust .log{min-height:0;max-height:50px;overflow:hidden}.cust .log.open{max-height:40vh;overflow:auto}
  .cust .log li{grid-template-columns:2.8em 16px minmax(0,1fr) auto;padding:2px 4px;font-size:12px}
  #counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:none;padding:0}
@@ -444,9 +449,12 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
      <div class="svrow"><button class="btn" id="auto">Auto-run off</button><span id="autoNote"></span><button class="btn" id="wipe"></button></div>
     </section>
     <section class="svc cust">
-     <div class="svh"><h3>Customers</h3><span id="spots"></span></div>
-     <div id="ahead"></div>
-     <div class="nowbar"><span>Now <b id="nowT"></b></span><span>served below, newest first</span></div>
+     <div class="svh"><h3>Customers</h3><span id="nowT"></span></div>
+     <div class="csub cs-up">Walking up</div>
+     <div id="upslot"></div>
+     <div class="csub"><span>In line</span><span id="spots"></span></div>
+     <div id="line"></div>
+     <div class="csub cs-log"><span>What happened</span><span>newest first</span></div>
      <ul class="log" id="log"></ul>
     </section>
    </div>
@@ -1055,10 +1063,10 @@ const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:
 $('open').onclick=()=>{
   const vis=Sim.visitors(run,Sim.forecast(run));
   res=Sim.startDay(run);res.auto=!!run.autoRun;res.range=[lo(vis),hi(vis)];
-  phase='open';paused=false;sprites=[];
+  phase='open';paused=false;sprites=[];lineSig='';upSig='';
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
-  setOpenLayout(true);logLine('Open.');
+  setOpenLayout(true);
   sfx('ding');renderControls();renderLive(true);header();
 };
 function setSpeed(s){if(s===0)paused=true;else{paused=false;speed=s;}renderControls();renderLive(true);}
@@ -1076,22 +1084,23 @@ const SLICE_C={plain:'#e8b53a',pepperoni:'#c0392b',mushroom:'#a8794a',classic:'#
 const sliceIco=(id,t)=>`<svg class="slice" viewBox="0 0 24 24" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}><path d="M3 4L21 4L12 21Z" fill="${SLICE_C[id]||'#e8b53a'}" stroke="#263b2e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const shortName=id=>recipeOf(id).name.replace(/ Slice$/,'');
 const gameMin=sec=>Math.max(1,Math.round(sec/CFG.dayLength*480));
-let bakeSig='',chanceSig='';
+let bakeSig='',chanceSig='',lineSig='',upSig='';
 document.querySelector('.dbc').onclick=()=>$('dayBar').classList.toggle('openwhy');
 $('log').onclick=()=>$('log').classList.toggle('open');
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
 $('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
   if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie in the oven`,false,null,'auto','k');
   renderControls();renderLive(true);};
-$('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)logLine(err);else{sfx('tap');logLine(`Wiping down. Ovens stopped for ${CFG.clean.wipeTime}s.`);}renderLive(true);};
-function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`${sliceIco(id)} ${shortName(id)} pie queued`:`${sliceIco(id)} ${shortName(id)} pie in the oven`,false,null,res.queue.length>q?'goes in when an oven frees':paused?'starts on resume':'','k');}renderLive(true);}
+$('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)ovenFlash(err);else sfx('tap');renderLive(true);};
+function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){ovenFlash(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`${sliceIco(id)} ${shortName(id)} pie queued`:`${sliceIco(id)} ${shortName(id)} pie in the oven`,false,null,res.queue.length>q?'goes in when an oven frees':paused?'starts on resume':'','k');}renderLive(true);}
 $('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake]');if(!b||phase!=='open')return;bakeNow(b.dataset.bake);});
 document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;
   if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1])bakeNow(ids[n-1]);}
   if(e.key===' '){e.preventDefault();setSpeed(paused?speed:0);}});
-function logLine(t,ev,face,note,cls){const li=document.createElement('li');
+let flash=null;function ovenFlash(t){flash={t,until:performance.now()+2600};}
+function logLine(t,ev,face,note,cls){if(cls==='k')return;const li=document.createElement('li');
   li.innerHTML=`<span class="lt">${res&&phase==='open'?clockText(Math.min(res.t,CFG.dayLength)).replace(/ [AP]M$/,''):''}</span><span class="lf">${face?`<img class="face" src="${faceURL(face)}" alt="${FACE_NAMES[face]}">`:''}</span><span class="lx">${t}</span><span class="ln">${note||''}</span>`;
-  li.className=(ev?'ev ':'')+(cls||'');$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
+  li.className=(ev?'ev ':'')+(cls||'')+' new';setTimeout(()=>li.classList.remove('new'),1600);$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
 function clockText(t){const m=Math.round(11*60+t/CFG.dayLength*8*60),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return`${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`;}
 function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy};}
@@ -1104,28 +1113,38 @@ function renderLive(force){
   $('nowT').textContent=clockText(Math.min(D.t,CFG.dayLength));
   // Who is covered: slices on the counter first, then each pie in an oven (8 slices), then queued pies. The line goes first, then whoever is walking up.
   const cover={};for(const id of ids)cover[id]=(D.counter[id]?D.counter[id].n:0);
-  const coming=[];D.ovens.forEach((o,i)=>{if(o)coming.push({id:o.id,left:S,label:`oven ${i+1}, ${gameMin(o.left)}m`});});
+  const coming=[];D.ovens.forEach((o,i)=>{if(o)coming.push({id:o.id,left:S,label:`in oven ${i+1}`});});
   D.queue.forEach(q=>coming.push({id:q.id,left:S,label:'queued'}));
   const uncovered={},want={};
   const cueFor=id=>{want[id]=(want[id]||0)+1;
     if(cover[id]>0){cover[id]--;return['on counter','ok'];}
     const c=coming.find(c=>c.id===id&&c.left>0);if(c){c.left--;return[c.label,'wait'];}
     uncovered[id]=(uncovered[id]||0)+1;return['not baking','no'];};
-  const lineRows=D.line.map((a,i)=>{const[cue,cls]=cueFor(a.want),f=Math.max(0,1-a.waited/a.patience);
-    return`<div class="lrow ${cls==='no'?'cold':''}"><span class="lk">${i===0?'next':'in line'}</span>${sliceIco(a.want,recipeOf(a.want).name)}<b>${shortName(a.want)}${a.critic?' <span class="crit">critic</span>':''}</b><span class="pbar"><i style="width:${Math.max(4,f*100)}%;background:${f>0.5?'#5f8a4a':f>0.25?'#c9822b':'#9d3b2b'}"></i></span><em class="cue-${cls}">${cue}</em></div>`;});
-  const ups=sprites.filter(sp=>sp.state==='approach'&&sp.a&&sp.x>-8).sort((x,y)=>x.a.t-y.a.t).slice(0,3);
-  const upRows=ups.map(sp=>{const[cue,cls]=cueFor(sp.want);
-    return`<div class="lrow up"><span class="lk">walking up</span>${sliceIco(sp.want,recipeOf(sp.want).name)}<b>${shortName(sp.want)}${sp.critic?' <span class="crit">critic</span>':''}</b><span></span><em class="cue-${cls==='no'?'no':'wait'}">${cue}</em></div>`;});
   const spots=Sim.lineSpots(run);
-  $('ahead').innerHTML=upRows.length||lineRows.length?[...upRows].reverse().join('')+[...lineRows].reverse().join(''):'<div class="lrow none">Nobody waiting or walking up</div>';
-  $('spots').textContent=`${D.line.length} of ${spots} in line`;$('spots').className=D.line.length>=spots?'u3':'';
+  // The line: a fixed number of slots, front first. Rows are rebuilt only when who is in them or their cue changes; patience bars just resize.
+  const lcues=D.line.map(a=>cueFor(a.want));
+  const ups=sprites.filter(sp=>sp.state==='approach'&&sp.a&&sp.x>-8).sort((x,y)=>x.a.t-y.a.t);
+  const ucues=ups.map(sp=>cueFor(sp.want));
+  const lsig=D.line.map((a,i)=>a.id+lcues[i][0]).join()+'|'+spots;
+  if(force||lsig!==lineSig){lineSig=lsig;
+    $('line').style.setProperty('--spots',spots);
+    $('line').innerHTML=Array.from({length:Math.max(spots,D.line.length)},(_,i)=>{const a=D.line[i];
+      if(!a)return`<div class="lrow empty"><span class="lk">${i===0?'next':''}</span></div>`;const[cue,cls]=lcues[i];
+      return`<div class="lrow ${cls==='no'?'cold':''}" data-id="${a.id}"><span class="lk">${i===0?'next':i+1}</span>${sliceIco(a.want,recipeOf(a.want).name)}<b>${shortName(a.want)}${a.critic?' <span class="crit">critic</span>':''}</b><span class="pbar"><i></i></span><em class="cue-${cls}">${cue}</em></div>`;}).join('');}
+  D.line.forEach((a,i)=>{const el=$('line').children[i],bar=el&&el.querySelector('.pbar i');if(!bar)return;const f=Math.max(0,1-a.waited/a.patience),w=Math.max(4,Math.round(f*20)*5);
+    bar.style.width=w+'%';bar.style.background=f>0.5?'#5f8a4a':f>0.25?'#c9822b':'#9d3b2b';});
+  const u=ups[0],usig=u?u.id+ucues[0][0]+ups.length:'none'+D.done;
+  if(force||usig!==upSig){upSig=usig;
+    $('upslot').innerHTML=u?`<div class="lrow up"><span class="lk"></span>${sliceIco(u.want,recipeOf(u.want).name)}<b>${shortName(u.want)}${u.critic?' <span class="crit">critic</span>':''}${ups.length>1?` <span class="crit">+${ups.length-1} more</span>`:''}</b><span></span><em class="cue-${ucues[0][1]==='no'?'no':'wait'}">${ucues[0][0]}</em></div>`
+      :`<div class="lrow up none"><span class="lk"></span><span></span><b>${D.done?'Closed':'Nobody on the way'}</b></div>`;}
+  $('spots').textContent=`${D.line.length} of ${spots}`;$('spots').className=D.line.length>=spots?'u3':'';
   // Ovens.
   $('ovens').innerHTML=D.ovens.map((o,i)=>{
     if(!o)return`<div class="ovr idle"><b>Oven ${i+1}</b><span class="what">Empty<span class="pbar"></span></span><span>free</span></div>`;
     const tot=o.total||CFG.bakeTime,setOnly=paused&&o.left>=tot;
     return`<div class="ovr"><b>Oven ${i+1}</b><span class="what"><span>${sliceIco(o.id)} ${shortName(o.id)}${setOnly?' <small>starts on resume</small>':D.wiping>0?' <small>stopped, wiping</small>':''}</span><span class="pbar"><i style="width:${(1-o.left/tot)*100}%"></i></span></span><span>${gameMin(o.left)} min</span></div>`;}).join('');
   const free=D.wiping>0?false:D.ovens.some(o=>!o),canQueue=D.queue.length<CFG.queueMax;
-  $('ovenNote').textContent=D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?'Full: a pick waits in the queue':'';
+  $('ovenNote').className=flash&&performance.now()<flash.until?'u3':'';$('ovenNote').textContent=flash&&performance.now()<flash.until?flash.t:D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?'Full: a pick waits in the queue':'';
   // Counter: what is ready of each type, who wants it, and the bake button for it, in one card.
   const inOv=id=>D.ovens.filter(o=>o&&o.id===id).length+D.queue.filter(q=>q.id===id).length;
   const total=ids.reduce((a,id)=>a+(D.counter[id]?D.counter[id].n:0),0);
