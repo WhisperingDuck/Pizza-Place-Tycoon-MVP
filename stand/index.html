@@ -279,6 +279,35 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
  .wrow.none small{display:none}
 }
 
+/* Day: one slim bar (today so far, buy chance and why), then one service area: Ovens over Counter, Customers beside them. */
+.daybar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;background:#f4efd8;border:1px solid #bbb69b;box-shadow:2px 2px 0 #c9c3a4;padding:6px 12px;margin-bottom:12px}
+.dbt{display:flex;gap:16px;flex-wrap:wrap}.dbt>span{font-size:12px;color:var(--sub);white-space:nowrap}.dbt b{font-size:16px;color:var(--ink)}.dbt b small{font-size:11px;font-weight:400;color:var(--sub)}
+.dbt .good b{color:#2f6b32}.dbt .bad b{color:#9d4431}
+.daybar .faces{gap:10px;font-size:13px}.daybar .face{width:18px;height:18px}
+.dbc{margin-left:auto;display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--sub)}.dbc b{font-size:16px;color:var(--ink);background:var(--colA);padding:0 6px}
+.dbf{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px 6px;border-top:1px dashed #c5c0a2;padding-top:5px;font-size:11px;color:var(--sub)}
+.dbf>span{background:var(--colB);padding:1px 6px;white-space:nowrap}.dbf b{color:var(--ink)}.dbf b.pos{color:#2f6b32}.dbf b.neg{color:#9d4431}@media(min-width:821px){
+ .live:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"bar bar" "ovens cust" "counter cust" "counter feed";grid-template-rows:auto auto auto 1fr;gap:0 12px}
+ .strip,.below{display:contents}
+ .live>.daybar{grid-area:bar}.live .strip>.ovp{grid-area:ovens}.live .strip>.ctp{grid-area:counter;margin-top:12px}.live .strip>.cust{grid-area:cust}.live .below>.feedp{grid-area:feed}
+ .cust{border-bottom:0;box-shadow:2px 0 0 #c9c3a4;padding-bottom:6px}
+ .below>.feedp{margin-top:0;border-top:1px dashed #bbb69b;padding-top:8px;align-self:stretch}
+ .feedp .log,.below .log{max-height:none;height:0;flex:1 1 auto;min-height:150px}
+ #counter{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+ .ctp{justify-content:flex-start}
+ .live .bakes{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ .live .strip>.ctp{align-self:start}
+}
+@media(max-width:820px){
+ #livePanel{gap:0}
+ #dayBar{order:0;margin:0 0 8px;padding:5px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .dbt{display:contents}.dbt>span,.dbc{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-size:10px;margin:0;white-space:normal;line-height:1.2}
+ .dbt b{font-size:15px}.dbt b small{display:none}
+ .daybar .faces{display:none}
+ .dbc{order:5;cursor:pointer}.dbc b{font-size:15px;order:-1;padding:0 4px}.dbc span::after{content:" (why)";text-decoration:underline}
+ .dbf{grid-column:1/-1;display:none;order:6}#dayBar.openwhy .dbf{display:flex}}
+}
+
 /* Night tally: net for the day first, then the key numbers, then the details. */
 .card .tsub{font-size:13px;color:var(--sub);margin:0 0 10px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:6px 0 10px}
@@ -360,14 +389,20 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
   </div>
 
   <div class="panel live" id="livePanel" hidden>
+   <div class="daybar" id="dayBar">
+    <div class="dbt" id="tally"></div>
+    <div class="faces" id="faces"></div>
+    <div class="dbc"><span>Buy chance</span><b id="chanceHead">0%</b></div>
+    <div class="dbf" id="chanceLive"></div>
+   </div>
    <div class="strip">
-    <section class="svc">
+    <section class="svc ovp">
      <div class="svh"><h3>Ovens</h3><span id="ovenNote"></span></div>
      <div id="ovens"></div>
      <div class="bakes" id="bakes"></div>
      <div class="svrow"><button class="btn" id="auto">Auto-run off</button><span id="autoNote"></span><button class="btn" id="wipe"></button></div>
     </section>
-    <section class="svc">
+    <section class="svc ctp">
      <div class="svh"><h3>Counter</h3><b id="trayNote"></b></div>
      <div id="counter"></div>
      <p class="svfoot">Leftovers are tossed at close.</p>
@@ -381,15 +416,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
     </section>
    </div>
    <div class="below">
-    <section class="svc">
-     <h3>Today so far</h3>
-     <div class="tally" id="tally"></div>
-     <div class="faces" id="faces"></div>
-    </section>
-    <section class="svc">
-     <button class="svtog" id="chanceTog" aria-expanded="true"><b id="chanceHead">Buy chance</b><span id="chanceArrow">hide</span></button>
-     <div class="sum board" id="chanceLive"></div>
-    </section>
     <section class="svc feedp">
      <div class="csub"><span>What happened</span><span>newest first</span></div>
      <ul class="log" id="log"></ul>
@@ -1020,7 +1046,8 @@ const SLICE_C={plain:'#e8b53a',pepperoni:'#c0392b',mushroom:'#a8794a',classic:'#
 const sliceIco=(id,t)=>`<svg class="slice" viewBox="0 0 24 24" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}><path d="M3 4L21 4L12 21Z" fill="${SLICE_C[id]||'#e8b53a'}" stroke="#263b2e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const shortName=id=>recipeOf(id).name.replace(/ Slice$/,'');
 const gameMin=sec=>Math.max(1,Math.round(sec/CFG.dayLength*480));
-let bakeSig='',chanceSig='',chanceOpen=true,winSig='';
+let bakeSig='',chanceSig='',winSig='';
+document.querySelector('.dbc').onclick=()=>$('dayBar').classList.toggle('openwhy');
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
 $('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
   if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);
@@ -1031,7 +1058,6 @@ $('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake
 document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;
   if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1])bakeNow(ids[n-1]);}
   if(e.key===' '){e.preventDefault();setSpeed(paused?speed:0);}});
-$('chanceTog').onclick=()=>{chanceOpen=!chanceOpen;$('chanceLive').hidden=!chanceOpen;$('chanceTog').setAttribute('aria-expanded',chanceOpen);$('chanceArrow').textContent=chanceOpen?'hide':'show';};
 function logLine(t,ev,face){const li=document.createElement('li');if(res&&phase==='open'){const ts=document.createElement('span');ts.className='lt';ts.textContent=clockText(Math.min(res.t,CFG.dayLength)).replace(/ [AP]M$/,'');li.append(ts);}
   if(face){const im=new Image();im.src=faceURL(face);im.alt=FACE_NAMES[face];im.className='face';li.append(im);}li.append(t);if(ev)li.className='ev';$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
@@ -1083,13 +1109,12 @@ function renderLive(force){
   $('trayNote').textContent=`${total} slice${total===1?'':'s'} · ${D.line.length} in line`;$('trayNote').className=total<D.line.length?'u3':'';
   // Buy chance as it stands right now: cleanliness and supplies change during the day.
   const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
-  $('chanceHead').textContent=`Buy chance now ${Math.round(ch*100)}%`;
+  $('chanceHead').textContent=`${Math.round(ch*100)}%`;
   const csig=fs.map(f=>f[1].toFixed(3)).join()+D.popChance;
   if(force||csig!==chanceSig){chanceSig=csig;const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
-    $('chanceLive').innerHTML=`<div class="factors"><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
-     <div><span>Pop chance per slice sold</span><b>${Math.round(D.popChance*100)}%</b></div>`;}
+    $('chanceLive').innerHTML=`<span>Starting point <b>${Math.round(CFG.buy.base*100)}%</b></span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k} <b class="${v<0?'neg':'pos'}">${sgn(v)}</b></span>`).join('')}<span class="pop">Pop chance per slice <b>${Math.round(D.popChance*100)}%</b></span>`;}
   const v=live.c,off=v.gaveup+v.busy;
-  $('tally').innerHTML=[['Visitors',`${D.arrived}<small> of ${D.range[0]}–${D.range[1]}</small>`,''],['Slices sold',v.bought,'good'],['Pops',v.pops,'good'],['Walked off',off,off?'bad':'']].map(([l,v,k])=>`<div class="t ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('tally').innerHTML=[['Visitors',`${D.arrived}<small>/${D.range[0]}–${D.range[1]}</small>`,''],['Slices sold',v.bought,'good'],['Pops',v.pops,'good'],['Walked off',off,off?'bad':'']].map(([l,v,k])=>`<span class="${k}"><b>${v}</b> ${l}</span>`).join('');
   $('faces').innerHTML=facesRow(null,live.faces);
 }
 function stepOpen(dt){
