@@ -403,8 +403,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
      <div class="pricerow"><div><label>Base price</label><small id="going"></small></div><div class="step"><button class="btn sq" data-price="-25" aria-label="Lower price">−</button><b id="vPrice"></b><button class="btn sq" data-price="25" aria-label="Raise price">+</button></div></div>
      <div class="subh">Menu</div>
      <div id="menu"></div>
-     <div class="subh">Recipes</div>
-     <div id="recipes"></div>
      <div id="mix"></div>
     </div>
    </section>
@@ -518,6 +516,7 @@ const EQUIPMENT=[
   {id:'fridge',name:'Mini fridge',cost:4000,desc:'Cheese and toppings stay fresh 3 days longer.'},
   {id:'oven2',name:'Second oven',cost:6000,desc:'Bake two pies at once.'},
   {id:'board',name:'Menu board',cost:7000,desc:'+1 specialty slot.'},
+  {id:'prep',name:'Prep station',cost:2000,desc:'Unlocks auto-run: free ovens bake from your bake mix on their own.'},
   // Storage: bought in order, each raises how much of each ingredient you can hold (CFG.storeCap).
   {id:'shelf',name:'Wire shelf',cost:1200,desc:'Hold up to 6 of each ingredient.',store:1},
   {id:'rack',name:'Pantry rack',cost:2500,desc:'Hold up to 8 of each ingredient.',store:2,needs:'shelf'},
@@ -931,7 +930,7 @@ function renderPrep(){
     row({icon:'napkin',on:true,warn:nap<needNap},`<span class=\"${U(supplyLvl(nap,needNap))}\">Napkins</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.napkins)} buy chance.`,`<button class="btn" data-buy="napkins" ${run.cash<s.cost?'disabled':''}>Buy ${s.pack} · ${money(s.cost)}</button>`,qtyCell(nap,'in stock',supplyLvl(nap,needNap)))+
     row({icon:'plate',on:true,warn:plates<needNap},`<span class=\"${U(supplyLvl(plates,needNap))}\">Paper plates</span>`,`1 per sale, up to ${needNap} today. In stock: ${sgn(CFG.buy.plates)} buy chance.`,`<button class="btn" data-buy="plates" ${run.cash<sp.cost?'disabled':''}>Buy ${sp.pack} · ${money(sp.cost)}</button>`,qtyCell(plates,'in stock',supplyLvl(plates,needNap)))+
     row({icon:'pop',on:true,warn:pop<lo(vis*ch*pcNow)},`<span class="${U(Math.min(2,supplyLvl(pop,needPop)))}">Cans of pop</span>`,`1 per pop sold, ${money(CFG.pop.price)} each. Likely today: ${lo(vis*ch*pcNow)}–${needPop}. Never goes bad.`,`<button class="btn" data-buy="pop" ${run.cash<spop.cost?'disabled':''}>Buy ${spop.pack} · ${money(spop.cost)}</button>`,qtyCell(pop,'in stock',Math.min(2,supplyLvl(pop,needPop))))+
-    row({icon:'clock',on:true,warn:old.length>0},old.length?`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`:'Nothing goes bad tonight',old.length?'The oldest stock is used first.':'All stock has at least two days left.');
+    (old.length?row({icon:'clock',on:true,warn:true},`<span class="u3">Going bad tonight: ${old.map(([x,q])=>q+' '+x.name.toLowerCase()).join(', ')}</span>`,'The oldest stock is used first.'):'');
   $('actions').innerHTML=`${t.actions} of ${CFG.actions} left today <span class="pips" aria-hidden="true">${'●'.repeat(t.actions)}${'○'.repeat(CFG.actions-t.actions)}</span>`;
   // 3. Stockroom: what you have, when it goes bad, buy more.
   const locked=STOCK.filter(x=>x.top&&!Sim.unlocked(run,x.id)),picks=Sim.ingPicks(run),nextIng=Sim.nextIngAt(run);
@@ -950,21 +949,22 @@ function renderPrep(){
   $('vPrice').textContent=money(run.price);
   $('going').textContent=`Going rate today ${money(going)}. `+(run.price>going?`You're ${money(run.price-going)} over: −30% buy chance per $1.`:run.price<going?`You're ${money(going-run.price)} under: +12% buy chance per $1.`:'');
   const slots=Sim.slots(run),menu=Sim.menu(run),known=run.known.filter(id=>id!=='plain');
+  const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
+  const bookBtn=`<button class="btn ${findable?'hot':''}" id="notebook">Recipe book</button>`;let bookShown=false;
   let m=`<div class="mrow"><span>Plain Slice</span><b>${money(run.price)}</b></div>`;
   for(let k=0;k<slots;k++){const id=menu[k];
-    m+=`<div class="mrow"><select data-slot="${k}" aria-label="Menu slot ${k+1}"><option value="">Empty slot</option>${known.map(r=>`<option value="${r}" ${r===id?'selected':''} ${menu.includes(r)&&r!==id?'disabled':''}>${recipeOf(r).name} (+${money(recipeOf(r).bonus)})</option>`).join('')}</select>${id?`<b>${money(Sim.priceOf(run,id))}</b>`:'<span></span>'}</div>`;}
+    m+=`<div class="mrow"><select data-slot="${k}" aria-label="Menu slot ${k+1}"><option value="">Empty slot</option>${known.map(r=>`<option value="${r}" ${r===id?'selected':''} ${menu.includes(r)&&r!==id?'disabled':''}>${recipeOf(r).name} (+${money(recipeOf(r).bonus)})</option>`).join('')}</select>${id?`<b>${money(Sim.priceOf(run,id))}</b>`:bookShown?'<span></span>':(bookShown=true,bookBtn)}</div>`;}
+  if(!bookShown)m+=`<div class="mrow"><span></span>${bookBtn}</div>`;
   m+=`<div class="mrow"><span>Can of pop</span><b>${money(CFG.pop.price)}</b></div>`;
   const ns=Sim.nextSlot(run);
   if(ns)m+=`<p class="hint">Another menu slot at ${ns} slices sold (${run.sold} so far).</p>`;
   $('menu').innerHTML=m;
-  // Recipes: found so far, and how many more your unlocked toppings can make.
-  const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
-  $('recipes').innerHTML=`<div class="recrow"><span><b>${run.known.length-1} of ${RECIPES.length-1} found</b><small>${findable?`${findable} more to find with your toppings`:run.ings.length?'None left to find with your toppings':'Unlock a topping in the stockroom to start'}</small></span><button class="btn ${findable?'hot':''}" id="notebook">Recipe book</button></div>`;
   // Pop: a slice buyer may add one.
   const pc=Sim.popChance(run,fc);
   // Auto-run bake mix.
   const order=Sim.mixOrder(run);
-  $('mix').innerHTML=`<div class="mixbox"><div class="subh">Auto-run bake mix</div><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
+  $('mix').hidden=!run.ups.includes('prep');
+  if(run.ups.includes('prep'))$('mix').innerHTML=`<div class="mixbox"><div class="subh">Auto-run bake mix</div><small>With auto-run on, a free oven bakes the next pie in this order when slices on the counter and in the ovens are down to ${CFG.auto.low} plus the line.</small>`+
     Sim.mix(run).map(([id,w],k,all)=>`<div class="mixrow"><span class="mord"><button class="btn sq mv" data-move="${id}" data-d="-1" aria-label="Move ${recipeOf(id).name} up" ${k===0?'disabled':''}>↑</button><button class="btn sq mv" data-move="${id}" data-d="1" aria-label="Move ${recipeOf(id).name} down" ${k===all.length-1?'disabled':''}>↓</button><span>${k+1}. ${recipeOf(id).name}</span></span><div class="step"><button class="btn sq" data-mix="${id}" data-d="-1" aria-label="Fewer ${recipeOf(id).name}" ${w<=0?'disabled':''}>−</button><b>${w}</b><button class="btn sq" data-mix="${id}" data-d="1" aria-label="More ${recipeOf(id).name}" ${w>=4?'disabled':''}>+</button></div></div>`).join('')+
     `<small>Order: ${order.length?order.map(id=>recipeOf(id).name).join(', ')+', then repeat':'<span class="neg">empty: auto-run bakes nothing</span>'}</small></div>`;
   // Open bar: the one number that ties it together.
@@ -1030,7 +1030,9 @@ function showNotebook(){
   const tops=STOCK.filter(x=>x.top&&Sim.unlocked(run,x.id));
   const key=nbPick.length?Sim.comboKey(nbPick):'',tried=key&&run.tried.includes(key);
   const short=nbPick.length?['flour','sauce','cheese',...nbPick].filter(id=>!has(run.inv,id)):[];
+  const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
   const h=`<h2>Recipe book</h2>
+  <p class="nbcount"><b>${run.known.length-1} of ${RECIPES.length-1} found.</b> ${findable?`${findable} more to find with your toppings.`:run.ings.length?'None left to find with your toppings.':'Unlock a topping in the stockroom to start.'}</p>
   <p>Find recipes by testing topping combos, in any order. A test bakes one test pie: it uses 1 flour, 1 sauce and 1 cheese plus 1 of each chosen topping from the stockroom. A combo that isn't a recipe is remembered and never charged again. A specialty sells for your base price plus its premium, brings a few more visitors and keeps customers happier.</p>
   <h3 style="margin:10px 0 0">Test a combo <small style="font-weight:400;color:var(--sub)">(pick 1 to 3)</small></h3>
   <p class="hint">Base in stock: ${['flour','sauce','cheese'].map(id=>`${stockOf(id).name.toLowerCase()} ${Sim.have(run,id)}`).join(' · ')}</p>
@@ -1055,7 +1057,7 @@ let paused=false;
 const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left'};
 $('open').onclick=()=>{
   const vis=Sim.visitors(run,Sim.forecast(run));
-  res=Sim.startDay(run);res.auto=!!run.autoRun;res.range=[lo(vis),hi(vis)];
+  res=Sim.startDay(run);res.auto=!!run.autoRun&&run.ups.includes('prep');res.range=[lo(vis),hi(vis)];
   phase='open';paused=false;sprites=[];lineSig='';upSig='';
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
@@ -1065,7 +1067,7 @@ $('open').onclick=()=>{
 function setSpeed(s){if(s===0)paused=true;else{paused=false;speed=s;}renderControls();renderLive(true);}
 function renderControls(){
   $('speeds').innerHTML=`<button class="btn ${paused?'on':''}" data-speed="0" aria-label="Pause">II</button>`+CFG.speeds.map(s=>`<button class="btn ${!paused&&speed===s?'on':''}" data-speed="${s}" aria-label="Speed ${s}x">${s}x</button>`).join('');
-  $('auto').textContent=`Auto-run ${res&&res.auto?'on':'off'}`;$('auto').classList.toggle('on',!!(res&&res.auto));
+  $('auto').hidden=!run.ups.includes('prep');$('autoNote').hidden=!run.ups.includes('prep');$('auto').textContent=`Auto-run ${res&&res.auto?'on':'off'}`;$('auto').classList.toggle('on',!!(res&&res.auto));
 }
 // Open-day layout: clock and speed move into the header, the scene gets shorter, the service strip sits under it.
 function setOpenLayout(on){
@@ -1081,7 +1083,7 @@ let bakeSig='',chanceSig='',lineSig='',upSig='';
 document.querySelector('.dbc').onclick=()=>$('dayBar').classList.toggle('openwhy');
 $('log').onclick=()=>$('log').classList.toggle('open');
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
-$('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
+$('auto').onclick=()=>{if(phase!=='open'||!run.ups.includes('prep'))return;res.auto=!res.auto;run.autoRun=res.auto;save();
   if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie in the oven`,false,null,'auto','k');
   renderControls();renderLive(true);};
 $('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)ovenFlash(err);else sfx('tap');renderLive(true);};
@@ -1499,7 +1501,7 @@ function welcome(){
   <p>Each day has three parts.</p>
   <dl class="phases">
    <dt>Morning</dt><dd>Read the day, spend ${CFG.actions} actions on jobs around the stand, stock up, set your price and menu.</dd>
-   <dt>Open</dt><dd>Bake pies while customers come by. Pause any time to set a pie, or turn on auto-run.</dd>
+   <dt>Open</dt><dd>Bake pies while customers come by. Pause any time to set a pie. A prep station (equipment) adds auto-run.</dd>
    <dt>Night</dt><dd>See the tally, then buy equipment.</dd>
   </dl>
   <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices earns topping unlocks. Test topping combos in the recipe book to find specialties that sell for more.</p>
