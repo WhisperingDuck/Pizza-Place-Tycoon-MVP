@@ -284,28 +284,64 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .dbt{display:flex;gap:16px;flex-wrap:wrap}.dbt>span{font-size:12px;color:var(--sub);white-space:nowrap}.dbt b{font-size:16px;color:var(--ink)}.dbt b small{font-size:11px;font-weight:400;color:var(--sub)}
 .dbt .good b{color:#2f6b32}.dbt .bad b{color:#9d4431}
 .daybar .faces{gap:10px;font-size:13px}.daybar .face{width:18px;height:18px}
-.dbc{margin-left:auto;display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--sub)}.dbc b{font-size:16px;color:var(--ink);background:var(--colA);padding:0 6px}
-.dbf{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px 6px;border-top:1px dashed #c5c0a2;padding-top:5px;font-size:11px;color:var(--sub)}
+.dbc{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--sub)}.dbc b{font-size:16px;color:var(--ink);background:var(--colA);padding:0 6px}
+.dbbr{flex-basis:100%;height:0;border-top:1px dashed #c5c0a2}
+.dbf{flex:1;display:flex;flex-wrap:wrap;gap:3px 6px;font-size:11px;color:var(--sub)}
 .dbf>span{background:var(--colB);padding:1px 6px;white-space:nowrap}.dbf b{color:var(--ink)}.dbf b.pos{color:#2f6b32}.dbf b.neg{color:#9d4431}@media(min-width:821px){
- .live:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"bar bar" "ovens cust" "counter cust" "counter feed";grid-template-rows:auto auto auto 1fr;gap:0 12px}
- .strip,.below{display:contents}
- .live>.daybar{grid-area:bar}.live .strip>.ovp{grid-area:ovens}.live .strip>.ctp{grid-area:counter;margin-top:12px}.live .strip>.cust{grid-area:cust}.live .below>.feedp{grid-area:feed}
- .cust{border-bottom:0;box-shadow:2px 0 0 #c9c3a4;padding-bottom:6px}
- .below>.feedp{margin-top:0;border-top:1px dashed #bbb69b;padding-top:8px;align-self:stretch}
- .feedp .log,.below .log{max-height:none;height:0;flex:1 1 auto;min-height:150px}
- #counter{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
- .ctp{justify-content:flex-start}
- .live .bakes{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
- .live .strip>.ctp{align-self:start}
+ .live:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"bar bar" "counter cust" "ovens cust";grid-template-rows:auto auto 1fr;gap:0 12px}
+ .strip{display:contents}
+ .live>.daybar{grid-area:bar}.live .strip>.ctp{grid-area:counter}.live .strip>.ovp{grid-area:ovens;margin-top:12px;align-self:start}.live .strip>.cust{grid-area:cust;border-bottom:1px solid #bbb69b;box-shadow:2px 2px 0 #c9c3a4;padding-bottom:10px}
+ .cust .log{max-height:none;height:0;flex:1 1 auto;min-height:170px}
 }
+@media(min-width:821px) and (max-width:1100px){
+ #ahead .lrow{grid-template-columns:16px minmax(0,1fr) 40px 6.4em}#ahead .lrow .lk{display:none}
+ .cust .log li{grid-template-columns:3.4em 18px minmax(0,1fr)!important}.cust .log li .ln{grid-column:3;justify-self:start;text-align:left;margin-top:-3px}
+}
+/* Counter: one card per pie type, with what is ready, who wants it, and its bake button. */
+#counter{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.pie{background:var(--colB);border:2px solid transparent;padding:7px 8px;display:flex;flex-direction:column;gap:4px}
+.pie.hot{border-color:#9d3b2b}
+.pt{display:flex;align-items:center;gap:6px;font-size:13px}.pt span{margin-left:auto;font-size:12px;color:var(--sub)}
+.pn{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--sub)}.pn>b{font-size:24px;line-height:1;color:var(--ink)}.pie.none .pn>b{color:#9d3b2b}
+.pie .ts{display:flex;flex-wrap:wrap;gap:2px;min-height:14px;font-size:11px;color:var(--sub);align-items:center}
+.pd{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--sub);min-height:1.3em}.pd b{font-size:11px}
+.pie .bk{min-height:0;margin-top:2px}
+/* Customers: walking up and in line above "now", what happened below it. Rows share columns. */
+#ahead{display:flex;flex-direction:column;gap:4px}
+.lrow{grid-template-columns:5.2em 16px minmax(0,1fr) 54px 7.4em}
+.lk{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.lrow.up{background:none;border:2px dashed #c5c0a2}.lrow.up b{font-weight:400}
+.lrow.none{display:block;background:none;border:2px dashed #c5c0a2;color:var(--sub);font-size:12px}
+.nowbar{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:3px;font-size:11px;color:var(--sub)}.nowbar b{color:var(--ink);font-size:12px}
+.cust .log{margin:0;padding:0;list-style:none}
+.cust .log li{display:grid;grid-template-columns:5.2em 18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 7px;border-bottom:1px dotted #c9c3a4;font-size:13px}
+.cust .log li .lt{font-size:11px;color:var(--sub)}.cust .log li .ln{font-size:11px;color:var(--sub);text-align:right}
+.cust .log li .face{width:16px;height:16px;margin:0}
+.cust .log li.ev{font-size:12px}.cust .log li.k{font-size:11px;color:var(--sub)}.cust .log li.k .slice{width:11px;height:11px}
+.cust .log li.good .ln{color:#2f6b32;font-weight:700}.cust .log li.bad .ln{color:#9d4431;font-weight:700}.cust .log li.bad{background:#f6e2d4}
+.daybar .faces .rxh{font-size:12px;color:var(--sub);font-weight:400}
+.daybar .hp{font-size:12px;font-weight:400;color:var(--sub)}.daybar .hp b{font-size:15px;color:var(--ink)}.daybar .hp small{font-size:11px;margin-left:4px}.daybar .hp .pos{color:#2f6b32}.daybar .hp .neg{color:#9d4431}
 @media(max-width:820px){
  #livePanel{gap:0}
  #dayBar{order:0;margin:0 0 8px;padding:5px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
  .dbt{display:contents}.dbt>span,.dbc{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-size:10px;margin:0;white-space:normal;line-height:1.2}
  .dbt b{font-size:15px}.dbt b small{display:none}
- .daybar .faces{display:none}
+ .daybar .faces{grid-column:1/-1;order:7;gap:8px;font-size:12px}
  .dbc{order:5;cursor:pointer}.dbc b{font-size:15px;order:-1;padding:0 4px}.dbc span::after{content:" (why)";text-decoration:underline}
- .dbf{grid-column:1/-1;display:none;order:6}#dayBar.openwhy .dbf{display:flex}}
+ .dbf{grid-column:1/-1;display:none;order:6}#dayBar.openwhy .dbf{display:flex}
+ .dbbr{display:none}
+ .live .strip>.cust{order:1}.live .strip>.ctp{order:2}.live .strip>.ovp{order:3}
+ .strip .cust .svh,.strip .nowbar,.strip .ctp .svh{display:none}
+ #ahead{flex-direction:row;overflow-x:auto;gap:5px}
+ #ahead .lrow{flex:0 0 74px;grid-template-columns:1fr;justify-items:center;gap:3px;padding:4px 3px}#ahead .lrow b,#ahead .lrow .lk,#ahead .lrow .crit{display:none}#ahead .lrow .pbar{width:100%}#ahead .lrow em{font-size:10px;text-align:center}
+ #ahead .lrow.none{flex:1;text-align:center;padding:6px}
+ .cust .log{min-height:0;max-height:50px;overflow:hidden}.cust .log.open{max-height:40vh;overflow:auto}
+ .cust .log li{grid-template-columns:2.8em 16px minmax(0,1fr) auto;padding:2px 4px;font-size:12px}
+ #counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:none;padding:0}
+ .pie{padding:4px 5px;gap:2px}.pie .ts,.pt span,.pd span,.pie .bk small{display:none}.pn{font-size:10px}.pn>b{font-size:18px}.pd{min-height:0}
+ .pie .bk{padding:4px;min-height:36px;justify-content:center}.pie .bk kbd{display:none}
+ .strip .ctp .svfoot{display:none}
+}
 }
 
 /* Night tally: net for the day first, then the key numbers, then the details. */
@@ -392,32 +428,25 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
    <div class="daybar" id="dayBar">
     <div class="dbt" id="tally"></div>
     <div class="faces" id="faces"></div>
+    <div class="dbbr"></div>
     <div class="dbc"><span>Buy chance</span><b id="chanceHead">0%</b></div>
     <div class="dbf" id="chanceLive"></div>
    </div>
    <div class="strip">
-    <section class="svc ovp">
-     <div class="svh"><h3>Ovens</h3><span id="ovenNote"></span></div>
-     <div id="ovens"></div>
-     <div class="bakes" id="bakes"></div>
-     <div class="svrow"><button class="btn" id="auto">Auto-run off</button><span id="autoNote"></span><button class="btn" id="wipe"></button></div>
-    </section>
     <section class="svc ctp">
      <div class="svh"><h3>Counter</h3><b id="trayNote"></b></div>
      <div id="counter"></div>
      <p class="svfoot">Leftovers are tossed at close.</p>
     </section>
+    <section class="svc ovp">
+     <div class="svh"><h3>Ovens</h3><span id="ovenNote"></span></div>
+     <div id="ovens"></div>
+     <div class="svrow"><button class="btn" id="auto">Auto-run off</button><span id="autoNote"></span><button class="btn" id="wipe"></button></div>
+    </section>
     <section class="svc cust">
      <div class="svh"><h3>Customers</h3><span id="spots"></span></div>
-     <div class="csub">At the window</div>
-     <div id="window"></div>
-     <div class="csub">In line</div>
-     <div id="line"></div>
-    </section>
-   </div>
-   <div class="below">
-    <section class="svc feedp">
-     <div class="csub"><span>What happened</span><span>newest first</span></div>
+     <div id="ahead"></div>
+     <div class="nowbar"><span>Now <b id="nowT"></b></span><span>served below, newest first</span></div>
      <ul class="log" id="log"></ul>
     </section>
    </div>
@@ -753,7 +782,8 @@ const Sim={
     // Pop: only with a slice, only if there's a can to sell.
     let pop=false;
     if(a.popRoll<D.popChance&&has(D.inv,'pop')){this.take(D.inv,'pop',run.day);pop=true;D.c.pops++;D.popRevenue+=run.popPrice;}
-    ev.push({type:'sold',a,id,price,pop,mood,face:{delighted:'delighted',satisfied:'happy',neutral:'neutral',disgusted:'unhappy'}[mood],rep:dr});
+    const why=mood==='disgusted'?(stale?'stale':fallback?'fallback':dirty?'dirty':''):mood==='delighted'?((a.waited||0)<1?'fast':run.price<=D.going-100?'bargain':recipeOf(id).delight>0?'recipe':''):'';
+    ev.push({type:'sold',a,id,price,pop,mood,why,fallback,face:{delighted:'delighted',satisfied:'happy',neutral:'neutral',disgusted:'unhappy'}[mood],rep:dr});
   },
   // Advance the day by dt seconds (already scaled by speed). Returns what happened, for the screen.
   tick(run,D,dt){
@@ -1025,7 +1055,7 @@ const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:
 $('open').onclick=()=>{
   const vis=Sim.visitors(run,Sim.forecast(run));
   res=Sim.startDay(run);res.auto=!!run.autoRun;res.range=[lo(vis),hi(vis)];
-  phase='open';paused=false;sprites=[];winSig='';
+  phase='open';paused=false;sprites=[];
   live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
   setOpenLayout(true);logLine('Open.');
@@ -1046,20 +1076,22 @@ const SLICE_C={plain:'#e8b53a',pepperoni:'#c0392b',mushroom:'#a8794a',classic:'#
 const sliceIco=(id,t)=>`<svg class="slice" viewBox="0 0 24 24" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}><path d="M3 4L21 4L12 21Z" fill="${SLICE_C[id]||'#e8b53a'}" stroke="#263b2e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const shortName=id=>recipeOf(id).name.replace(/ Slice$/,'');
 const gameMin=sec=>Math.max(1,Math.round(sec/CFG.dayLength*480));
-let bakeSig='',chanceSig='',winSig='';
+let bakeSig='',chanceSig='';
 document.querySelector('.dbc').onclick=()=>$('dayBar').classList.toggle('openwhy');
+$('log').onclick=()=>$('log').classList.toggle('open');
 $('speeds').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(b&&phase==='open')setSpeed(+b.dataset.speed);});
 $('auto').onclick=()=>{if(phase!=='open')return;res.auto=!res.auto;run.autoRun=res.auto;save();
-  if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`Oven: ${recipeOf(e.id).name} pie (auto).`);
+  if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie in the oven`,false,null,'auto','k');
   renderControls();renderLive(true);};
 $('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)logLine(err);else{sfx('tap');logLine(`Wiping down. Ovens stopped for ${CFG.clean.wipeTime}s.`);}renderLive(true);};
-function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`Queued: ${recipeOf(id).name} pie, goes in when an oven frees.`:`Oven: ${recipeOf(id).name} pie${paused?' (set, starts on resume)':''}.`);}renderLive(true);}
+function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){logLine(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`${sliceIco(id)} ${shortName(id)} pie queued`:`${sliceIco(id)} ${shortName(id)} pie in the oven`,false,null,res.queue.length>q?'goes in when an oven frees':paused?'starts on resume':'','k');}renderLive(true);}
 $('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake]');if(!b||phase!=='open')return;bakeNow(b.dataset.bake);});
 document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;
   if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1])bakeNow(ids[n-1]);}
   if(e.key===' '){e.preventDefault();setSpeed(paused?speed:0);}});
-function logLine(t,ev,face){const li=document.createElement('li');if(res&&phase==='open'){const ts=document.createElement('span');ts.className='lt';ts.textContent=clockText(Math.min(res.t,CFG.dayLength)).replace(/ [AP]M$/,'');li.append(ts);}
-  if(face){const im=new Image();im.src=faceURL(face);im.alt=FACE_NAMES[face];im.className='face';li.append(im);}li.append(t);if(ev)li.className='ev';$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
+function logLine(t,ev,face,note,cls){const li=document.createElement('li');
+  li.innerHTML=`<span class="lt">${res&&phase==='open'?clockText(Math.min(res.t,CFG.dayLength)).replace(/ [AP]M$/,''):''}</span><span class="lf">${face?`<img class="face" src="${faceURL(face)}" alt="${FACE_NAMES[face]}">`:''}</span><span class="lx">${t}</span><span class="ln">${note||''}</span>`;
+  li.className=(ev?'ev ':'')+(cls||'');$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
 function clockText(t){const m=Math.round(11*60+t/CFG.dayLength*8*60),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return`${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`;}
 function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy};}
@@ -1069,23 +1101,24 @@ function renderLive(force){
   // Header clock.
   $('clock').style.width=Math.min(100,D.t/CFG.dayLength*100)+'%';
   $('clockLabel').innerHTML=paused?`${clockText(Math.min(D.t,CFG.dayLength))} <span class="neg" style="color:#f0b49a">paused</span>`:clockText(Math.min(D.t,CFG.dayLength));
-  // Who in line is covered: slices on the counter first, then each pie in an oven (8 slices), then queued pies.
+  $('nowT').textContent=clockText(Math.min(D.t,CFG.dayLength));
+  // Who is covered: slices on the counter first, then each pie in an oven (8 slices), then queued pies. The line goes first, then whoever is walking up.
   const cover={};for(const id of ids)cover[id]=(D.counter[id]?D.counter[id].n:0);
   const coming=[];D.ovens.forEach((o,i)=>{if(o)coming.push({id:o.id,left:S,label:`oven ${i+1}, ${gameMin(o.left)}m`});});
   D.queue.forEach(q=>coming.push({id:q.id,left:S,label:'queued'}));
-  const uncovered={};
-  const rows=D.line.map(a=>{
-    let cue,cls;
-    if(cover[a.want]>0){cover[a.want]--;cue='on counter';cls='ok';}
-    else{const c=coming.find(c=>c.id===a.want&&c.left>0);
-      if(c){c.left--;cue=c.label;cls='wait';}else{cue='not baking';cls='no';uncovered[a.want]=(uncovered[a.want]||0)+1;}}
-    const f=Math.max(0,1-a.waited/a.patience);
-    return`<div class="lrow ${cls==='no'?'cold':''}">${sliceIco(a.want,recipeOf(a.want).name)}<b>${shortName(a.want)}${a.critic?' <span class="crit">critic</span>':''}</b><span class="pbar"><i style="width:${Math.max(4,f*100)}%;background:${f>0.5?'#5f8a4a':f>0.25?'#c9822b':'#9d3b2b'}"></i></span><em class="cue-${cls}">${cue}</em></div>`;
-  });
+  const uncovered={},want={};
+  const cueFor=id=>{want[id]=(want[id]||0)+1;
+    if(cover[id]>0){cover[id]--;return['on counter','ok'];}
+    const c=coming.find(c=>c.id===id&&c.left>0);if(c){c.left--;return[c.label,'wait'];}
+    uncovered[id]=(uncovered[id]||0)+1;return['not baking','no'];};
+  const lineRows=D.line.map((a,i)=>{const[cue,cls]=cueFor(a.want),f=Math.max(0,1-a.waited/a.patience);
+    return`<div class="lrow ${cls==='no'?'cold':''}"><span class="lk">${i===0?'next':'in line'}</span>${sliceIco(a.want,recipeOf(a.want).name)}<b>${shortName(a.want)}${a.critic?' <span class="crit">critic</span>':''}</b><span class="pbar"><i style="width:${Math.max(4,f*100)}%;background:${f>0.5?'#5f8a4a':f>0.25?'#c9822b':'#9d3b2b'}"></i></span><em class="cue-${cls}">${cue}</em></div>`;});
+  const ups=sprites.filter(sp=>sp.state==='approach'&&sp.a&&sp.x>-8).sort((x,y)=>x.a.t-y.a.t).slice(0,3);
+  const upRows=ups.map(sp=>{const[cue,cls]=cueFor(sp.want);
+    return`<div class="lrow up"><span class="lk">walking up</span>${sliceIco(sp.want,recipeOf(sp.want).name)}<b>${shortName(sp.want)}${sp.critic?' <span class="crit">critic</span>':''}</b><span></span><em class="cue-${cls==='no'?'no':'wait'}">${cue}</em></div>`;});
   const spots=Sim.lineSpots(run);
-  $('line').style.setProperty('--spots',spots);
-  $('line').innerHTML=rows.join('')+'<div class="lrow empty"></div>'.repeat(Math.max(0,spots-D.line.length));
-  $('spots').textContent=`${D.line.length} of ${spots} spots`;
+  $('ahead').innerHTML=upRows.length||lineRows.length?[...upRows].reverse().join('')+[...lineRows].reverse().join(''):'<div class="lrow none">Nobody waiting or walking up</div>';
+  $('spots').textContent=`${D.line.length} of ${spots} in line`;$('spots').className=D.line.length>=spots?'u3':'';
   // Ovens.
   $('ovens').innerHTML=D.ovens.map((o,i)=>{
     if(!o)return`<div class="ovr idle"><b>Oven ${i+1}</b><span class="what">Empty<span class="pbar"></span></span><span>free</span></div>`;
@@ -1093,20 +1126,24 @@ function renderLive(force){
     return`<div class="ovr"><b>Oven ${i+1}</b><span class="what"><span>${sliceIco(o.id)} ${shortName(o.id)}${setOnly?' <small>starts on resume</small>':D.wiping>0?' <small>stopped, wiping</small>':''}</span><span class="pbar"><i style="width:${(1-o.left/tot)*100}%"></i></span></span><span>${gameMin(o.left)} min</span></div>`;}).join('');
   const free=D.wiping>0?false:D.ovens.some(o=>!o),canQueue=D.queue.length<CFG.queueMax;
   $('ovenNote').textContent=D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?'Full: a pick waits in the queue':'';
-  // Bake buttons, with how many in line want each type that nobody is baking.
-  const sig=ids.map(id=>Sim.piesPossible(D.inv,id)+':'+(uncovered[id]||0)).join(',')+free+canQueue+D.done;
+  // Counter: what is ready of each type, who wants it, and the bake button for it, in one card.
+  const inOv=id=>D.ovens.filter(o=>o&&o.id===id).length+D.queue.filter(q=>q.id===id).length;
+  const total=ids.reduce((a,id)=>a+(D.counter[id]?D.counter[id].n:0),0);
+  const sig=ids.map(id=>{const C=D.counter[id]||{n:0,stale:0};return[C.n,C.stale,want[id]||0,uncovered[id]||0,inOv(id),Sim.piesPossible(D.inv,id),Sim.priceOf(run,id)].join(':');}).join(',')+free+canQueue+D.done;
   if(force||sig!==bakeSig){bakeSig=sig;
-    $('bakes').innerHTML=ids.map((id,i)=>{const n=Sim.piesPossible(D.inv,id),u=uncovered[id]||0,off=!n||D.done||(!free&&!canQueue);
-      return`<button class="btn bk ${u&&n?'hot':''}" data-bake="${id}" ${off?'disabled':''}><span class="bt">${sliceIco(id)}<b>${shortName(id)}</b><kbd>${i+1}</kbd></span><small>${n?`${n} pie${n===1?'':'s'} of stock`:'out of stock'}${n&&!free&&canQueue?'<br>goes in the queue':''}</small><span class="need">${u?`${u} waiting`:''}</span></button>`;}).join('');}
+    $('counter').innerHTML=ids.map((id,i)=>{const C=D.counter[id]||{n:0,stale:0},n=C.n,np=Sim.piesPossible(D.inv,id),w=want[id]||0,u=uncovered[id]||0,ov=inOv(id),off=!np||D.done||(!free&&!canQueue);
+      return`<div class="pie ${n?'':'none'} ${u?'hot':''}">
+        <div class="pt">${sliceIco(id)}<b>${shortName(id)}</b><span>${money(Sim.priceOf(run,id))}</span></div>
+        <div class="pn"><b class="${n?'':'u3'}">${n}</b><span>slice${n===1?'':'s'} ready${C.stale?`, <span class="u2">${C.stale} stale</span>`:''}</span></div>
+        <div class="ts">${Array.from({length:Math.min(n,8)},()=>sliceIco(id)).join('')}${n>8?` +${n-8}`:''}</div>
+        <div class="pd"><span>${w?`${w} want${w===1?'s':''} it`:'nobody waiting'}${ov?` · ${ov} baking`:''}</span>${u?`<b class="cue-no">need ${u} more</b>`:''}</div>
+        <button class="btn bk ${u&&np?'hot':''}" data-bake="${id}" ${off?'disabled':''}><span class="bt"><b>Bake a pie</b><kbd>${i+1}</kbd></span><small>${np?`${np} pie${np===1?'':'s'} of stock${!free&&canQueue?', goes in the queue':''}`:'out of stock'}</small></button>
+      </div>`;}).join('');}
+  $('trayNote').textContent=`${total} slice${total===1?'':'s'} ready`;
   $('autoNote').textContent=D.auto?(D.t>=CFG.dayLength*CFG.auto.stopAt?'no new pies this late':'bakes from the mix as the counter runs low'):'you pick every pie';
   $('wipe').innerHTML=`${pix('spray')}Wipe <b class="${U(cleanLvl(D.clean))}">${D.wiping>0?'wiping':Math.round(D.clean)}</b>`;
   $('wipe').title=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()}). A wipe adds ${CFG.clean.wipe} and stops the ovens ${CFG.clean.wipeTime}s.`;
   $('wipe').disabled=D.wiping>0||D.clean>=100;
-  // Counter tray.
-  const total=ids.reduce((a,id)=>a+(D.counter[id]?D.counter[id].n:0),0);
-  $('counter').innerHTML=ids.map(id=>{const C=D.counter[id]||{n:0,stale:0},n=C.n;
-    return`<div class="tray ${n?'':'none'}"><div class="tt"><b>${sliceIco(id)} <span class="nm">${shortName(id)}</span> <b class="${n?'':'u3'}">${n}</b></b><span>${money(Sim.priceOf(run,id))}</span></div><div class="ts">${n?Array.from({length:Math.min(n,16)},()=>sliceIco(id)).join('')+(n>16?` +${n-16}`:'')+(C.stale?` <span class="u2">${C.stale} stale</span>`:''):'none ready'}</div></div>`;}).join('');
-  $('trayNote').textContent=`${total} slice${total===1?'':'s'} · ${D.line.length} in line`;$('trayNote').className=total<D.line.length?'u3':'';
   // Buy chance as it stands right now: cleanliness and supplies change during the day.
   const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
   $('chanceHead').textContent=`${Math.round(ch*100)}%`;
@@ -1115,7 +1152,8 @@ function renderLive(force){
     $('chanceLive').innerHTML=`<span>Starting point <b>${Math.round(CFG.buy.base*100)}%</b></span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k} <b class="${v<0?'neg':'pos'}">${sgn(v)}</b></span>`).join('')}<span class="pop">Pop chance per slice <b>${Math.round(D.popChance*100)}%</b></span>`;}
   const v=live.c,off=v.gaveup+v.busy;
   $('tally').innerHTML=[['Visitors',`${D.arrived}<small>/${D.range[0]}–${D.range[1]}</small>`,''],['Slices sold',v.bought,'good'],['Pops',v.pops,'good'],['Walked off',off,off?'bad':'']].map(([l,v,k])=>`<span class="${k}"><b>${v}</b> ${l}</span>`).join('');
-  $('faces').innerHTML=facesRow(null,live.faces);
+  const hap=live.faces.delighted+live.faces.happy,buy=live.c.bought,y=run.history[run.history.length-1],yp=y&&y.sold?Math.round(y.happy/y.sold*100):null,tp=buy?Math.round(hap/buy*100):null;
+  $('faces').innerHTML=`<span class="rxh">Reactions</span>${facesRow(null,live.faces)}<span class="hp">Happy buyers <b>${tp==null?'–':tp+'%'}</b>${yp!=null?` <small class="${tp==null||tp===yp?'':tp>yp?'pos':'neg'}">yesterday ${yp}%</small>`:''}</span>`;
 }
 function stepOpen(dt){
   if(paused)return;
@@ -1124,16 +1162,16 @@ function stepOpen(dt){
   for(const e of ev){
     if(e.type==='event'){banner(e.s.text);logLine(e.s.text,true);sfx('ding');if(e.s.id==='dog'&&res.stolen)logLine(`${res.stolen} slice${res.stolen===1?'':'s'} gone.`,true);
       if(e.s.id==='tipper')live.cash+=1000;if(e.s.id==='scratch')live.cash+=1500;if(e.s.id==='news')live.rep+=5;continue;}
-    if(e.type==='baked'){sfx('ding');logLine(`${recipeOf(e.id).name} pie out: ${CFG.slicesPerBatch} slices on the counter.`);dirty=true;continue;}
-    if(e.type==='oven'){logLine(`Oven: ${recipeOf(e.id).name} pie${e.queued?' (from the queue)':' (auto)'}.`);dirty=true;continue;}
+    if(e.type==='baked'){sfx('ding');logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie out`,false,null,`+${CFG.slicesPerBatch} slices`,'k');dirty=true;continue;}
+    if(e.type==='oven'){logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie in the oven`,false,null,e.queued?'from the queue':'auto','k');dirty=true;continue;}
     if(e.type==='closed')continue;
-    if(e.type==='wiped'){sfx('ding');logLine(`Wiped down: cleanliness ${Math.round(res.clean)}.`);dirty=true;continue;}
+    if(e.type==='wiped'){sfx('ding');logLine(`Wiped down`,false,null,`cleanliness ${Math.round(res.clean)}`,"k");dirty=true;continue;}
     // Customer outcomes play out when that customer's sprite gets to the window (or walks off), not when the sim decides them.
     spriteEvent(e,reaction(e));
   }
   renderLive(dirty);header();
   // Close once the last customers have reached the window, so every reaction is seen.
-  if(res.done){res.closeWait=(res.closeWait||0)+dt;if(!sprites.some(s=>s.pending)||res.closeWait>6)closeDay();}
+  if(res.done){res.closeWait=(res.closeWait||0)+dt;if(res.closeWait>1.5)closeDay();}
 }
 // What the player sees and hears for one customer's outcome: face count, log line, sound, cash and stars.
 function reaction(e){
@@ -1142,10 +1180,13 @@ function reaction(e){
   return()=>{
     if(!L||L!==live)return;
     L.faces[e.face]++;
+    const WHY={stale:'stale slice',fallback:'not what they wanted',dirty:'dirty stand',fast:'served right away',bargain:'good price',recipe:'loved the recipe'};
     if(e.type==='sold'){L.cash+=e.price+(e.pop?popPrice:0);L.rep+=e.rep;L.c.bought++;if(e.pop)L.c.pops++;sfx(e.mood==='disgusted'?'bad':'coin');
-      logLine(`${e.a.critic?'Critic · ':''}${recipeOf(e.id).name} ${money(e.price)}${e.pop?` + pop ${money(popPrice)}`:''}`,false,e.face);}
-    else if(e.type==='pass'){L.c.passed++;logLine('Walked on',false,'neutral');}
-    else{L.rep+=CFG.rep[e.type]+(e.type==='gaveup'&&e.a.critic?-4:0);L.c[e.type]++;sfx('bad');logLine(e.type==='gaveup'?'Left the line':'Line full, walked off',false,'left');}
+      const note=e.why?WHY[e.why]:e.fallback?`wanted ${shortName(e.a.want)}`:'';
+      logLine(`${sliceIco(e.id)} ${e.a.critic?'Critic · ':''}${shortName(e.id)} ${money(e.price)}${e.pop?` + pop`:''}`,false,e.face,note,e.mood==='disgusted'?'bad':e.mood==='delighted'?'good':'');}
+    else if(e.type==='pass'){L.c.passed++;logLine('Walked on',false,'neutral','didn\'t buy');}
+    else{L.rep+=CFG.rep[e.type]+(e.type==='gaveup'&&e.a.critic?-4:0);L.c[e.type]++;sfx('bad');
+      logLine(e.type==='gaveup'?`${sliceIco(e.a.want)} Left the line`:'Line full, walked off',false,'left',e.type==='gaveup'?`waited too long for ${shortName(e.a.want)}`:'no room in line','bad');}
     L.rep=clamp(L.rep,0,100);
     if(phase==='open'){renderLive();header();}
   };
@@ -1156,17 +1197,28 @@ function spriteEvent(e,show){
   if(!e.a)return;
   let sp=sprites.find(s=>s.id===e.a.id);
   if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,want:e.a.want,look:makeLook(e.a),face:null,faceT:0};sprites.push(sp);}
-  if(show){if(sp.pending)sp.pending.show();sp.pending={face:e.face,show,at:e.type==='busy'?250:e.type==='gaveup'?-99:320};}
+  if(show){sp.face=e.face;sp.faceT=2;show();}
   if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'||e.type==='gaveup'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
 // dt moves the sprites (scaled by game speed); real is wall-clock time, so a face stays up just as long at 4×.
+// Visitors start walking early, timed so they reach the stand (or the back of the line) at the moment the sim deals with them.
+const WALK=110,SPOT=a=>res.line.length?310-Math.min(res.line.length,Sim.lineSpots(run))*24:320;
+function spawnWalkers(){
+  if(phase!=='open'||!res)return;
+  for(let i=res.next;i<res.arrivals.length;i++){const a=res.arrivals[i];if(a.t-res.t>4.2)break;
+    if(a.skip||sprites.some(s=>s.id===a.id))continue;
+    const look=makeLook(a),v=WALK*look.pace;
+    sprites.push({id:a.id,a,v,x:Math.max(-14,SPOT(a)-(a.t-res.t)*v),critic:a.critic,want:a.want,look,face:null,faceT:0,state:'approach'});}
+}
 function updateSprites(dt,real){
   const waiting=res&&phase==='open'?res.line.map(a=>a.id):[];
+  if(dt>0)spawnWalkers();
   for(const sp of sprites){
     sp.faceT-=real;
-    // Show the outcome once they're at the window (or past the line, for someone walking off).
-    if(sp.pending&&sp.x>=sp.pending.at-4){const p=sp.pending;sp.pending=null;sp.face=p.face;sp.faceT=2;p.show();}
     let target;
+    if(sp.state==='approach'&&(!res||phase!=='open')){sp.state='go';sp.after=0;}
+    if(sp.state==='approach'){const want=Math.max(-14,SPOT(sp.a)-Math.max(0,sp.a.t-res.t)*sp.v),d=want-sp.x;
+      sp.x+=Math.sign(d)*Math.min(Math.abs(d),1.8*sp.v*dt);sp.walking=dt>0&&Math.abs(d)>0.5;continue;}
     const li=waiting.indexOf(sp.id);
     if(li>=0)target=310-li*24,sp.state='wait';
     else if(sp.state==='wait')sp.state='go',sp.after=0;
@@ -1409,20 +1461,11 @@ function draw(now){
   }
   if(wet&&!dark){x.fillStyle='#d7e2e888';for(const d of drops){const y=(d.y+now/4*d.s/3)%200;x.fillRect(d.x,y,1,d.s+2);}}
 }
-// At the window: the visitor walking up (their outcome shows when they reach it), plus how many more are on the way.
-function renderWindow(){
-  if(phase!=='open'||!res)return;
-  const up=sprites.filter(sp=>sp.pending&&sp.pending.at>0&&sp.x<sp.pending.at+2&&sp.want).sort((a,b)=>b.x-a.x);
-  const c=up[0],at=c&&c.x>=c.pending.at-40,more=up.length-1;
-  const sig=c?`${c.id}|${at}|${more}`:'none';if(sig===winSig)return;winSig=sig;
-  $('window').innerHTML=c?`<div class="wrow ${at?'here':''}">${sliceIco(c.want,recipeOf(c.want).name)}<span><b>${c.critic?'Critic, wants ':'Wants '}${shortName(c.want)}</b><small>${at?'At the window':'Walking up'}${more>0?` · ${more} more on the way`:''}</small></span></div>`
-    :`<div class="wrow none"><span><b>Nobody at the window</b><small>${res.done?'Closed':'Waiting for the next visitor'}</small></span></div>`;
-}
 function loop(now){
   const dt=Math.min(0.1,(now-last)/1000||0);last=now;
   if(phase==='open')stepOpen(dt);
   updateSprites(phase==='open'&&paused?0:dt*(phase==='open'?speed:1),paused?0:dt);
-  renderWindow();draw(now);requestAnimationFrame(loop);
+  draw(now);requestAnimationFrame(loop);
 }
 
 
@@ -1453,7 +1496,7 @@ const saved=load();run=saved||Sim.newRun();
 checkBroke()||renderPrep();if(!saved)welcome();requestAnimationFrame(loop);
 // Exposed for automated play-tests.
 window.__RB=id=>recipeOf(id).bonus;window.__RT=id=>recipeOf(id).tops;
-window.__game={Sim,CFG,get run(){return run},set run(v){run=v}};
+window.__game={Sim,CFG,get run(){return run},set run(v){run=v},get sprites(){return sprites}};
 }
 </script>
 </body>
