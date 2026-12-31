@@ -113,8 +113,13 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 .picks .btn{text-align:left}.picks .btn small{display:block;font-weight:400;font-size:11px;color:var(--sub)}.picks .on{background:#f0d27a;border-color:var(--ink)}
 .unlock{margin-top:10px;padding:8px 10px;background:#faf4d9;border:1px solid #bbb69b}.unlock small{display:block;color:var(--sub);font-size:11px;margin:2px 0 6px}.ulist{display:flex;flex-wrap:wrap;gap:6px}.ulist .btn{font-size:12px;padding:5px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font:inherit;font-size:13px;padding:6px 10px;border:1px solid #8f9378;background:#faf4d9;cursor:pointer}.chip.on{background:#3f5a43;color:#fff5cf;border-color:#263b2e}.chip:disabled{opacity:.45;cursor:default}.chip small{opacity:.8}
+.testline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.testmsg{font-size:13px;min-height:1.3em}.tried{font-size:12px;color:var(--sub);margin:4px 0 10px}
 .dodbox{margin:10px 0;border:1px solid #bbb69b;background:#faf4d9;padding:6px 10px}.dod{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px 92px;gap:6px;font-size:13px;padding:2px 0;align-items:center}.dod>span:nth-child(2),.dod>span:nth-child(3),.dod>b{text-align:right}.dod>span:nth-child(3){background:var(--colA);padding:0 6px}.dod>b{font-size:12px}.dod.head{font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:2px}
 @media(max-width:820px){.dod{grid-template-columns:minmax(0,1fr) 58px 58px 70px;font-size:12px}}
+.recipes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rec{border:1px dashed #a3aa8e;padding:6px 8px}.rec small{display:block;color:var(--sub);font-size:12px}.rec.known{border-style:solid;background:#faf4d9}
+.recup{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}.recup .pips{margin:0}.recup .btn{font-size:12px;padding:6px 8px;min-height:32px}.recup .done{color:#2f6b32;font-weight:700;font-size:12px}
+@media(max-width:820px){.recipes{grid-template-columns:1fr}}
 .pips{font-size:15px;letter-spacing:2px;color:#b9852f;margin-left:6px}
 .acthead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}.acthead>b{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}
@@ -361,42 +366,6 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .recrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
 .recrow b{font-size:14px}.recrow small{display:block;font-size:11px;color:var(--sub)}
 .recrow .btn.hot{background:#f0d27a;border-color:var(--ink)}
-/* Recipe book: the test kitchen, then the collection. */
-.card:has(.rbook){width:min(920px,100%)}
-.rtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}.rtop h2{margin:0}.rprog{display:flex;gap:3px}.rprog i{width:12px;height:12px;border:2px solid var(--ink)}.rprog i.on{background:#e8b53a}.rcash{margin-left:auto;background:#e8b53a;padding:3px 8px}
-.kitchen{display:grid;grid-template-columns:300px minmax(0,1fr);border:2px solid var(--ink);background:#f4efd8}
-.stage{position:relative;overflow:hidden;height:300px;display:grid;place-items:center;background:#b98a5a;background-image:repeating-linear-gradient(0deg,#a87a4c 0 2px,transparent 2px 38px);border-right:2px solid var(--ink)}
-.stage .tpie{position:relative;width:216px;height:216px;filter:drop-shadow(0 6px 0 #0003)}
-.tpie .crust{fill:#ecd3a0}.tpie .cheese{fill:#f8e7ae}
-.tpie .drop{animation:drop .32s cubic-bezier(.3,1.5,.6,1) backwards}@keyframes drop{from{transform:translateY(-46px) scale(1.5);opacity:0}}
-.stage.baking{background:#2a1a14;cursor:pointer}
-.stage .heat{position:absolute;inset:0;background:radial-gradient(circle,#ff9a3c 0,#d4571e 45%,#3a1a10 78%);opacity:0;transition:opacity .25s}.stage.baking .heat{opacity:calc(.2 + var(--h,0)*.8)}
-.baking .crust{fill:#c98a45;transition:fill 2.8s}.baking .cheese{fill:#efc04f;transition:fill 2.8s}
-.tpie.beat{animation:beat .22s}@keyframes beat{40%{transform:scale(calc(1.02 + var(--h,0)*.07)) rotate(calc(var(--h,0)*2deg))}}
-.stage.hush .heat{opacity:0;transition:opacity .12s}.stage.hush .tpie{filter:brightness(.22);transform:scale(.94);transition:transform .4s,filter .12s}
-.hit .crust{fill:#c98a45}.hit .cheese{fill:#efc04f}.stage.hit{background:#b23a2a}
-.stage .rays{display:none;position:absolute;inset:-60%;background:repeating-conic-gradient(#e8b53a 0 12deg,#d79a28 12deg 24deg)}.hit .rays{display:block;animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
-.hit .tpie{margin-bottom:62px;width:186px;height:186px;animation:pop .5s cubic-bezier(.2,1.7,.5,1)}@keyframes pop{from{transform:scale(.3)}}
-.miss .crust{fill:#8d6a48}.miss .cheese{fill:#a98f5e}.stage.miss{background:#6e746a}.miss .tpie{margin-bottom:44px;width:186px;height:186px;filter:saturate(.45) brightness(.8);animation:slump .45s}@keyframes slump{from{transform:translateY(-14px)}50%{transform:translateX(-7px)}75%{transform:translateX(6px)}}
-.verdict{position:absolute;left:0;right:0;bottom:0;text-align:center;background:var(--ink);color:#fff5cf;padding:8px 10px;animation:rise .3s .12s backwards}.verdict:empty{display:none}@keyframes rise{from{transform:translateY(100%)}}
-.verdict b{display:block;font-size:19px;line-height:1.15}.verdict small{display:block;font-size:12px;color:#e8b53a;font-weight:700}.verdict span{font-size:13px}
-.kit{padding:12px 14px;display:flex;flex-direction:column;gap:10px}.khead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.khead span{font-size:12px;color:var(--sub)}
-.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
-.tok{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;align-items:center;min-height:44px;padding:4px 8px 4px 6px;background:var(--pale);border:2px solid #a3aa8e;text-align:left;font-size:12px}
-.tok svg{width:30px;height:30px}.tok.on{background:#f0d27a;border-color:var(--ink);box-shadow:inset 0 -3px 0 #c9932a}.tok.out svg{filter:grayscale(1);opacity:.45}.tok.out>b{color:#9d3b2b}
-.kbase{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--sub)}.kbake{margin:0}.kbake:disabled{background:var(--colA);opacity:.75;box-shadow:none}
-.ktried{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--sub)}.kx{display:inline-flex;position:relative;background:var(--colA);padding:2px 4px}.kx svg{width:18px;height:18px;opacity:.6}.kx::after{content:"";position:absolute;left:2px;right:2px;top:50%;border-top:2px solid #9d3b2b}
-.rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
-.rcard{display:flex;flex-direction:column;gap:3px;border:2px solid var(--ink);background:#faf4d9;padding:0 8px 8px;font-size:13px;line-height:1.2}
-.rcard>small{font-size:11px;color:var(--sub)}.rart{position:relative;margin:0 -8px 4px;height:92px;display:grid;place-items:center;border-bottom:2px solid var(--ink)}.rart svg{height:80px;width:80px}
-.rart em{position:absolute;left:0;bottom:0;background:var(--ink);color:#fff5cf;font:700 10px var(--mono);padding:3px 5px}
-.rlv{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px}.rlv .pips{margin:0;font-size:14px;letter-spacing:1px}
-.rcard .btn{font-size:12px;padding:6px 2px;min-height:34px;white-space:nowrap}.rcard .rmax{min-height:34px;display:grid;place-items:center;background:#cfe3b8;color:#264f2a;font-weight:700;font-size:12px}
-.rcard.unk{background:#33493b;color:#f4ead0}.rcard.unk>small{color:#b9c4ac}.unk .rart{background:#2b3f33;border-color:#1f2f26}
-.rcard.new{outline:4px solid #e8b53a;animation:flip .6s .25s backwards}@keyframes flip{from{transform:rotateY(90deg) scale(1.1)}}
-@media(max-width:820px){.card:has(.rbook){padding:12px}.kitchen{grid-template-columns:1fr}.stage{height:250px;border-right:0;border-bottom:2px solid var(--ink)}.stage .tpie{width:200px;height:200px}.hit .tpie,.miss .tpie{width:160px;height:160px}.rgrid{grid-template-columns:1fr 1fr}.rprog i{width:9px;height:9px}}
-.rbook.still *{animation:none!important}.kbake{margin-top:auto}
-@media(max-width:820px){.rtop{gap:6px 8px}.rtop h2{font-size:18px}.rprog{gap:2px}.rprog i{width:7px;height:9px;border-width:1px}.rtop b{font-size:13px}.kbake{margin-top:0}}
 </style>
 </head>
 <body>
@@ -1142,89 +1111,39 @@ function dayOverDay(){
   return`<div class="dodbox"><div class="dod head"><span>Compared with yesterday</span><span>Day ${Sim.seasonDay(y.day)}</span><span>Day ${Sim.seasonDay(t.day)}</span><span>Change</span></div>${body}</div>`;
 }
 
-// ---- Recipe book: a test kitchen (build a pie, bake it, see what comes out) above the collection of recipes ----
-// Topping art: one fill each, dark outline, drawn around 0,0.
-const TOP_ART={
-  pepperoni:['#c0392b','M0 -10A10 10 0 1 1 -.01 -10Z'],
-  mushroom:['#d8bd94','M-10 0Q-10 -10 0 -10Q10 -10 10 0Q10 3 4 3V9Q0 11 -4 9V3Q-10 3 -10 0Z'],
-  onion:['#c79ad0','M0 -10A10 10 0 1 1 -.01 -10ZM0 -5A5 5 0 1 0 .01 -5Z'],
-  pickles:['#8fb04a','M0 -9L4 -8L8 -5L9 0L8 5L4 8L0 9L-4 8L-8 5L-9 0L-8 -5L-4 -8Z'],
-  green_peppers:['#3f8a46','M-9 4Q-12 -9 0 -9Q12 -9 9 4L4 4Q6 -4 0 -4Q-6 -4 -4 4Z'],
-  pineapple:['#f7e06a','M-9 -7Q0 -11 9 -7L4 8Q0 6 -4 8Z'],
-  ham:['#e88bb0','M-8 -8H8V8H-8Z']
-};
-const topArt=(id,x,y,a=0,s=1,cls='',st='')=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path class="${cls}" style="${st}" d="${TOP_ART[id][1]}" fill="${TOP_ART[id][0]}" fill-rule="evenodd" stroke="${ICO_O}" stroke-width="2" stroke-linejoin="round"/></g>`;
-const topIco=id=>`<svg viewBox="-13 -13 26 26" aria-hidden="true">${topArt(id,0,0)}</svg>`;
-const PIE_SPOTS=[[100,100],[64,80],[136,84],[92,58],[118,136],[74,128],[100,32],[156,116],[44,106],[146,56],[96,166],[58,48],[140,152],[52,146],[166,84]];
-// The whole pie. fresh = the topping just added, which drops on.
-const pieArt=(tops,fresh)=>`<svg class="tpie" viewBox="0 0 200 200" role="img" aria-label="${tops.length?'Pie with '+tops.map(t=>stockOf(t).name.toLowerCase()).join(', '):'Plain pie'}">
-  <circle class="crust" cx="100" cy="100" r="95" stroke="${ICO_O}" stroke-width="4"/><circle cx="100" cy="100" r="82" fill="#b8432f"/>
-  <path class="cheese" d="M100 22Q122 18 138 32Q160 36 166 58Q182 76 176 98Q182 122 166 140Q158 162 136 168Q118 182 98 176Q74 182 60 166Q38 160 34 138Q18 120 24 98Q18 76 34 60Q40 38 62 34Q78 18 100 22Z"/>
-  ${tops.length?PIE_SPOTS.map(([x,y],i)=>{const id=tops[i%tops.length];return topArt(id,x,y,i*67,1.05,id===fresh?'drop':'',id===fresh?`animation-delay:${i*18}ms`:'');}).join(''):''}</svg>`;
-// One slice for a recipe card; an unknown recipe is only its outline.
-const sliceArt=r=>r?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 28Q50 12 86 28L50 94Z" fill="#efc04f" stroke="${ICO_O}" stroke-width="3" stroke-linejoin="round"/><path d="M9 25Q50 -3 91 25Q92 34 84 34Q50 17 16 34Q8 34 9 25Z" fill="#c98a45" stroke="${ICO_O}" stroke-width="3" stroke-linejoin="round"/>
-  ${r.tops.length?[[35,41,10],[62,39,70],[49,55,140],[51,75,30]].map(([x,y,a],i)=>topArt(r.tops[i%r.tops.length],x,y,a,.82)).join(''):''}</svg>`
-  :`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M9 25Q50 -3 91 25Q92 32 86 34L50 94L14 34Q8 32 9 25Z" fill="#4b6153"/><text x="50" y="54" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="34" fill="#a9b79f">?</text></svg>`;
-const BASE_IDS=STOCK.filter(s=>s.base).map(s=>s.id);
-let nbPick=[],nbFresh=null,nbResult=null,nbBake=null;
-function showNotebook(focus,still){
-  const tops=STOCK.filter(x=>x.top&&Sim.unlocked(run,x.id)),R=nbResult,shown=R?R.tops:nbPick;
-  const known=nbPick.length&&RECIPES.find(r=>run.known.includes(r.id)&&r.tops.length&&Sim.comboKey(r.tops)===Sim.comboKey(nbPick));
-  const short=nbPick.length?[...BASE_IDS,...nbPick].filter(id=>!has(run.inv,id)):[];
-  // The button says why it can't be pressed.
-  const why=!nbPick.length?'Pick 1 to 3 toppings':known?`Already found: ${known.name}`:run.tried.includes(Sim.comboKey(nbPick))?'Already tried':short.length?`Out of ${short.map(id=>stockOf(id).name.toLowerCase()).join(', ')}`
-    :Sim.strands(run,x=>Sim.testRecipe(x,nbPick))?'Leaves too little for a pie':'';
-  const left=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
-  const max=CFG.recipeUp.costs.length,found=run.known.length-1,all=RECIPES.length-1;
-  const upBtn=id=>{const cost=Sim.upCost(run,id);if(cost==null)return'<span class="rmax">Maxed</span>';
-    const stuck=run.cash>=cost&&Sim.strands(run,x=>Sim.upgrade(x,id));
-    return`<button class="btn" data-upg="${id}" aria-label="Upgrade ${recipeOf(id).name}: +${money(CFG.recipeUp.add)} for ${money(cost)}" ${stuck||run.cash<cost?'disabled':''}>+${money(CFG.recipeUp.add)} for ${money(cost)}</button>${stuck?'<small class="neg">Leaves too little for a pie</small>':''}`;};
-  $('card').innerHTML=`<div class="rbook ${still?'still':''}">
-  <div class="rtop"><h2>Recipe book</h2><span class="rprog" role="img" aria-label="${found} of ${all} recipes found">${Array.from({length:all},(_,i)=>`<i class="${i<found?'on':''}"></i>`).join('')}</span><b>${found} of ${all}</b><b class="rcash">Cash ${money(run.cash)}</b></div>
-  <div class="kitchen">
-   <div class="stage ${R?(R.recipe?'hit':'miss'):''}" id="stage">
-    <span class="rays"></span><span class="heat"></span>${pieArt(shown,nbFresh)}
-    <div class="verdict" aria-live="assertive">${R?R.recipe?`<small>New recipe</small><b>${R.recipe.name}</b><span>+${money(R.recipe.bonus)} a slice${run.menu.includes(R.recipe.id)?' · on the menu':''}</span>`:'<b>Not a recipe</b>':''}</div>
-   </div>
-   <div class="kit">
-    ${tops.length?`<div class="khead"><b>Test a combo</b><span>${left?`${left} left to find with these toppings`:'All found with these toppings'}</span></div>
-    <div class="toks">${tops.map(x=>{const on=nbPick.includes(x.id),n=Sim.have(run,x.id);return`<button class="tok ${on?'on':''} ${n?'':'out'}" data-pick="${x.id}" aria-pressed="${on}" ${!on&&nbPick.length>=3?'disabled':''}>${topIco(x.id)}<span>${x.name}</span><b>${n}</b></button>`;}).join('')}</div>
-    <div class="kbase"><span>Each test also uses</span>${BASE_IDS.map(id=>`<span class="${Sim.have(run,id)?'':'u3'}">1 ${stockOf(id).name.toLowerCase()} <b>(${Sim.have(run,id)})</b></span>`).join('')}</div>
-    <button class="go kbake" id="nbTest" ${why?'disabled':''}>${why||'Bake the test pie'}</button>
-    ${run.tried.length?`<div class="ktried"><span>Not recipes</span>${run.tried.map(k=>{const t=k.split('+');return`<span class="kx" title="${t.map(id=>stockOf(id).name).join(' + ')}" role="img" aria-label="${t.map(id=>stockOf(id).name).join(' + ')}">${t.map(topIco).join('')}</span>`;}).join('')}</div>`:''}`
-    :'<div class="khead"><b>Test a combo</b></div><p class="hint">Unlock a topping in the stockroom first.</p>'}
-   </div>
-  </div>
-  <div class="rgrid">${RECIPES.map(r=>{const k=run.known.includes(r.id),n=Sim.level(run,r.id),b=Sim.bonus(run,r.id);
-    return k?`<div class="rcard ${R&&R.recipe===r?'new':''}"><div class="rart" style="background:${SLICE_C[r.id]}66">${sliceArt(r)}${run.menu.includes(r.id)?'<em>On the menu</em>':''}</div><b>${r.name}</b><small>${r.tops.length?r.tops.map(t=>stockOf(t).name).join(' + '):'No toppings'}</small><div class="rlv"><b>${b?`+${money(b)}`:'Base price'}</b><span class="pips" role="img" aria-label="Level ${n} of ${max}">${'●'.repeat(n)}${'○'.repeat(max-n)}</span></div>${upBtn(r.id)}</div>`
-      :`<div class="rcard unk"><div class="rart">${sliceArt(null)}</div><b>+${money(r.bonus)}</b><small>${r.tops.length} topping${r.tops.length>1?'s':''}</small></div>`;}).join('')}</div>
-  <button class="go" id="closeNb" style="background:var(--pale)">Back to the morning</button></div>`;
-  $('overlay').hidden=false;nbFresh=null;
-  if(focus){const f=$('card').querySelector(focus);if(f&&!f.disabled)f.focus({preventScroll:true});}
-  $('card').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(nbBake)return;const id=b.dataset.pick;nbResult=null;
-    if(nbPick.includes(id))nbPick=nbPick.filter(x=>x!==id);else{nbPick=[...nbPick,id];nbFresh=id;}
-    sfx('tap');showNotebook(`[data-pick="${id}"]`);});
-  $('card').querySelectorAll('[data-upg]').forEach(b=>b.onclick=()=>{const id=b.dataset.upg;if(nbBake||Sim.strands(run,x=>Sim.upgrade(x,id))||Sim.upgrade(run,id))return;
-    sfx('coin');save();header();const top=$('overlay').scrollTop;showNotebook(`[data-upg="${id}"]`,true);$('overlay').scrollTop=top;});
-  if($('nbTest'))$('nbTest').onclick=bakeTest;
-  $('closeNb').onclick=()=>{if(nbBake)return;$('overlay').hidden=true;nbPick=[];nbResult=null;renderPrep();};
-}
-// The test itself. The result is decided and saved at once; the screen holds it back while the pie bakes:
-// ticks that speed up, a beat of silence, then the answer. Tapping the pie skips to the answer.
-function bakeTest(){
-  if(nbBake)return;
-  const tops=[...nbPick],r=Sim.testRecipe(run,tops);if(r.err)return;
-  save();
-  const st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  $('card').querySelectorAll('button').forEach(b=>b.disabled=true);$('nbTest').textContent='Baking…';
-  st.classList.remove('hit','miss');st.querySelector('.verdict').textContent='';st.classList.add('baking');st.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
-  const reveal=()=>{nbBake.forEach(clearTimeout);nbBake=null;nbResult={tops,recipe:r.recipe||null};if(r.found)nbPick=[];
-    sfx(r.found?'found':'miss');const top=$('overlay').scrollTop;showNotebook(r.found?'':`[data-pick="${tops[0]}"]`);$('overlay').scrollTop=top;};
-  const ticks=calm?[]:[0,520,1000,1430,1800,2110,2360,2560,2720];
-  nbBake=ticks.map((t,i)=>setTimeout(()=>{sfx([[330+i*45,.05]]);st.style.setProperty('--h',(i+1)/ticks.length);const p=st.querySelector('.tpie');p.classList.remove('beat');void p.getBoundingClientRect();p.classList.add('beat');},t));
-  if(!calm)nbBake.push(setTimeout(()=>st.classList.add('hush'),2880));
-  nbBake.push(setTimeout(reveal,calm?900:3400));
-  st.onclick=reveal;
+// ---- Recipe notebook ----
+let nbPick=[],nbMsg='';
+function showNotebook(){
+  const tops=STOCK.filter(x=>x.top&&Sim.unlocked(run,x.id));
+  const key=nbPick.length?Sim.comboKey(nbPick):'',tried=key&&run.tried.includes(key);
+  const short=nbPick.length?['flour','sauce','cheese',...nbPick].filter(id=>!has(run.inv,id)):[];
+  const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
+  const max=CFG.recipeUp.costs.length;
+  const upRow=id=>{const n=Sim.level(run,id),cost=Sim.upCost(run,id),stuck=cost!=null&&run.cash>=cost&&Sim.strands(run,x=>Sim.upgrade(x,id));
+    return`<div class="recup"><span class="pips" role="img" aria-label="Level ${n} of ${max}">${'●'.repeat(n)}${'○'.repeat(max-n)}</span>${cost==null?'<span class="done">Maxed</span>':`<button class="btn" data-upg="${id}" aria-label="Upgrade ${recipeOf(id).name}: +${money(CFG.recipeUp.add)} for ${money(cost)}" ${stuck||run.cash<cost?'disabled':''}>Upgrade · ${money(cost)}</button>`}</div>${stuck?'<small class="neg">Leaves too little for a pie.</small>':''}`;};
+  const h=`<h2>Recipe book</h2>
+  <p class="nbcount"><b>${run.known.length-1} of ${RECIPES.length-1} found.</b> ${findable?`${findable} more to find with your toppings.`:run.ings.length?'None left to find with your toppings.':'Unlock a topping in the stockroom to start.'}</p>
+  <p>Find recipes by testing topping combos, in any order. A test bakes one test pie: it uses 1 flour, 1 sauce and 1 cheese plus 1 of each chosen topping from the stockroom. A combo that isn't a recipe is remembered and never charged again. A specialty sells for your base price plus its premium, brings a few more visitors and keeps customers happier.</p>
+  <h3 style="margin:10px 0 0">Test a combo <small style="font-weight:400;color:var(--sub)">(pick 1 to 3)</small></h3>
+  <p class="hint">Base in stock: ${['flour','sauce','cheese'].map(id=>`${stockOf(id).name.toLowerCase()} ${Sim.have(run,id)}`).join(' · ')}</p>
+  ${tops.length?`<div class="chips">${tops.map(x=>{const on=nbPick.includes(x.id),n=Sim.have(run,x.id);return`<button class="chip ${on?'on':''}" data-pick="${x.id}" ${!on&&nbPick.length>=3?'disabled':''}>${x.name} <small>(${n})</small></button>`;}).join('')}</div>
+  <div class="testline"><button class="btn" id="nbTest" ${!nbPick.length||tried||short.length?'disabled':''}>Test ${nbPick.length?nbPick.map(id=>stockOf(id).name).join(' + '):'combo'}</button><span class="testmsg">${nbMsg||(tried?'Already tried: not a recipe.':short.length?`Need ${short.map(id=>stockOf(id).name.toLowerCase()).join(', ')} in stock.`:'')}</span></div>`
+  :'<p class="hint">Unlock a topping in the stockroom first.</p>'}
+  ${run.tried.length?`<div class="tried">Not recipes: ${run.tried.map(k=>k.split('+').map(id=>stockOf(id).name).join(' + ')).join(' · ')}</div>`:''}
+  <h3 style="margin:14px 0 0;display:flex;justify-content:space-between"><span>Recipes</span><span>Cash ${money(run.cash)}</span></h3>
+  <p class="hint" style="margin:4px 0 8px">Each upgrade adds ${money(CFG.recipeUp.add)} to that recipe's price, up to ${max} times. Buy chance goes by your base price, so upgrades don't lower it.</p>
+  <div class="recipes">${RECIPES.map(r=>{const k=run.known.includes(r.id);
+    return k?`<div class="rec known"><b>${r.name}${Sim.bonus(run,r.id)?` · +${money(Sim.bonus(run,r.id))}`:''}</b><small>${r.tops.length?r.tops.map(t=>stockOf(t).name).join(' + '):'Dough, sauce, cheese'}${run.menu.includes(r.id)?' · on the menu':''}</small>${upRow(r.id)}</div>`
+      :`<div class="rec"><b>Unknown · +${money(r.bonus)}</b><small>${r.tops.length} topping${r.tops.length>1?'s':''}</small></div>`;}).join('')}</div>
+  <button class="go" id="closeNb" style="background:var(--pale);margin-top:10px">Back to the morning</button>`;
+  $('card').innerHTML=h;$('overlay').hidden=false;
+  $('card').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;nbPick=nbPick.includes(id)?nbPick.filter(x=>x!==id):[...nbPick,id];nbMsg='';showNotebook();});
+  $('card').querySelectorAll('[data-upg]').forEach(b=>b.onclick=()=>{const id=b.dataset.upg;if(Sim.strands(run,x=>Sim.upgrade(x,id))||Sim.upgrade(run,id))return;
+    sfx('coin');save();header();const top=$('overlay').scrollTop;showNotebook();$('overlay').scrollTop=top;const again=$('card').querySelector(`[data-upg="${id}"]`);if(again)again.focus({preventScroll:true});});
+  if($('nbTest'))$('nbTest').onclick=()=>{const r=Sim.strands(run,x=>Sim.testRecipe(x,nbPick))?{err:'That would use your last pie, and you can\'t afford another.'}:Sim.testRecipe(run,nbPick);
+    if(r.err)nbMsg=r.err;else if(r.found){nbMsg=`Found: ${r.recipe.name} (+${money(r.recipe.bonus)}).${run.menu.includes(r.recipe.id)?' Added to the menu.':''}`;sfx('coin');nbPick=[];}else nbMsg='Not a recipe. The test pie used 1 flour, sauce and cheese plus the toppings.';
+    save();showNotebook();};
+  $('closeNb').onclick=()=>{$('overlay').hidden=true;nbPick=[];nbMsg='';renderPrep();};
 }
 
 // ---- Open ----
@@ -1722,7 +1641,7 @@ function loop(now){
 let ac=null;
 function sfx(kind){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
-  const notes=Array.isArray(kind)?kind:{found:[[523,.09],[659,.09],[784,.09],[1046,.3]],miss:[[196,.14],[147,.26]],coin:[[880,.05],[1320,.08]],bad:[[220,.1]],ding:[[1046,.12]],tap:[[520,.04]]}[kind]||[];
+  const notes={coin:[[880,.05],[1320,.08]],bad:[[220,.1]],ding:[[1046,.12]],tap:[[520,.04]]}[kind]||[];
   let at=ac.currentTime;
   for(const [f,d] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.03,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d);at+=d;}
 }
