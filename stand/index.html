@@ -349,14 +349,11 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .recrow .btn.hot{background:#f0d27a;border-color:var(--ink)}
 
 .wview{position:relative}
-/* Morning board: over the greyed-out scene on a wide screen, under it on a narrow one. */
+/* Night cards: over the scene on a wide screen, under it on a narrow one. */
 .mbc{background:#f4efd8;border:2px solid #354d37;box-shadow:3px 3px 0 #34483865;padding:8px 10px;font-size:12px}
 .mbc h3{margin:0 0 6px;font-size:13px}
 .mbs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mbs div{background:var(--colA);padding:4px 7px}.mbs small{display:block;font-size:11px;color:var(--sub);white-space:nowrap}.mbs b{font-size:16px}
-.mbs+h3{margin-top:9px}.mbtags{display:flex;flex-wrap:wrap;gap:3px}.mbtags span{background:var(--colA);padding:2px 6px;font-size:11px;font-weight:700}
-.mbu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:1px 0;line-height:1.2;border-top:1px dotted var(--line)}
-.mbu small{display:block;font-size:11px;line-height:1.2;color:var(--sub)}.mbu .btn{font-size:12px;padding:4px 8px;min-height:28px;min-width:72px}.mbu .btn.can{background:#e8b53a}
-.world.testing .mboard{visibility:hidden}.world.testing canvas{cursor:pointer}
+.world.testing canvas{cursor:pointer}
 .banner.result{font-size:20px;padding:10px 18px}.banner.result small{display:block;font-size:13px;font-weight:400;margin-top:2px}
 .banner.result .face{width:27px;height:27px;vertical-align:-6px;margin-right:9px}
 .prep[inert]{opacity:.55}
@@ -364,8 +361,8 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .rec.fresh{outline:3px solid #e8b53a;outline-offset:-1px}.rec .slice{margin-right:5px}
 @media(min-width:1100px){.mbc{position:absolute;top:12px}#mbDay{left:12px;width:212px}#mbEquip{right:12px;width:304px;max-height:calc(100% - 74px);overflow:auto}}
 @media(max-width:1000px){.prep{grid-template-columns:1fr}}
-@media(max-width:1099px){.world.testing .mboard{display:none}.mboard{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}.mbc{border:0;box-shadow:none;padding:10px 20px}.mbc+.mbc{border-left:1px solid #bbb69b}#mbDay[hidden]+.mbc,.mbc:has(+.mbc[hidden]){grid-column:1/-1;border-left:0}}
-/* One look everywhere, set by the morning board: outlined paper cards, plain titles, and yellow for anything you can pay for now. */
+@media(max-width:1099px){.mboard{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}.mbc{border:0;box-shadow:none;padding:10px 20px}.mbc+.mbc{border-left:1px solid #bbb69b}#mbDay[hidden]+.mbc,.mbc:has(+.mbc[hidden]){grid-column:1/-1;border-left:0}}
+/* One look everywhere, outlined paper cards, plain titles, and yellow for anything you can pay for now. */
 .stepbox,.svc,.daybar,.live .strip>.cust{background:#f4efd8;border:2px solid #354d37;box-shadow:3px 3px 0 #34483865}
 .stepbox{padding:10px 14px 12px}.stepbox>h3{margin:0 0 8px;padding:0;background:none;border:0}
 .card{background:#f4efd8;border:2px solid #354d37;box-shadow:5px 5px 0 #172c26}
@@ -381,7 +378,15 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .mbc .wx{font-size:16px;font-weight:700}.mbc .wxfx{margin-top:5px;gap:4px}.mbc .wxfx div{padding:4px 7px}.mbc .ev{margin-top:6px;padding-top:6px}.mbc .ev p{font-size:12px;margin:2px 0 0;line-height:1.25}
 .pieimg{width:42px;height:42px;image-rendering:pixelated;flex:none}.rec{display:grid;grid-template-columns:42px minmax(0,1fr);gap:2px 10px;align-items:center}.rec>.recup,.rec>small{grid-column:1/-1}
 @media(max-width:820px){.strip .svc,.live .strip>.cust{background:none;border:0;box-shadow:none}}
-@media(max-width:620px){.mbu .btn{min-height:40px}.mboard{grid-template-columns:1fr}.mbc+.mbc{border-left:0;border-top:1px solid #bbb69b}.mbs{grid-template-columns:repeat(4,auto)}.mbs small{white-space:normal}.banner.result{font-size:16px;width:92%}}
+@media(max-width:620px){.mboard{grid-template-columns:1fr}.mbc+.mbc{border-left:0;border-top:1px solid #bbb69b}.mbs{grid-template-columns:repeat(4,auto)}.mbs small{white-space:normal}.banner.result{font-size:16px;width:92%}}
+.scbtns{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}.scbtns .openscene{position:static}
+.upopen{font:700 14px var(--mono);padding:8px 14px;min-height:40px;background:var(--pale);color:var(--ink);border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+.uphead,.uprow{display:grid;grid-template-columns:minmax(0,1fr) 168px 92px;gap:12px;align-items:center}
+.uphead{font-size:11px;font-weight:700;color:var(--sub);border-bottom:1px solid var(--line);padding:6px 0 4px}.uphead span:nth-child(2){padding-left:10px}.uphead span:last-child{text-align:right;white-space:nowrap;color:var(--ink)}
+.uprow{border-bottom:1px dotted var(--line);align-items:stretch}.uprow>span{padding:7px 0}.uprow b{font-size:14px}.uprow small{display:block;font-size:11px;color:var(--sub)}
+.uprow .upstat{background:var(--colA);padding:7px 10px}.uprow .upstat b{font-size:16px}
+.uprow .btn{align-self:center;background:var(--pale);border:1px solid #849076;border-bottom-color:var(--ink);box-shadow:0 1px 0 #7d896e;font-size:12px;min-height:32px;padding:6px 8px}
+@media(max-width:620px){.uphead,.uprow{grid-template-columns:minmax(0,1fr) 104px 72px;gap:8px}.uprow .btn{min-height:40px}.uprow .upstat{padding:7px 6px}.uphead span:nth-child(2){padding-left:6px}}
 </style>
 </head>
 <body>
@@ -401,7 +406,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
     <div class="stat"><dt>SLICES SOLD</dt><dd id="sold">0</dd></div>
    </dl>
   </header>
-  <div class="world"><div class="wview"><canvas id="scene" width="640" height="200"></canvas><button class="openscene" id="openScene" hidden>Open the stand →</button><div class="banner" id="banner" role="status" hidden></div></div><div class="mboard" id="mboard" hidden><section class="mbc" id="mbDay" aria-label="The day in numbers"></section><section class="mbc" id="mbEquip" aria-label="Upgrades, or what comes next"></section></div></div>
+  <div class="world"><div class="wview"><canvas id="scene" width="640" height="200"></canvas><div class="scbtns"><button class="upopen" id="upOpen" hidden>Upgrades</button><button class="openscene" id="openScene" hidden>Open the stand →</button></div><div class="banner" id="banner" role="status" hidden></div></div><div class="mboard" id="mboard" hidden><section class="mbc" id="mbDay" aria-label="The day in numbers"></section><section class="mbc" id="mbEquip" aria-label="Upgrades, or what comes next"></section></div></div>
 
   <div class="panel prep" id="prepPanel">
    <section class="col">
@@ -918,7 +923,7 @@ const Sim={
     for(const id of run.known)if(id!=='plain'&&!run.menu.includes(id)&&run.menu.length<this.slots(run)){run.menu.push(id);if(run.mix[id]==null)run.mix[id]=1;}
     const redeemed=run.today&&run.today.redeemed?run.today.redeemed.cash:0;
     run.history.push({day:run.day,net:res.revenue+res.popRevenue+res.tips+redeemed-(run.spent||0),sold:res.c.bought,pops:res.c.pops,rep:run.rep,
-      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0),tossed:res.tossed,clean:run.clean,cash:run.cash,sales:res.revenue+res.popRevenue+res.tips+redeemed,
+      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0),tossed:res.tossed,pies:res.pies,bad:STOCK.reduce((n,x)=>n+(x.cold&&spoiled[x.id]||0),0),clean:run.clean,cash:run.cash,sales:res.revenue+res.popRevenue+res.tips+redeemed,
       reactions:{delighted:res.c.delighted,satisfied:res.c.satisfied,neutral:res.c.neutral,passed:res.c.passed,disgusted:res.c.disgusted,gaveup:res.c.gaveup,busy:res.c.busy}});
     run.spent=0;run.day++;
     if(this.seasonDay(run.day)===1)run.seasonEnd=this.season(run.day-1); // the summary to show; kept in the save until it's been seen
@@ -1082,31 +1087,29 @@ function renderPrep(){
    <div class="factors" id="fold-chance" ${folds.chance?'hidden':''}><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${Sim.factors(run,fc).filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}`;
   if(changed){const br=$('buyersTop');br.classList.remove('bump');void br.offsetWidth;br.classList.add('bump');}
-  renderBoard();
+  $('mboard').hidden=true;$('upOpen').hidden=!shopList().length;
   const ready=pies>0;
   $('open').disabled=!ready;$('openScene').hidden=!ready;$('scene').closest('.world').classList.remove('canopen');
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
   header();
 }
-// The morning board on the scene: yesterday in four numbers, what the stand owns, and every upgrade on sale, bought right there.
-// A storage upgrade goes on sale once the one before it is owned, and only the best one owned is listed.
+// Every upgrade on sale. A storage upgrade goes on sale once the one before it is owned.
 const shopList=()=>EQUIPMENT.filter(u=>!run.ups.includes(u.id)&&!(u.needs&&!run.ups.includes(u.needs))).sort((a,b)=>a.cost-b.cost);
 const buyUp=(r,u)=>{r.cash-=u.cost;r.ups.push(u.id);};
-const canGet=u=>run.cash>=u.cost&&!Sim.strands(run,r=>buyUp(r,u));
 const bs=(l,v,c,x)=>`<div><small>${l}</small><b class="${c||''}">${v}</b>${x||''}</div>`;
 const signed=v=>(v<0?'−':'+')+money(Math.abs(v)),happyPct=d=>d&&d.sold?Math.round(d.happy/d.sold*100):null;
 // A small arrow for a change. dir -1: lower is better.
 const chg=(now,was,m,dir=1)=>{if(now==null||was==null)return'';const d=now-was;return Math.abs(d)<0.5?'':`<small class="vs ${d*dir>0?'pos':'neg'}">${d>0?'▲':'▼'}${m?money(Math.abs(d)):Math.round(Math.abs(d))}</small>`;};
-// One day in four numbers. The night and the next morning show the same card; the night adds the change (was).
+// One day in four numbers. The night adds the change since the day before (was).
 const dayStats=(title,y,was)=>`<h3>${title}</h3><div class="mbs">${bs('Buyers',y.sold,'',was&&chg(y.sold,was.sold))}${bs('Happy buyers',y.sold?happyPct(y)+'%':'–','',was&&chg(happyPct(y),happyPct(was)))}${bs('Slices left',y.tossed??'–','',was&&chg(y.tossed,was.tossed,false,-1))}${bs('Net',signed(y.net),y.net<0?'neg':'pos')}</div>`;
-function renderBoard(){
-  const y=run.history[run.history.length-1];
-  const own=EQUIPMENT.filter(u=>run.ups.includes(u.id)&&!(u.store&&EQUIPMENT.some(v=>v.needs===u.id&&run.ups.includes(v.id)))),sale=shopList();
-  $('mboard').hidden=false;$('mbDay').hidden=!y&&!own.length;$('mbEquip').hidden=!sale.length;
-  $('mbDay').innerHTML=(y?dayStats('Yesterday',y):'')+
-    (own.length?`<h3>Equipment</h3><div class="mbtags">${own.map(u=>`<span>${u.name}</span>`).join('')}</div>`:'');
-  $('mbEquip').innerHTML=`<h3>Upgrades</h3>${sale.map(u=>{const p=money(u.cost).replace('.00','');
-    return`<div class="mbu"><span><b>${u.name}</b><small>${u.desc}</small></span><button class="btn ${canGet(u)?'can':''}" data-up="${u.id}" aria-label="Buy ${u.name} for ${p}" ${run.cash<u.cost?'disabled':''}>Buy ${p}</button></div>`;}).join('')}`;
+// Upgrades, in the same window as the recipe book. Each row carries the one number that upgrade would change.
+function showUpgrades(){
+  const y=run.history[run.history.length-1]||{},rx=y.reactions||{},room=['Room per ingredient',Sim.cap(run,'flour')];
+  const STAT={sign:['Visitors yesterday',y.visitors],bench:['Line was full',rx.busy],fridge:['Cheese, toppings went bad',y.bad],oven2:['Gave up waiting',rx.gaveup],
+    board:['Specialties on menu',`${Sim.menu(run).length} of ${Sim.slots(run)}`],prep:['Pies you baked',y.pies],shelf:room,rack:room,storeroom:room};
+  $('card').innerHTML=`<h2>Upgrades</h2><div class="uphead"><span>Upgrade</span><span>Right now</span><span>Cash ${money(run.cash)}</span></div>${shopList().map(u=>{const p=money(u.cost).replace('.00',''),[l,v]=STAT[u.id];
+    return`<div class="uprow"><span><b>${u.name}</b><small>${u.desc}</small></span><span class="upstat"><b>${v??'–'}</b><small>${l}</small></span><button class="btn" data-up="${u.id}" aria-label="Buy ${u.name} for ${p}" ${run.cash<u.cost?'disabled':''}>Buy ${p}</button></div>`;}).join('')}<button class="go plain" id="closeUp">Back to the morning</button>`;
+  $('overlay').hidden=false;$('closeUp').onclick=()=>{$('overlay').hidden=true;$('upOpen').focus({preventScroll:true});};
 }
 // Do something that spends cash, stock or an action, unless it would leave no way to bake a pie (and so end the game).
 function spend(act){
@@ -1124,7 +1127,7 @@ document.addEventListener('click',e=>{
   if(b.id==='notebook'||b.closest('#notebook'))showNotebook();
   if(b.dataset.unlock){if(!spend(r=>Sim.unlockIng(r,b.dataset.unlock))){sfx('coin');save();renderPrep();}}
   if(b.dataset.up){const u=EQUIPMENT.find(x=>x.id===b.dataset.up);if(!u||run.cash<u.cost||run.ups.includes(u.id))return;
-    if(!spend(r=>buyUp(r,u))){sfx('coin');save();renderPrep();}}
+    if(!spend(r=>buyUp(r,u))){sfx('coin');save();renderPrep();if(shopList().length){showUpgrades();$('closeUp').focus({preventScroll:true});}else $('overlay').hidden=true;}}
   if(b.dataset.price){run.price=clamp(run.price+ +b.dataset.price,CFG.priceMin,CFG.priceMax);save();renderPrep();}
   if(b.dataset.move){Sim.moveMix(run,b.dataset.move,+b.dataset.d);save();renderPrep();}
   if(b.dataset.mix){run.mix[b.dataset.mix]=clamp((run.mix[b.dataset.mix]||0)+ +b.dataset.d,0,4);save();renderPrep();}
@@ -1202,7 +1205,7 @@ function startTest(tops,r){
   $('overlay').hidden=true;$('prepPanel').inert=true;$('scene').closest('.world').classList.add('testing');
   window.scrollTo(0,0);
   $('banner').className='banner';$('banner').textContent=tops.map(id=>stockOf(id).name).join(' + ');$('banner').hidden=false;
-  $('openScene').textContent='Skip';$('openScene').hidden=false;sfx('tap');
+  $('upOpen').hidden=true;$('openScene').textContent='Skip';$('openScene').hidden=false;sfx('tap');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)test.t=TEST.show;
 }
 function stepTest(dt){
@@ -1231,11 +1234,12 @@ function endTest(){test=null;$('prepPanel').inert=false;$('scene').closest('.wor
 // ---- Open ----
 let paused=false;
 const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left'};
+$('upOpen').onclick=showUpgrades;
 // Clicking the scene moves a recipe test or the night along. In the morning it does nothing: only the button opens the stand.
 $('scene').addEventListener('click',()=>{if(test)testClick();else if(phase==='closed'&&!$('nightPanel').hidden)$('next').click();});
 $('openScene').onclick=()=>{if(test)testClick();else if(phase==='closed'&&!$('nightPanel').hidden)$('next').click();else if(phase==='prep'&&!$('open').disabled)$('open').click();};
 $('open').onclick=()=>{
-  fadeScene();  $('openScene').hidden=true;$('scene').closest('.world').classList.remove('canopen');
+  fadeScene();$('openScene').hidden=$('upOpen').hidden=true;$('scene').closest('.world').classList.remove('canopen');
   const vis=Sim.visitors(run,Sim.forecast(run));
   res=Sim.startDay(run);res.auto=!!run.autoRun&&run.ups.includes('prep');res.range=[lo(vis),hi(vis)];
   phase='open';paused=false;sprites=[];lineSig='';
@@ -1477,7 +1481,7 @@ function showNight(left,right,cols,label,next){
   $('prepPanel').hidden=$('livePanel').hidden=true;$('nightPanel').hidden=false;setOpenLayout(false);
   $('mboard').hidden=$('mbDay').hidden=$('mbEquip').hidden=false;$('mbDay').innerHTML=left;$('mbEquip').innerHTML=right;
   $('nightPanel').innerHTML=cols.map(c=>`<section class="col">${c.map(([t,h])=>`<div class="stepbox"><h3>${t}</h3>${h}</div>`).join('')}</section>`).join('')+`<div class="openbar"><div></div><button class="go" id="next">${label}</button></div>`;
-  $('next').onclick=next;$('openScene').textContent=label;$('openScene').hidden=false;$('scene').closest('.world').classList.add('canopen');
+  $('next').onclick=next;$('upOpen').hidden=true;$('openScene').textContent=label;$('openScene').hidden=false;$('scene').closest('.world').classList.add('canopen');
   window.scrollTo(0,0);
 }
 // From the night to the next morning, by way of the season summary or bankruptcy if either is due.
@@ -1660,9 +1664,7 @@ function draw(now){
    :{sky:'#abcab6',far:'#94b291',trees:'#648d65',field:'#a1b875',road:'#737d68',line:'#d5d9b5',pole:'#4e694d',wall:'#e9d7a0',window:'#6f936f',front:'#c69d61',roof:'#45694d',cloud:'#e2e8c7'};
   if(!dark&&(wet||wx==='cloudy'||wx==='cold'))p={...p,sky:wet?'#8d9c9a':wx==='cold'?'#c3d0d0':'#a9b7ae',cloud:wet?'#6f7d7b':'#d0d6c9',field:wx==='cold'?'#b9c2a4':p.field};
   if(!dark&&!dusk&&wx==='hot')p={...p,sky:'#c9d6a6',field:'#b6b86f'};
-  // In the morning the scene is greyed out, except what the stand owns. During a recipe test the stand itself is in colour.
-  let gz=phase==='prep';const inColour=f=>{const g=gz;gz=false;f();gz=g;};
-  const r=(a,b,w,h,c)=>{x.fillStyle=gz?greyOf(c):c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+  const r=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
   const txt=(s,a,b,sc,col)=>{for(let k=0;k<s.length;k++){const g=glyphs[s[k]];if(!g)continue;g.forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='1')r(a+(k*6+i)*sc,b+j*sc,sc,sc,col)}));}};
   x.save();
   // Move in on the stand's window for a recipe test, and stay there for the result.
@@ -1679,24 +1681,23 @@ function draw(now){
   r(0,151,640,44,p.field);r(0,195,640,30,p.road);r(0,192,640,3,p.line);for(let i=0;i<9;i++)r(i*84+12,213,28,2,p.line);
   r(95,58,4,131,p.pole);r(82,67,30,4,p.pole);r(459,72,4,117,p.pole);r(447,79,28,3,p.pole);
   const own=id=>run.ups.includes(id);
-  if(own('storeroom'))inColour(()=>{r(170,122,32,64,'#7d5f42');r(168,116,34,7,'#5b4634');r(176,142,18,44,'#5b4634');r(178,144,14,42,'#946f4c');r(188,164,2,3,'#e8d089');});
-  if(test)gz=false;
+  if(own('storeroom')){r(170,122,32,64,'#7d5f42');r(168,116,34,7,'#5b4634');r(176,142,18,44,'#5b4634');r(178,144,14,42,'#946f4c');r(188,164,2,3,'#e8d089');}
   // Stand
   r(200,78,212,108,p.roof);r(205,86,202,96,p.wall);
   r(230,50,150,29,'#3c503c');r(233,53,144,23,'#eee1b1');txt('PIZZA',276,57,2,'#9c4630');
   r(197,79,218,10,'#344c37');for(let i=0;i<12;i++)r(199+i*18,80,18,7,i%2?'#e0cb92':'#a74731');
   
   r(217,101,178,50,p.roof);r(221,104,170,45,p.window);r(225,120,162,3,p.roof);
-  if(own('shelf'))inColour(()=>{for(const [a,c] of [[302,'#a3432d'],[309,'#e8d089'],...(own('rack')?[[318,'#5f8a4a'],[325,'#a3432d'],[334,'#e8d089']]:[])]){r(a,113,5,7,c);r(a,112,5,1,'#f0ead2');}});
-  if(own('prep'))inColour(()=>{r(257,143,18,3,'#b07a45');r(258,146,2,4,'#7d5a35');r(272,146,2,4,'#7d5a35');r(260,139,6,4,'#f3e6c0');r(268,141,6,2,'#d9a066');});
+  if(own('shelf')){for(const [a,c] of [[302,'#a3432d'],[309,'#e8d089'],...(own('rack')?[[318,'#5f8a4a'],[325,'#a3432d'],[334,'#e8d089']]:[])]){r(a,113,5,7,c);r(a,112,5,1,'#f0ead2');}}
+  if(own('prep')){r(257,143,18,3,'#b07a45');r(258,146,2,4,'#7d5a35');r(272,146,2,4,'#7d5a35');r(260,139,6,4,'#f3e6c0');r(268,141,6,2,'#d9a066');}
   // The cook: watches the oven during a test, arms up for a new recipe.
   {const won=test&&test.shown&&test.r.found,by=won?-Math.abs(Math.round(Math.sin(now/130)*3)):0;
    r(280,124+by,12,12,'#d3a174');r(279,121+by,14,5,'#a3432d');r(276,137+by,21,14-by,'#ece0b7');
    if(won){r(273,127+by,4,13,'#ece0b7');r(273,123+by,4,4,'#d3a174');r(296,127+by,4,13,'#ece0b7');r(296,123+by,4,4,'#d3a174');}}
   r(349,124,33,24,'#c6c8ab');r(352,127,21,17,p.roof);r(354,129,17,13,'#65806d');
-  if(own('oven2'))inColour(()=>{r(349,104,33,18,'#c6c8ab');r(352,107,21,12,p.roof);r(354,109,17,8,'#65806d');});
-  if(own('fridge'))inColour(()=>{r(232,126,22,22,'#dfe3dc');r(234,128,18,1,'#9aa39a');r(250,132,2,6,'#9aa39a');});
-  if(own('board'))inColour(()=>{r(226,106,30,14,'#2f3b33');r(229,109,22,1,'#e9e0c0');r(229,112,18,1,'#e9e0c0');r(229,115,20,1,'#e9e0c0');});
+  if(own('oven2')){r(349,104,33,18,'#c6c8ab');r(352,107,21,12,p.roof);r(354,109,17,8,'#65806d');}
+  if(own('fridge')){r(232,126,22,22,'#dfe3dc');r(234,128,18,1,'#9aa39a');r(250,132,2,6,'#9aa39a');}
+  if(own('board')){r(226,106,30,14,'#2f3b33');r(229,109,22,1,'#e9e0c0');r(229,112,18,1,'#e9e0c0');r(229,115,20,1,'#e9e0c0');}
   const stock=phase==='open'&&res?Object.values(res.counter).reduce((a,C)=>a+C.n,0):0;
   if(phase==='open'&&res)res.ovens.forEach((o,i)=>{if(o){const g=Math.floor(now/250)%2?'#f09a45':'#d9772f';const y=i?109:129;r(354,y,17,i?8:13,g);r(357,y+(i?4:7),11,3,'#b9793a');r(358,y+(i?3:6),9,1,SLICE_C[o.id]||'#ecc055');
     // Steam, thicker as the pie gets close to done. It holds still while paused.
@@ -1705,10 +1706,10 @@ function draw(now){
     for(let i=0;i<n;i++){r(301+i*4,144,3,3,SLICE_C[all[Math.floor(i*all.length/n)]]||'#ecc567');r(301+i*4,143,3,1,'#b98244');}}
   r(215,150,182,6,p.roof);r(213,156,186,25,p.front);r(218,178,176,1,p.roof);
   for(const gx of [223,249,278,306,335,365,389])r(gx,157,1,20,'#ac8755');
-  if(own('bench'))inColour(()=>{r(440,170,40,4,'#8d6a43');r(443,174,3,16,'#6b4f33');r(474,174,3,16,'#6b4f33');r(446,165,10,5,'#ecc567');});
+  if(own('bench')){r(440,170,40,4,'#8d6a43');r(443,174,3,16,'#6b4f33');r(474,174,3,16,'#6b4f33');r(446,165,10,5,'#ecc567');}
   const open=phase==='open';r(349,164,42,11,open?'#3d6a40':'#a04530');txt(open?'OPEN':'CLOSED',open?358:352,166,1,'#f0e2ad');
-  if(own('sign'))inColour(()=>{r(140,160,3,30,'#6b4f33');r(156,160,3,30,'#6b4f33');r(132,150,36,20,'#eee1b1');r(132,150,36,2,'#3c503c');txt('PIZZA',136,156,1,'#9c4630');});
-  if(test){drawTest(r,T,now);gz=true;}
+  if(own('sign')){r(140,160,3,30,'#6b4f33');r(156,160,3,30,'#6b4f33');r(132,150,36,20,'#eee1b1');r(132,150,36,2,'#3c503c');txt('PIZZA',136,156,1,'#9c4630');}
+  if(test)drawTest(r,T,now);
   r(428,164,17,25,'#526e54');r(425,161,23,4,'#718769');
   x.restore();
   // Visitors.
@@ -1722,7 +1723,7 @@ function draw(now){
   }
   if(wet&&!dark){x.fillStyle='#d7e2e888';for(const d of drops){const y=(d.y+now/4*d.s/3)%200;x.fillRect(d.x,y,1,d.s+2);}}
 }
-// Between phases the old scene fades into the new one, so opening brings the colour in and closing brings the night.
+// Between phases the old scene fades into the new one, so closing brings the night in gently.
 let fade=null;
 function fadeScene(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=document.createElement('canvas');cv.width=640;cv.height=200;cv.getContext('2d').drawImage($('scene'),0,0);fade={cv,t:1};}
 function drawFade(dt){if(!fade)return;fade.t-=dt/0.9;if(fade.t<=0){fade=null;return;}const x=$('scene').getContext('2d');x.globalAlpha=fade.t;x.drawImage(fade.cv,0,0);x.globalAlpha=1;}
