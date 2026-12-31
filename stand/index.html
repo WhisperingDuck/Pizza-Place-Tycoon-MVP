@@ -511,19 +511,19 @@ const CFG={
 };
 // Packs you buy in the stockroom. fresh = days a pack stays usable. unlock = one-time cost to add a topping (cheaper toppings cost less).
 const STOCK=[
-  {id:'flour',name:'Flour',pack:4,cost:400,fresh:10,base:true},
-  {id:'sauce',name:'Sauce',pack:4,cost:400,fresh:6,base:true},
-  {id:'cheese',name:'Cheese',pack:4,cost:800,fresh:4,base:true,cold:true},
+  {id:'flour',name:'Flour',pack:4,cost:600,fresh:10,base:true},
+  {id:'sauce',name:'Sauce',pack:4,cost:600,fresh:6,base:true},
+  {id:'cheese',name:'Cheese',pack:4,cost:1200,fresh:4,base:true,cold:true},
   {id:'pop',name:'Pop',pack:12,cost:600,fresh:999,drink:true}, // doesn't go bad
   {id:'napkins',name:'Napkins',pack:40,cost:600,fresh:999,supply:true},
   {id:'plates',name:'Plates',pack:40,cost:500,fresh:999,supply:true},
-  {id:'pepperoni',name:'Pepperoni',pack:2,cost:600,fresh:3,top:true,cold:true,unlock:900},
-  {id:'mushroom',name:'Mushroom',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:700},
-  {id:'onion',name:'Onion',pack:2,cost:300,fresh:3,top:true,cold:true,unlock:400},
-  {id:'pickles',name:'Pickles',pack:2,cost:400,fresh:3,top:true,cold:true,unlock:500},
-  {id:'green_peppers',name:'Green Peppers',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:700},
-  {id:'pineapple',name:'Pineapple',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:800},
-  {id:'ham',name:'Ham',pack:2,cost:700,fresh:3,top:true,cold:true,unlock:1000}
+  {id:'pepperoni',name:'Pepperoni',pack:2,cost:800,fresh:3,top:true,cold:true,unlock:900},
+  {id:'mushroom',name:'Mushroom',pack:2,cost:650,fresh:3,top:true,cold:true,unlock:700},
+  {id:'onion',name:'Onion',pack:2,cost:400,fresh:3,top:true,cold:true,unlock:400},
+  {id:'pickles',name:'Pickles',pack:2,cost:500,fresh:3,top:true,cold:true,unlock:500},
+  {id:'green_peppers',name:'Green Peppers',pack:2,cost:650,fresh:3,top:true,cold:true,unlock:700},
+  {id:'pineapple',name:'Pineapple',pack:2,cost:650,fresh:3,top:true,cold:true,unlock:800},
+  {id:'ham',name:'Ham',pack:2,cost:900,fresh:3,top:true,cold:true,unlock:1000}
 ];
 // Found by testing topping combos in the recipe book, in any order. bonus = premium on top of the base price.
 const RECIPES=[
