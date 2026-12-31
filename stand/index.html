@@ -385,7 +385,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .openbar{border-top:0;padding-top:0}
 .openscene{border-radius:3px;border:1px solid #5b4317;box-shadow:0 2px 8px #14231c66;background:#efbd43;font-size:22px;padding:6px 16px}.openscene:hover{background:#f6cf66}
 .banner{border:1px solid #5b4317;box-shadow:0 2px 8px #14231c66;border-radius:3px;background:#fff8e3;font-size:22px;line-height:1.05}
-.stepbox .receipt{font-size:18px}.stepbox .receipt div>:last-child{min-width:7em}.stepbox .receipt .tot{font-size:20px}.stepbox .faces+*{margin-top:8px}.stepbox .receipt+.dodbox{margin-top:10px}
+.stepbox .receipt{font-size:18px}.stepbox .receipt div>:last-child{min-width:126px}.stepbox .receipt .tot{font-size:20px}.stepbox .faces+*{margin-top:8px}.stepbox .receipt+.dodbox{margin-top:10px}
 .mrow select,.chip{border:1px solid #a9a37f;border-radius:3px;background:#fffaf0;font-weight:400}.chip.on{background:#3f5a43;border-color:#263b2e}
 .unlock b,.srow .nm,.check b{font-size:20px;line-height:1.05}.pips{font-size:14px}
 .fb{border-color:#5f6d58}
@@ -402,6 +402,8 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .mbu b{font-size:20px}.mbu small{font-size:16px;color:var(--sub);margin:1px 0 6px;flex:1}.mbu .btn{align-self:stretch;min-height:28px;font-size:19px;padding:2px}
 .mbc .wx{font-size:24px}.mbc .wxfx{margin-top:5px;gap:14px}.mbc .wxfx div{background:none;padding:0;border-top:1px solid #cdc39c}.mbc .ev{margin-top:8px;padding-top:0;border-top:0}.mbc .ev p{font-size:17px;margin:1px 0 0}
 .world.testing .mboard{display:none}
+/* Night tally: three panels side by side when there's room. */
+@media(min-width:1001px){.prep.three{grid-template-columns:1.1fr 1fr 1fr}}.three .whyr div{flex-direction:column;gap:0}.three .why{margin:4px 0 0}.three .receipt .vs{display:inline;margin-right:4px}
 /* Day screen */
 .mast.opening .daybox{border-left:0;padding-left:0}.cust .log li .lx{white-space:nowrap}
 .pie{border-width:1px}.tray,.pie,.ovr{background:#efe8cb}.lrow{border-width:1px;background:#efe8cb}.lrow.empty{border:1px solid var(--rule);background:none}
@@ -1174,16 +1176,6 @@ function freshCell(groups,byDay,when,cap,have){
   const label=!groups.length?'':groups.length===1&&have>1?`All ${verb} bad ${w0}`:`${n0} ${verb} bad ${w0}`;
   return`<span class="stkt" title="${tip}"><span class="fbs">${slots.join('')}</span><b>${have}<small>/${cap}</small></b></span>${label?`<span class="fl">${label}</span>`:''}`;
 }
-// Day over day: today against yesterday, from run.history.
-function dayOverDay(){
-  const h=run.history,t=h[h.length-1],y=h[h.length-2];if(!t)return'';
-  const rows=[['Visitors','visitors',1],['Buyers','sold',1],['Pops sold','pops',1],['Sales','revenue',1,true],['Net','net',1,true],['Happy buyers','happy',1],['Lost customers','lost',-1],['Reputation','rep',1],['Cleanliness','clean',1]];
-  const f=(v,m)=>v==null?'–':m?money(v):Math.round(v);
-  const body=rows.filter(([,k])=>t[k]!=null).map(([label,k,dir,m])=>{const a=y?y[k]:null,b=t[k];const d=a==null?null:b-a;const good=d==null||Math.abs(d)<0.5?null:d*dir>0;
-    return`<div class="dod"><span>${label}</span><span>${y?f(a,m):''}</span><span>${f(b,m)}</span><b class="${good==null?'':good?'pos':'neg'}">${d==null?'':Math.abs(d)<0.5?'same':(d>0?'▲ ':'▼ ')+(m?money(Math.abs(d)):Math.round(Math.abs(d)))}</b></div>`;}).join('');
-  return`<div class="dodbox"><div class="dod head"><span></span><span>${y?`Day ${Sim.seasonDay(y.day)}`:''}</span><span>Day ${Sim.seasonDay(t.day)}</span><span>${y?'Change':''}</span></div>${body}</div>`;
-}
-
 // ---- Recipe notebook ----
 let nbPick=[],nbMsg='',nbNew='';
 function showNotebook(){
@@ -1467,33 +1459,33 @@ function closeDay(){
   const st=Sim.settle(run,res);
   save();live=null;header();
   const c=res.c;
-  const bars=[['Buyers',c.bought,'#31593e'],['Walked on',c.passed,'#a3aa8e'],['Gave up waiting',c.gaveup,'#9d4431'],['Line full',c.busy,'#9d4431']];
+  const bars=[['Walked on',c.passed,'#a3aa8e'],['Gave up waiting',c.gaveup,'#9d4431'],['Line full',c.busy,'#9d4431']];
   const max=Math.max(1,...bars.map(b=>b[1]));
   const spoiled=Object.entries(st.spoiled).map(([id,q])=>`${q} ${stockOf(id).name.toLowerCase()}`).join(', ');
-  const hist=run.history,td=hist[hist.length-1],yd=hist[hist.length-2],net=td.net;
+  const hist=run.history,td=hist[hist.length-1],yd=hist[hist.length-2],was=yd||{},salesOf=d=>d.sales??d.revenue;
   const W={stale:'stale slice',fallback:'not what they wanted',dirty:'dirty stand',fast:'served right away',bargain:'good price',recipe:'loved the recipe'};
   const whys=ks=>ks.filter(k=>res.why&&res.why[k]).map(k=>`${res.why[k]} ${W[k]}`).join(', '),good=whys(['fast','bargain','recipe']),bad=whys(['stale','fallback','dirty']);
+  // Each number shows once: the four headline ones on the board, the rest here, with an arrow for the change from yesterday.
   showNight(dayStats(`Day ${Sim.seasonDay(td.day)}`,td,yd),tomorrowHTML(),[[
    ['Money',`<div class="receipt">
    ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({...run,price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No slices sold</span><b>$0.00</b></div>'}
    ${c.pops?`<div><span>Pop: ${c.pops} × ${money(res.popPrice)}</span><b>${money(res.popRevenue)}</b></div>`:''}
    ${res.tips?`<div><span>Tips and luck</span><b>${money(res.tips)}</b></div>`:''}
    ${redeemed?`<div><span>Cans: ${redeemed.cans} redeemed</span><b>${money(redeemed.cash)}</b></div>`:''}
-   ${spentToday?`<div class="neg"><span>Bought this morning</span><b>−${money(spentToday)}</b></div>`:''}
-   <div class="tot"><span>Net</span><span class="${net<0?'neg':'pos'}">${signed(net)}</span></div></div>`],
+   <div class="tot"><span>Sales</span><b>${chg(salesOf(td),yd&&salesOf(yd),true)} ${money(salesOf(td))}</b></div>
+   ${spentToday?`<div class="neg"><span>Bought this morning</span><b>−${money(spentToday)}</b></div>`:''}</div>`]],[
    ['Customers',`<div class="faces">${facesRow(c)}</div>
+   <div class="receipt"><div><span>Visitors</span><b>${chg(td.visitors,was.visitors)} ${td.visitors}</b></div></div>
    <div class="why">${bars.map(([l,v,col])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b></div>`).join('')}</div>
    ${good||bad?`<div class="whyr">${good?`<div><span>Delighted because</span><b class="pos">${good}</b></div>`:''}${bad?`<div><span>Unhappy because</span><b class="neg">${bad}</b></div>`:''}</div>`:''}`]],[
-   ['The day',dayOverDay()],
    ['The stand',`<div class="receipt">
    <div><span>Pies baked</span><b>${res.pies}${res.inOven?` (${res.inOven} left in the oven)`:''}</b></div>
-   <div><span>Slices tossed</span><b>${res.tossed}${res.stolen?` (${res.stolen} stolen)`:''}</b></div>
+   ${res.stolen?`<div class="neg"><span>Slices stolen</span><b>${res.stolen}</b></div>`:''}
    ${spoiled?`<div class="neg"><span>Went bad</span><b>${spoiled}</b></div>`:''}
-   <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</b></div>
-   ${st.canDirt?`<div><span>Dirt from cans</span><b class="neg">−${st.canDirt}</b></div>`:''}
+   <div><span>Reputation</span><b>${chg(td.rep,was.rep)} ${Math.round(td.rep)}</b></div>
+   <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${chg(td.clean,was.clean)} ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</b></div>
    <div><span>Cans collected</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
-   <div><span>Lifetime slices sold</span><b>${run.sold}</b></div>
-   ${Sim.ingPicks(run)>0?'<div><span>Topping unlock</span><b class="pos">ready</b></div>':Sim.nextIngAt(run)!=null&&STOCK.some(x=>x.top&&!Sim.unlocked(run,x.id))?`<div><span>Next topping unlock</span><b>${Sim.nextIngAt(run)} sold</b></div>`:''}
+   ${Sim.ingPicks(run)>0?'<div><span>Topping unlock</span><b class="pos">ready</b></div>':Sim.nextIngAt(run)!=null&&STOCK.some(x=>x.top&&!Sim.unlocked(run,x.id))?`<div><span>Next topping unlock</span><b>${run.sold} of ${Sim.nextIngAt(run)} sold</b></div>`:''}
    </div>`]]],
    run.seasonEnd?`Season ${run.seasonEnd} summary →`:`Day ${Sim.seasonDay(run.day)} morning →`,toMorning);
   if(st.unlocks.length){clearTimeout(banner.t);$('banner').textContent=`New: ${st.unlocks.map(u=>u.replace(/^a (new )?/,'')).join(', ')}`;$('banner').hidden=false;}
@@ -1503,7 +1495,7 @@ function showNight(left,right,cols,label,next){
   fadeScene();clearTimeout(banner.t);$('banner').hidden=true;$('overlay').hidden=true;
   $('prepPanel').hidden=$('livePanel').hidden=true;$('nightPanel').hidden=false;setOpenLayout(false);
   $('mboard').className='mboard';$('mboard').hidden=$('mbDay').hidden=$('mbEquip').hidden=false;$('mbDay').innerHTML=left;$('mbEquip').innerHTML=right;
-  $('nightPanel').innerHTML=cols.map(c=>`<section class="col">${c.map(([t,h])=>`<div class="stepbox"><h3>${t}</h3>${h}</div>`).join('')}</section>`).join('')+`<div class="openbar"><div></div><button class="go" id="next">${label}</button></div>`;
+  $('nightPanel').classList.toggle('three',cols.length===3);$('nightPanel').innerHTML=cols.map(c=>`<section class="col">${c.map(([t,h])=>`<div class="stepbox"><h3>${t}</h3>${h}</div>`).join('')}</section>`).join('')+`<div class="openbar"><div></div><button class="go" id="next">${label}</button></div>`;
   $('next').onclick=next;$('openScene').textContent=label;$('openScene').hidden=false;
   window.scrollTo(0,0);
 }
