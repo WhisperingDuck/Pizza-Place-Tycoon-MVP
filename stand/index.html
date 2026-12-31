@@ -118,6 +118,7 @@ h3 i{display:inline-grid;place-items:center;width:22px;height:22px;background:va
 @media(max-width:820px){.dod{grid-template-columns:minmax(0,1fr) 58px 58px 70px;font-size:12px}}
 .recipes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rec{border:1px dashed #a3aa8e;padding:6px 8px}.rec small{display:block;color:var(--sub);font-size:12px}.rec.known{border-style:solid;background:#faf4d9}
+.recup{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}.recup .pips{margin:0}.recup .btn{font-size:12px;padding:6px 8px;min-height:32px}.recup .done{color:#2f6b32;font-weight:700;font-size:12px}
 @media(max-width:820px){.recipes{grid-template-columns:1fr}}
 .pips{font-size:15px;letter-spacing:2px;color:#b9852f;margin-left:6px}
 .acthead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}.acthead>b{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
@@ -479,6 +480,7 @@ const CFG={
   fridgeDays:3,
   storeCap:[4,6,8,12], // most units of each ingredient you can hold: start, then each storage upgrade
   actions:3, specialVisitors:0.05, maxSkill:5, maxBake:5, bakeCut:0.08, // baking practice (after crust is maxed): bake time -8% per level
+  recipeUp:{add:25, costs:[1000,1500,2500]}, // recipe upgrades (the GDD had $10, $25, $50): each level adds this to the recipe's premium; cost of level 1, 2, 3
   clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100; a wipe stops the ovens for wipeTime seconds
   auto:{low:4, stopAt:0.9}, // auto-run bakes when slices on the counter + in the ovens <= low + people in line; no new pies after stopAt of the day
   recycle:{pay:5, dirtPer:10} // cents per can (a Can drive event multiplies it); cleanliness -1 per dirtPer cans held, each night
@@ -575,7 +577,7 @@ const Sim={
     const inv={};for(const s of STOCK)inv[s.id]=[];
     return{seed:seed??Math.floor(Math.random()*1e9),day:1,cash:CFG.startCash,rep:CFG.startRep,sold:0,inv,ups:[],
       known:['plain'],menu:[],ings:[],tried:[],seasonStart:this.startMarks(),price:CFG.startPrice,popPrice:CFG.pop.price,
-      mix:{plain:1},cans:0,clean:100,skill:0,bake:0,history:[]};
+      mix:{plain:1},cans:0,clean:100,skill:0,bake:0,lvl:{},history:[]};
   },
   // Fill in fields an older v3 save may not have.
   migrate(r){
@@ -584,6 +586,7 @@ const Sim={
     if(r.today&&r.today.actions==null){r.today.actions=r.today.hours??CFG.actions;delete r.today.hours;} // saved mid-morning under the old hours rule
     if(!r.seasonStart)r.seasonStart=this.startMarks(); // saves from before endless seasons are all in Season 1
     if(!r.ings)r.ings=[...new Set(r.known.flatMap(id=>recipeOf(id).tops))];if(!r.tried)r.tried=[];
+    if(!r.lvl)r.lvl={}; // saves from before recipe upgrades
     return r;
   },
   forecast(run){
@@ -602,8 +605,8 @@ const Sim={
   season(day){return Math.floor((day-1)/CFG.seasonDays)+1;},
   seasonDay(day){return(day-1)%CFG.seasonDays+1;},
   // What the player had when the season began, so the summary can show what was added.
-  startMarks(run){return run?{rep:run.rep,known:run.known.length,ings:run.ings.length,ups:[...run.ups],skill:run.skill,bake:run.bake||0}
-    :{rep:CFG.startRep,known:1,ings:0,ups:[],skill:0,bake:0};},
+  startMarks(run){return run?{rep:run.rep,known:run.known.length,ings:run.ings.length,ups:[...run.ups],skill:run.skill,bake:run.bake||0,lvls:this.levels(run)}
+    :{rep:CFG.startRep,known:1,ings:0,ups:[],skill:0,bake:0,lvls:0};},
   // Totals over some days of run.history. Reaction counts are null if any of the days was saved before they were recorded.
   totals(days){
     const sum=f=>days.reduce((a,d)=>a+(f(d)||0),0),R=['delighted','satisfied','neutral','passed','disgusted','gaveup','busy'];
@@ -673,7 +676,14 @@ const Sim={
   slots(run){let n=0;for(const [at,k] of CFG.slots)if(run.sold>=at)n=k;return n+(run.ups.includes('board')?1:0);},
   nextSlot(run){const s=CFG.slots.find(([at])=>run.sold<at);return s?s[0]:null;},
   menu(run){return run.menu.filter(id=>run.known.includes(id)).slice(0,this.slots(run));},
-  priceOf(run,id){return run.price+recipeOf(id).bonus;},
+  level(run,id){return run.lvl[id]||0;},
+  levels(run){return Object.values(run.lvl).reduce((a,n)=>a+n,0);},
+  bonus(run,id){return recipeOf(id).bonus+this.level(run,id)*CFG.recipeUp.add;}, // premium with upgrades
+  priceOf(run,id){return run.price+this.bonus(run,id);},
+  // Cost of a recipe's next level, or null at the top level.
+  upCost(run,id){return CFG.recipeUp.costs[this.level(run,id)]??null;},
+  upgrade(run,id){const cost=this.upCost(run,id);if(!run.known.includes(id))return'Not found yet.';if(cost==null)return'Fully upgraded.';if(run.cash<cost)return'Not enough cash.';
+    run.cash-=cost;run.spent=(run.spent||0)+cost;run.lvl[id]=this.level(run,id)+1;return null;},
   // The auto-run bake mix, limited to what's on today's menu.
   // Bake mix in the player's chosen order (run.mixSeq); new types go to the end.
   mix(run){const ids=['plain',...this.menu(run)],seq=(run.mixSeq||[]).filter(id=>ids.includes(id));for(const id of ids)if(!seq.includes(id))seq.push(id);return seq.map(id=>[id,run.mix[id]??0]);},
@@ -1020,9 +1030,9 @@ function renderPrep(){
   const slots=Sim.slots(run),menu=Sim.menu(run),known=run.known.filter(id=>id!=='plain');
   const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
   const bookBtn=`<button class="btn ${findable?'hot':''}" id="notebook">Recipe book</button>`;let bookShown=false;
-  let m=`<div class="mrow"><span>Plain Slice</span><b>${money(run.price)}</b></div>`;
+  let m=`<div class="mrow"><span>Plain Slice</span><b>${money(Sim.priceOf(run,'plain'))}</b></div>`;
   for(let k=0;k<slots;k++){const id=menu[k];
-    m+=`<div class="mrow"><select data-slot="${k}" aria-label="Menu slot ${k+1}"><option value="">Empty slot</option>${known.map(r=>`<option value="${r}" ${r===id?'selected':''} ${menu.includes(r)&&r!==id?'disabled':''}>${recipeOf(r).name} (+${money(recipeOf(r).bonus)})</option>`).join('')}</select>${id?`<b>${money(Sim.priceOf(run,id))}</b>`:bookShown?'<span></span>':(bookShown=true,bookBtn)}</div>`;}
+    m+=`<div class="mrow"><select data-slot="${k}" aria-label="Menu slot ${k+1}"><option value="">Empty slot</option>${known.map(r=>`<option value="${r}" ${r===id?'selected':''} ${menu.includes(r)&&r!==id?'disabled':''}>${recipeOf(r).name} (+${money(Sim.bonus(run,r))})</option>`).join('')}</select>${id?`<b>${money(Sim.priceOf(run,id))}</b>`:bookShown?'<span></span>':(bookShown=true,bookBtn)}</div>`;}
   if(!bookShown)m+=`<div class="mrow"><span></span>${bookBtn}</div>`;
   m+=`<div class="mrow"><span>Can of pop</span><b>${money(CFG.pop.price)}</b></div>`;
   const ns=Sim.nextSlot(run);
@@ -1108,6 +1118,9 @@ function showNotebook(){
   const key=nbPick.length?Sim.comboKey(nbPick):'',tried=key&&run.tried.includes(key);
   const short=nbPick.length?['flour','sauce','cheese',...nbPick].filter(id=>!has(run.inv,id)):[];
   const findable=RECIPES.filter(r=>r.tops.length&&!run.known.includes(r.id)&&r.tops.every(t=>Sim.unlocked(run,t))).length;
+  const max=CFG.recipeUp.costs.length;
+  const upRow=id=>{const n=Sim.level(run,id),cost=Sim.upCost(run,id),stuck=cost!=null&&run.cash>=cost&&Sim.strands(run,x=>Sim.upgrade(x,id));
+    return`<div class="recup"><span class="pips" role="img" aria-label="Level ${n} of ${max}">${'●'.repeat(n)}${'○'.repeat(max-n)}</span>${cost==null?'<span class="done">Maxed</span>':`<button class="btn" data-upg="${id}" aria-label="Upgrade ${recipeOf(id).name}: +${money(CFG.recipeUp.add)} for ${money(cost)}" ${stuck||run.cash<cost?'disabled':''}>Upgrade · ${money(cost)}</button>`}</div>${stuck?'<small class="neg">Leaves too little for a pie.</small>':''}`;};
   const h=`<h2>Recipe book</h2>
   <p class="nbcount"><b>${run.known.length-1} of ${RECIPES.length-1} found.</b> ${findable?`${findable} more to find with your toppings.`:run.ings.length?'None left to find with your toppings.':'Unlock a topping in the stockroom to start.'}</p>
   <p>Find recipes by testing topping combos, in any order. A test bakes one test pie: it uses 1 flour, 1 sauce and 1 cheese plus 1 of each chosen topping from the stockroom. A combo that isn't a recipe is remembered and never charged again. A specialty sells for your base price plus its premium, brings a few more visitors and keeps customers happier.</p>
@@ -1117,12 +1130,16 @@ function showNotebook(){
   <div class="testline"><button class="btn" id="nbTest" ${!nbPick.length||tried||short.length?'disabled':''}>Test ${nbPick.length?nbPick.map(id=>stockOf(id).name).join(' + '):'combo'}</button><span class="testmsg">${nbMsg||(tried?'Already tried: not a recipe.':short.length?`Need ${short.map(id=>stockOf(id).name.toLowerCase()).join(', ')} in stock.`:'')}</span></div>`
   :'<p class="hint">Unlock a topping in the stockroom first.</p>'}
   ${run.tried.length?`<div class="tried">Not recipes: ${run.tried.map(k=>k.split('+').map(id=>stockOf(id).name).join(' + ')).join(' · ')}</div>`:''}
+  <h3 style="margin:14px 0 0;display:flex;justify-content:space-between"><span>Recipes</span><span>Cash ${money(run.cash)}</span></h3>
+  <p class="hint" style="margin:4px 0 8px">Each upgrade adds ${money(CFG.recipeUp.add)} to that recipe's price, up to ${max} times. Buy chance goes by your base price, so upgrades don't lower it.</p>
   <div class="recipes">${RECIPES.map(r=>{const k=run.known.includes(r.id);
-    return k?`<div class="rec known"><b>${r.name}${r.bonus?` · +${money(r.bonus)}`:''}</b><small>${r.tops.length?r.tops.map(t=>stockOf(t).name).join(' + '):'Dough, sauce, cheese'}${run.menu.includes(r.id)?' · on the menu':''}</small></div>`
+    return k?`<div class="rec known"><b>${r.name}${Sim.bonus(run,r.id)?` · +${money(Sim.bonus(run,r.id))}`:''}</b><small>${r.tops.length?r.tops.map(t=>stockOf(t).name).join(' + '):'Dough, sauce, cheese'}${run.menu.includes(r.id)?' · on the menu':''}</small>${upRow(r.id)}</div>`
       :`<div class="rec"><b>Unknown · +${money(r.bonus)}</b><small>${r.tops.length} topping${r.tops.length>1?'s':''}</small></div>`;}).join('')}</div>
   <button class="go" id="closeNb" style="background:var(--pale);margin-top:10px">Back to the morning</button>`;
   $('card').innerHTML=h;$('overlay').hidden=false;
   $('card').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;nbPick=nbPick.includes(id)?nbPick.filter(x=>x!==id):[...nbPick,id];nbMsg='';showNotebook();});
+  $('card').querySelectorAll('[data-upg]').forEach(b=>b.onclick=()=>{const id=b.dataset.upg;if(Sim.strands(run,x=>Sim.upgrade(x,id))||Sim.upgrade(run,id))return;
+    sfx('coin');save();header();const top=$('overlay').scrollTop;showNotebook();$('overlay').scrollTop=top;const again=$('card').querySelector(`[data-upg="${id}"]`);if(again)again.focus({preventScroll:true});});
   if($('nbTest'))$('nbTest').onclick=()=>{const r=Sim.strands(run,x=>Sim.testRecipe(x,nbPick))?{err:'That would use your last pie, and you can\'t afford another.'}:Sim.testRecipe(run,nbPick);
     if(r.err)nbMsg=r.err;else if(r.found){nbMsg=`Found: ${r.recipe.name} (+${money(r.recipe.bonus)}).${run.menu.includes(r.recipe.id)?' Added to the menu.':''}`;sfx('coin');nbPick=[];}else nbMsg='Not a recipe. The test pie used 1 flour, sauce and cheese plus the toppings.';
     save();showNotebook();};
@@ -1367,7 +1384,7 @@ function closeDay(){
   <div class="details">
   <h3>Sales</h3>
   <div class="receipt">
-   ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No slices sold</span><b>$0.00</b></div>'}
+   ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({...run,price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No slices sold</span><b>$0.00</b></div>'}
    ${c.pops?`<div><span>Pop: ${c.pops} × ${money(res.popPrice)}</span><b>${money(res.popRevenue)}</b></div>`:''}
    ${res.tips?`<div><span>Tips and luck</span><b>${money(res.tips)}</b></div>`:''}
    ${redeemed?`<div><span>Recycling: ${redeemed.cans} cans</span><b>${money(redeemed.cash)}</b></div>`:''}
@@ -1434,13 +1451,14 @@ function showSeason(){
   <h3>Money</h3>
   <div class="receipt">
    <div><span>Sales</span><b>${money(T.sales)}</b></div>
-   <div class="neg"><span>Stock and jobs</span><b>-${money(T.sales-T.net)}</b></div>
+   <div class="neg"><span>Stock, jobs and recipes</span><b>-${money(T.sales-T.net)}</b></div>
    <div class="tot"><span>Net</span><span class="${T.net<0?'neg':'pos'}">${money(T.net)}</span></div>
    ${upCost?`<div><span>Spent on equipment (not in net)</span><b>${money(upCost)}</b></div>`:''}
   </div>
   <h3>Carried into Season ${n+1}</h3>
   <div class="receipt notes">
    <div><span>Recipes found</span><b>${run.known.length-1} of ${RECIPES.length-1}${add(run.known.length-was.known)}</b></div>
+   <div><span>Recipe upgrades</span><b>${Sim.levels(run)} of ${RECIPES.length*CFG.recipeUp.costs.length}${add(Sim.levels(run)-(was.lvls||0))}</b></div>
    <div><span>Toppings unlocked</span><b>${run.ings.length} of ${tops}${add(run.ings.length-was.ings)}</b></div>
    <div><span>Equipment owned</span><b>${run.ups.length} of ${EQUIPMENT.length}${add(newUps.length)}</b></div>
    <div><span>Crust skill</span><b>${run.skill} of ${CFG.maxSkill}${add(run.skill-was.skill)}</b></div>
@@ -1637,7 +1655,7 @@ function welcome(){
    <dt>Open</dt><dd>Bake pies while customers come by. Pause any time to set a pie. A prep station (equipment) adds auto-run.</dd>
    <dt>Night</dt><dd>See the tally and tomorrow's weather and events, then buy equipment.</dd>
   </dl>
-  <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices earns topping unlocks. Test topping combos in the recipe book to find specialties that sell for more.</p>
+  <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Selling slices earns topping unlocks. Test topping combos in the recipe book to find specialties that sell for more, and upgrade recipes there to raise their price.</p>
   <p>The game runs in ${CFG.seasonDays}-day seasons with a summary after each, and everything carries over. It ends only if you go bankrupt: no cash for the flour, sauce and cheese for one pie, and nothing left to sell.</p>
   <button class="go" id="startGame">Start Day 1 →</button>`;
   $('overlay').hidden=false;$('startGame').onclick=()=>{$('overlay').hidden=true;};
