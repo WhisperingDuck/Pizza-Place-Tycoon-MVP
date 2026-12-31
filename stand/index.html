@@ -1306,7 +1306,7 @@ function spriteEvent(e,show){
   let sp=sprites.find(s=>s.id===e.a.id);
   if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,want:e.a.want,look:makeLook(e.a),face:null,faceT:0};sprites.push(sp);}
   if(show){sp.face=e.face;sp.faceT=2;show();}
-  if(e.type==='join'){sp.state='wait';}else{sp.state='go';sp.after=e.type==='busy'||e.type==='gaveup'?0:1.2;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
+  if(e.type==='join'){sp.state='wait';}else{sp.state='go';/* only buyers stop at the window */sp.after=e.type==='sold'?1.2:0;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
 // dt moves the sprites (scaled by game speed); real is wall-clock time, so a face stays up just as long at 4×.
 // Visitors start walking early, timed so they reach the stand (or the back of the line) at the moment the sim deals with them.
