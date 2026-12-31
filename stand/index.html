@@ -58,8 +58,7 @@ h3{margin:0 0 10px;font-size:16px}
 
 
 .wxfx .lbtile{background:#f1e2a6;outline:1px solid #c9ab55;outline-offset:-1px}.wxfx .lbtile small{color:#5b4317}.wxfx .lbtile b{color:#263b2e}.wxfx .lbtile.bump{animation:bump .6s}
-#buyersDelta{margin-left:8px;display:inline-block}#buyersDelta:empty{display:none}.lbtile b{white-space:nowrap}.bdelta{font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;background:#263b2e;color:#f4ead0;vertical-align:middle}
-.bdelta.down{background:#b23a2a}
+.lbtile b{white-space:nowrap}
 .receipt .pix{height:1em;vertical-align:-2px}.receipt .cashnow{border-top:0;margin:2px 0 6px;padding:2px 0 6px;border-bottom:1px dashed #a6aa88}.receipt .cashnow>:last-child{background:#e8b53a!important;color:#263b2e}
 .card{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 #172c26;width:min(680px,100%);padding:18px 22px}
 .card h2{margin:0 0 8px;font-size:22px}.card p{margin:6px 0}
@@ -975,7 +974,7 @@ function tomorrowHTML(){
 // Breakdowns in Today's outlook can be hidden. The choice is remembered on this browser, across days and games.
 let folds={};try{folds=JSON.parse(localStorage.getItem('ppt.stand.folds'))||{}}catch(e){}
 const foldRow=(id,cls,label,val)=>`<button class="${cls} fold" data-fold="${id}" aria-expanded="${!folds[id]}" aria-controls="fold-${id}" title="${folds[id]?'Show':'Hide'} the breakdown"><span>${label} <small>${folds[id]?'show':'hide'}</small></span><b>${val}</b></button>`;
-let buyersSeen={day:0,mid:null,delta:0}; // likely buyers at the last render, for the change badge
+let buyersSeen={day:0,mid:null}; // likely buyers at the last render, so the tile pulses when it changes
 function renderPrep(){
   phase='prep';fc=Sim.forecast(run);live=null;sprites=[];
   $('prepPanel').hidden=false;$('livePanel').hidden=true;$('banner').hidden=true;setOpenLayout(false);
@@ -985,7 +984,7 @@ function renderPrep(){
   // 1. The day: weather, events and who's coming.
   const fx=(label,val,good)=>`<div><small>${label}</small><b class="${good==null?'':good?'pos':'neg'}">${val}</b></div>`;
   $('forecast').innerHTML=`<div class="wx">${pix(fc.wx.id)} ${fc.wx.name}, ${fc.temp}°</div>
-   <div class="wxfx">${fx('Traffic','×'+fc.wx.traffic,fc.wx.traffic===1?null:fc.wx.traffic>1)}${fx('Buy chance',sgn(fc.wx.buy),fc.wx.buy?fc.wx.buy>0:null)}<div class="lbtile" id="buyersTop"><small>Likely buyers</small><b>${lo(vis*ch)}–${hi(vis*ch)}</b><span id="buyersDelta"></span></div></div>
+   <div class="wxfx">${fx('Traffic','×'+fc.wx.traffic,fc.wx.traffic===1?null:fc.wx.traffic>1)}${fx('Buy chance',sgn(fc.wx.buy),fc.wx.buy?fc.wx.buy>0:null)}<div class="lbtile" id="buyersTop"><small>Likely buyers</small><b>${lo(vis*ch)}–${hi(vis*ch)}</b></div></div>
    ${eventsHTML(fc)}`;
   const vparts=Sim.visitorParts(run,fc);
   // 2. Daily checks: each one is a small edge if you remember it.
@@ -1049,12 +1048,9 @@ function renderPrep(){
   // Open bar: the one number that ties it together.
   const pies=Sim.piesPossible(run.inv,'plain');
   const lb=lo(vis*ch);
-  // Show how the last change moved likely buyers (resets each morning).
-  const mid=vis*ch;let buyDelta=0;
-  if(buyersSeen.day===run.day&&buyersSeen.mid!=null){const d=Math.round(mid-buyersSeen.mid);buyDelta=d||(Math.abs(mid-buyersSeen.mid)<0.01?buyersSeen.delta:0);}
-  const changed=buyersSeen.day===run.day&&buyersSeen.mid!=null&&Math.abs(mid-buyersSeen.mid)>=0.01;
-  buyersSeen={day:run.day,mid,delta:buyDelta};
-  $('buyersDelta').innerHTML=buyDelta?`<span class="bdelta${buyDelta<0?' down':''}" title="Change from your last action">${buyDelta>0?'+':'−'}${Math.abs(buyDelta)}</span>`:'';
+  // The likely buyers tile pulses when something you did changed it.
+  const mid=vis*ch,changed=buyersSeen.day===run.day&&buyersSeen.mid!=null&&Math.abs(mid-buyersSeen.mid)>=0.01;
+  buyersSeen={day:run.day,mid};
   $('visitors').innerHTML=`${foldRow('visitors','tot','Expected visitors',`${lo(vis)}–${hi(vis)}`)}
    <div class="factors" id="fold-visitors" ${folds.visitors?'hidden':''}>${vparts.map(([k,v],j)=>`<span>${k}</span><span class="${j&&v<1?'neg':'pos'}">${j===0?Math.round(v)+' people':(v>=1?'+':'−')+Math.round(Math.abs(v-1)*100)+'%'}</span>`).join('')}</div>
    ${foldRow('chance','tot step','Buy chance',Math.round(ch*100)+'%')}
