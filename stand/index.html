@@ -497,7 +497,7 @@ const CFG={
   actions:3, specialVisitors:0.05, maxSkill:5, maxBake:5, bakeCut:0.08, // baking practice (after crust is maxed): bake time -8% per level
   dough:{cut:0.20, delight:0.10}, // Prep dough, today only: shorter bake time (on top of baking skill) and more delighted buyers. Bake time alone changes little, since ovens rarely run out
   recipeUp:{add:25, costs:[1000,1500,2500]}, // recipe upgrades (the GDD had $10, $25, $50): each level adds this to the recipe's premium; cost of level 1, 2, 3
-  clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100; a wipe stops the ovens for wipeTime seconds
+  clean:{perSale:3, wipe:10, wipeTime:3}, // stand cleanliness 0-100. A wipe stops the ovens for wipeTime seconds and cleans once a day, so only a morning scrub catches up; later wipes just chase a rat
   auto:{low:4, stopAt:0.9}, // auto-run bakes when slices on the counter + in the ovens <= low + people in line; no new pies after stopAt of the day
   // Rats. The chance of one each day = dirt (by cleanliness when you open) + slices tossed the night before (lid: per slice, with a lidded bin).
   // A rat eats slices, dirties the stand and puts buyers off until you wipe down or it leaves by itself.
@@ -810,7 +810,8 @@ const Sim={
   },
   // Buy chance right now: today's choices plus the stand's state at this moment.
   chanceNow(run,D){return this.buyChance(run,D.act,D);},
-  wipe(D){if(D.wiping>0)return'Already wiping.';if(D.clean>=100&&!(D.ratLeft>0))return'The stand is already spotless.';D.wiping=CFG.clean.wipeTime;return null;},
+  canWipe(D){return!(D.wiping>0)&&(D.ratLeft>0||(!D.wiped&&D.clean<100));},
+  wipe(D){if(D.wiping>0)return'Already wiping.';if(D.wiped&&!(D.ratLeft>0))return'Already wiped today.';if(D.clean>=100&&!(D.ratLeft>0))return'The stand is already spotless.';D.wiping=CFG.clean.wipeTime;return null;},
   piesPossible(inv,id){return Math.min(...[...BASE,...recipeOf(id).tops].map(k=>inv[k].reduce((a,l)=>a+l.q,0)));},
   canBake(D,id){return this.piesPossible(D.inv,id)>0;},
   // Put a pie in a free oven. It bakes only while the day runs, so a pie set while paused starts on resume.
@@ -880,7 +881,7 @@ const Sim={
     const ev=[];if(D.done)return ev;
     D.t+=dt;
     // A wipe-down stops the ovens.
-    if(D.wiping>0){D.wiping-=dt;if(D.wiping<=0){D.wiping=0;D.clean=Math.min(100,D.clean+CFG.clean.wipe);if(D.ratLeft>0){D.ratLeft=0;ev.push({type:'ratgone',chased:true});}ev.push({type:'wiped'});}}
+    if(D.wiping>0){D.wiping-=dt;if(D.wiping<=0){D.wiping=0;if(!D.wiped)D.clean=Math.min(100,D.clean+CFG.clean.wipe);D.wiped=true;if(D.ratLeft>0){D.ratLeft=0;ev.push({type:'ratgone',chased:true});}ev.push({type:'wiped'});}}
     else D.ovens.forEach((o,i)=>{if(!o)return;o.left-=dt;if(o.left<=0){const C=D.counter[o.id]||(D.counter[o.id]={n:0,stale:0});C.n+=CFG.slicesPerBatch;if(o.stale)C.stale+=CFG.slicesPerBatch;D.ovens[i]=null;ev.push({type:'baked',id:o.id});}});
     this.fillFromQueue(D,ev);
     // Surprise.
@@ -1345,9 +1346,9 @@ function renderLive(force){
       </div>`;}).join('');}
   $('trayNote').textContent=`${total} slice${total===1?'':'s'} ready`;
   $('autoNote').textContent=D.auto?(D.t>=CFG.dayLength*CFG.auto.stopAt?'no new pies this late':'bakes your mix'):'you pick every pie';
-  $('wipe').classList.toggle('hot',D.ratLeft>0&&!D.wiping);$('wipe').innerHTML=`${pix('spray')}${D.ratLeft>0?'Wipe, chase rat':'Wipe'} <b class="${U(cleanLvl(D.clean))}">${D.wiping>0?'wiping':Math.round(D.clean)}</b>`;
-  $('wipe').title=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()}). A wipe adds ${CFG.clean.wipe} and stops the ovens ${CFG.clean.wipeTime}s.`;
-  $('wipe').disabled=D.wiping>0||D.clean>=100&&!(D.ratLeft>0);
+  $('wipe').classList.toggle('hot',D.ratLeft>0&&!D.wiping);$('wipe').innerHTML=`${pix('spray')}${D.ratLeft>0?'Wipe, chase rat':D.wiped?'Wiped':'Wipe'} <b class="${U(cleanLvl(D.clean))}">${D.wiping>0?'wiping':Math.round(D.clean)}</b>`;
+  $('wipe').title=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()}). A wipe adds ${CFG.clean.wipe}, once a day, and stops the ovens ${CFG.clean.wipeTime}s.`;
+  $('wipe').disabled=!Sim.canWipe(D);
   // Buy chance as it stands right now: cleanliness and supplies change during the day.
   const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
   $('chanceHead').textContent=`${Math.round(ch*100)}%`;
