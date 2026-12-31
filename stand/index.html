@@ -190,7 +190,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .bk.hot{border-color:#9d3b2b!important}
 .svrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.svrow>span{font-size:12px;color:var(--sub);flex:1}
 #auto.on{background:var(--ink);color:#fff5cf;border-color:var(--ink)}
-#wipe{display:flex;align-items:center;gap:6px}#wipe .pix{height:18px;margin:0}
+#wipe.hot{border-color:#9d3b2b;color:#9d3b2b}#wipe{display:flex;align-items:center;gap:6px}#wipe .pix{height:18px;margin:0}
 .slice{width:14px;height:14px;display:inline-block;vertical-align:-2px}
 .tray{display:flex;flex-direction:column;gap:5px;background:var(--colB);padding:6px 8px}
 .tray .tt{display:flex;justify-content:space-between;gap:6px;font-size:13px}.tray .tt span{font-size:12px;white-space:nowrap}
@@ -349,19 +349,13 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .recrow .btn.hot{background:#f0d27a;border-color:var(--ink)}
 
 .wview{position:relative}
-/* Night cards: over the scene on a wide screen, under it on a narrow one. */
-.mbc{background:#f4efd8;border:2px solid #354d37;box-shadow:3px 3px 0 #34483865;padding:8px 10px;font-size:12px}
-.mbc h3{margin:0 0 6px;font-size:13px}
-.mbs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mbs div{background:var(--colA);padding:4px 7px}.mbs small{display:block;font-size:11px;color:var(--sub);white-space:nowrap}.mbs b{font-size:16px}
 .world.testing canvas{cursor:pointer}
 .banner.result{font-size:20px;padding:10px 18px}.banner.result small{display:block;font-size:13px;font-weight:400;margin-top:2px}
 .banner.result .face{width:27px;height:27px;vertical-align:-6px;margin-right:9px}
 .prep[inert]{opacity:.55}
 .chip.on small{color:inherit}
 .rec.fresh{outline:3px solid #e8b53a;outline-offset:-1px}.rec .slice{margin-right:5px}
-@media(min-width:1100px){.mbc{position:absolute;top:12px}#mbDay{left:12px;width:212px}#mbEquip{right:12px;width:304px;max-height:calc(100% - 74px);overflow:auto}}
 @media(max-width:1000px){.prep{grid-template-columns:1fr}}
-@media(max-width:1099px){.mboard{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}.mbc{border:0;box-shadow:none;padding:10px 20px}.mbc+.mbc{border-left:1px solid #bbb69b}#mbDay[hidden]+.mbc,.mbc:has(+.mbc[hidden]){grid-column:1/-1;border-left:0}}
 /* One look everywhere, outlined paper cards, plain titles, and yellow for anything you can pay for now. */
 .stepbox,.svc,.daybar,.live .strip>.cust{background:#f4efd8;border:2px solid #354d37;box-shadow:3px 3px 0 #34483865}
 .stepbox{padding:10px 14px 12px}.stepbox>h3{margin:0 0 8px;padding:0;background:none;border:0}
@@ -374,11 +368,10 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 .openscene{border-radius:0}
 .stepbox .receipt{font-size:13px}.stepbox .receipt div>:last-child{min-width:9em}.stepbox .receipt .tot{font-size:14px}.stepbox .faces+*{margin-top:8px}.stepbox .receipt+.dodbox{margin-top:10px}
 .mrow select,.chip{border:2px solid #354d37}
-.mbs small.vs{display:inline;margin-left:4px;font-weight:700}
-.mbc .wx{font-size:16px;font-weight:700}.mbc .wxfx{margin-top:5px;gap:4px}.mbc .wxfx div{padding:4px 7px}.mbc .ev{margin-top:6px;padding-top:6px}.mbc .ev p{font-size:12px;margin:2px 0 0;line-height:1.25}
+small.vs{display:inline;font-size:11px;font-weight:700;margin:0 4px}.stepbox .why.night{margin:0 0 8px}.why.night div{grid-template-columns:9.5em 1fr 2.5em 3em}
 .pieimg{width:42px;height:42px;image-rendering:pixelated;flex:none}.rec{display:grid;grid-template-columns:42px minmax(0,1fr);gap:2px 10px;align-items:center}.rec>.recup,.rec>small{grid-column:1/-1}
 @media(max-width:820px){.strip .svc,.live .strip>.cust{background:none;border:0;box-shadow:none}}
-@media(max-width:620px){.mboard{grid-template-columns:1fr}.mbc+.mbc{border-left:0;border-top:1px solid #bbb69b}.mbs{grid-template-columns:repeat(4,auto)}.mbs small{white-space:normal}.banner.result{font-size:16px;width:92%}}
+@media(max-width:620px){.banner.result{font-size:16px;width:92%}}
 .scbtns{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}.scbtns .openscene{position:static}
 .upopen{font:700 14px var(--mono);padding:8px 14px;min-height:40px;background:var(--pale);color:var(--ink);border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
 .uphead,.uprow{display:grid;grid-template-columns:minmax(0,1fr) 168px 92px;gap:12px;align-items:center}
@@ -406,7 +399,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
     <div class="stat"><dt>SLICES SOLD</dt><dd id="sold">0</dd></div>
    </dl>
   </header>
-  <div class="world"><div class="wview"><canvas id="scene" width="640" height="200"></canvas><div class="scbtns"><button class="upopen" id="upOpen" hidden>Upgrades</button><button class="openscene" id="openScene" hidden>Open the stand →</button></div><div class="banner" id="banner" role="status" hidden></div></div><div class="mboard" id="mboard" hidden><section class="mbc" id="mbDay" aria-label="The day in numbers"></section><section class="mbc" id="mbEquip" aria-label="Upgrades, or what comes next"></section></div></div>
+  <div class="world"><div class="wview"><canvas id="scene" width="640" height="200"></canvas><div class="scbtns"><button class="upopen" id="upOpen" hidden>Upgrades</button><button class="openscene" id="openScene" hidden>Open the stand →</button></div><div class="banner" id="banner" role="status" hidden></div></div></div>
 
   <div class="panel prep" id="prepPanel">
    <section class="col">
@@ -453,7 +446,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
    </div>
    <div class="strip">
     <section class="svc ctp">
-     <div class="svh"><h3>Counter</h3><b id="trayNote"></b></div>
+     <div class="svh"><h3>Display cases</h3><b id="trayNote"></b></div>
      <div id="counter"></div>
      <p class="svfoot">Leftovers are tossed at close.</p>
     </section>
@@ -486,7 +479,7 @@ img.face{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;ma
 const CFG={
   seasonDays:14, startCash:4000, startRep:20, saveKey:'ppt.stand.v3',
   slicesPerBatch:8, priceMin:100, priceMax:800, startPrice:300, refPrice:300,
-  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2, queueMax:2,
+  dayLength:60, bakeTime:6, patience:12, lineSpots:3, benchSpots:2, queueMax:2, // pies that can wait for an oven, once you own the baking trays
   speeds:[1,2,4],
   visitors:{base:16, perRep:0.12, sign:1.15, flyers:1.25},
   buy:{base:0.10, perRep:0.003, refRep:20, perSpecial:0.03, napkins:0.04, plates:0.03, perSkill:0.01, min:0.05, max:0.95},
@@ -495,8 +488,8 @@ const CFG={
   pop:{base:0.40, price:100, min:0.05, max:0.95}, // pop always sells at this price
   // A customer whose slice isn't on the counter: chance they take another type right away, or after running out of patience.
   switchOnArrival:0.4, switchAfterWait:0.6,
-  mood:{delight:0.12, perRep:0.001, perSkill:0.02, bargain:0.08, fast:0.05, disgust:0.03, stale:0.2, fallback:0.1, dirty:0.05},
-  rep:{delighted:0.6, satisfied:0.1, neutral:0, disgusted:-2, gaveup:-0.75, busy:-0.5},
+  mood:{delight:0.12, perRep:0.001, perSkill:0.02, bargain:0.08, fast:0.05, disgust:0.03, stale:0.2, fallback:0.1},
+  rep:{delighted:0.6, satisfied:0.1, neutral:0, disgusted:-2, gaveup:-0.75, busy:-0.5, grossed:-0.5}, // a critic who leaves without a slice costs 4 more
   slots:[[0,1],[40,2],[100,3]], // lifetime slices sold -> specialty menu slots
   ingAt:[10,25,45,70,100,135,175], // lifetime slices sold -> one more topping you may unlock (pay its unlock cost)
   fridgeDays:3,
@@ -506,6 +499,9 @@ const CFG={
   recipeUp:{add:25, costs:[1000,1500,2500]}, // recipe upgrades (the GDD had $10, $25, $50): each level adds this to the recipe's premium; cost of level 1, 2, 3
   clean:{perSale:3, wipe:40, wipeTime:3}, // stand cleanliness 0-100; a wipe stops the ovens for wipeTime seconds
   auto:{low:4, stopAt:0.9}, // auto-run bakes when slices on the counter + in the ovens <= low + people in line; no new pies after stopAt of the day
+  // Rats. The chance of one each day = dirt (by cleanliness when you open) + slices tossed the night before (lid: per slice, with a lidded bin).
+  // A rat eats slices, dirties the stand and puts buyers off until you wipe down or it leaves by itself.
+  rats:{dirt:[[80,0],[50,0.04],[25,0.15],[0,0.30]], perTossed:0.015, lid:0.005, max:0.75, stay:15, eats:2, mess:15, buy:-0.40},
   recycle:{pay:5, dirtPer:10} // cents per can (a Can drive event multiplies it); cleanliness -1 per dirtPer cans held, each night
 };
 // Packs you buy in the stockroom. fresh = days a pack stays usable. unlock = one-time cost to add a topping (cheaper toppings cost less).
@@ -549,7 +545,9 @@ const EQUIPMENT=[
   {id:'bench',name:'Bench for the line',cost:3000,desc:'+2 line spots'},
   {id:'fridge',name:'Mini fridge',cost:4000,desc:'Cheese, toppings last +3 days'},
   {id:'oven2',name:'Second oven',cost:6000,desc:'Bake two pies at once'},
-  {id:'board',name:'Menu board',cost:7000,desc:'+1 menu slot'},
+  {id:'board',name:'Menu board',cost:7000,desc:'+1 menu slot and display case'},
+  {id:'bin',name:'Bin with a lid',cost:1000,desc:'Tossed slices attract fewer rats'},
+  {id:'trays',name:'Baking trays',cost:1500,desc:'Line up 2 pies for when an oven frees'},
   {id:'prep',name:'Prep station',cost:2000,desc:'Unlocks auto-run'},
   // Storage: bought in order, each raises how much of each ingredient you can hold (CFG.storeCap).
   {id:'shelf',name:'Wire shelf',cost:1200,desc:'Hold 6 of each ingredient',store:1},
@@ -577,7 +575,7 @@ const SURPRISES=[
   {id:'bus',   text:'A tour bus stopped. More customers.',name:'Tour bus',ahead:'Around {t}: 7 extra customers at once, on top of expected visitors, with +15% buy chance.'},
   {id:'critic',text:'A food critic is coming to the window.',name:'Food critic',ahead:'Around {t}: one customer whose visit moves reputation by −8 to +8. Waits 30% less time in line.'},
   {id:'shower',text:'Sudden rain. Some people went home.',name:'Afternoon shower',notDay1:true,ahead:'From around {t}: about half of the remaining visitors go home.'},
-  {id:'dog',   text:'A stray dog stole slices off the counter.'},
+  {id:'dog',   text:'A stray dog stole slices from the display case.'},
   {id:'tipper',text:'A trucker left a $10 tip.'},
   {id:'news',  text:'Local radio mentioned the stand. +5 reputation.'},
   {id:'scratch',text:'A scratch ticket in the tip jar won $15.'}
@@ -633,7 +631,7 @@ const Sim={
     :{rep:CFG.startRep,known:1,ings:0,ups:[],skill:0,bake:0,lvls:0};},
   // Totals over some days of run.history. Reaction counts are null if any of the days was saved before they were recorded.
   totals(days){
-    const sum=f=>days.reduce((a,d)=>a+(f(d)||0),0),R=['delighted','satisfied','neutral','passed','disgusted','gaveup','busy'];
+    const sum=f=>days.reduce((a,d)=>a+(f(d)||0),0),R=['delighted','satisfied','neutral','passed','disgusted','gaveup','busy','grossed'];
     const t={days:days.length,net:sum(d=>d.net),sales:sum(d=>d.sales??d.revenue),sold:sum(d=>d.sold),pops:sum(d=>d.pops),visitors:sum(d=>d.visitors),happy:sum(d=>d.happy),lost:sum(d=>d.lost)};
     t.reactions=days.length&&days.every(d=>d.reactions)?Object.fromEntries(R.map(k=>[k,sum(d=>d.reactions[k])])):null;
     t.happyPct=t.sold?t.happy/t.sold*100:null;t.lostPct=t.visitors?t.lost/t.visitors*100:null;
@@ -717,6 +715,17 @@ const Sim={
   // ---- cleanliness ----
   cleanAdj(c){return c>=80?0.04:c>=50?0:c>=25?-0.06:-0.12;},
   cleanWord(c){return c>=80?'Spotless':c>=50?'OK':c>=25?'Grubby':'Filthy';},
+  // ---- rats: today's chance, in parts ----
+  ratRisk(run){
+    const y=run.history[run.history.length-1],tossed=y&&y.day===run.day-1?y.tossed||0:0;
+    if(run.day===1)return{dirt:0,trash:0,tossed:0,total:0};
+    const dirt=CFG.rats.dirt.find(([c])=>run.clean>=c)[1],trash=Math.min(CFG.rats.max-dirt,tossed*(run.ups.includes('bin')?CFG.rats.lid:CFG.rats.perTossed));
+    return{dirt,trash,tossed,total:dirt+trash};
+  },
+  // Drawn from its own seed, so only the risk decides whether today's draw brings a rat.
+  rat(run){const R=rng(run.seed*71+run.day*32452843+11);R();const roll=R();return{roll,at:CFG.dayLength*(0.2+R()*0.45),comes:roll<this.ratRisk(run).total};},
+  // Pies that can wait for a free oven.
+  queueMax(run){return run.ups.includes('trays')?CFG.queueMax:0;},
   // ---- morning actions: each job takes one, once a day; unused actions are lost ----
   today(run){if(!run.today||run.today.day!==run.day)run.today={day:run.day,actions:CFG.actions,jobs:{}};return run.today;},
   canRedeem(run){return run.cans>0;},
@@ -762,6 +771,7 @@ const Sim={
       ['Plates in stock',pl?CFG.buy.plates:0]
     ];
     if(fc.planned&&fc.planned.buy)f.push([fc.planned.name,fc.planned.buy]);
+    if(live&&live.ratLeft>0)f.push(['Rat in the stand',CFG.rats.buy]);
     return f;
   },
   buyChance(run,fc,live){return clamp(this.factors(run,fc,live).reduce((a,[,v])=>a+v,0),CFG.buy.min,CFG.buy.max);},
@@ -790,25 +800,26 @@ const Sim={
       a.want=pickW(R,weights).id;a.patience=a.critic?CFG.patience*0.7:CFG.patience;
     }
     run.today=this.today(run);
-    return{fc,act,bakeTime:this.bakeTime(run),going:this.goingRate(run,act),popChance:this.popChance(run,act),clean:run.clean,wiping:0,
+    const rat=this.rat(run);
+    return{fc,rat:rat.comes?rat:null,ratLeft:0,ratAte:0,gap:0,act,bakeTime:this.bakeTime(run),going:this.goingRate(run,act),popChance:this.popChance(run,act),clean:run.clean,wiping:0,
       expected:base,menu:this.menu(run),price:run.price,popPrice:run.popPrice,mixOrder:this.mixOrder(run),mixIdx:0,auto:false,
       inv:clone(run.inv),t:0,next:0,arrivals,surprise,at,surpriseDone:false,arrived:0,
       line:[],counter:{},ovens:Array(run.ups.includes('oven2')?2:1).fill(null),queue:[],
-      c:{bought:0,passed:0,gaveup:0,busy:0,fallback:0,pops:0,delighted:0,satisfied:0,neutral:0,disgusted:0},
+      c:{bought:0,passed:0,gaveup:0,busy:0,fallback:0,pops:0,delighted:0,satisfied:0,neutral:0,disgusted:0,grossed:0},
       byRecipe:{},revenue:0,popRevenue:0,tips:0,repDelta:0,pies:0,piesBy:{},stolen:0,done:false};
   },
   // Buy chance right now: today's choices plus the stand's state at this moment.
   chanceNow(run,D){return this.buyChance(run,D.act,D);},
-  wipe(D){if(D.wiping>0)return'Already wiping.';if(D.clean>=100)return'The stand is already spotless.';D.wiping=CFG.clean.wipeTime;return null;},
+  wipe(D){if(D.wiping>0)return'Already wiping.';if(D.clean>=100&&!(D.ratLeft>0))return'The stand is already spotless.';D.wiping=CFG.clean.wipeTime;return null;},
   piesPossible(inv,id){return Math.min(...[...BASE,...recipeOf(id).tops].map(k=>inv[k].reduce((a,l)=>a+l.q,0)));},
   canBake(D,id){return this.piesPossible(D.inv,id)>0;},
   // Put a pie in a free oven. It bakes only while the day runs, so a pie set while paused starts on resume.
-  // With every oven busy (or a wipe-down on) the pie waits in the queue, up to queueMax, and goes in when an oven frees.
+  // With baking trays, a pie set while every oven is busy (or a wipe-down is on) waits in the queue and goes in when an oven frees.
   // Stock is taken when the pie is set, queued or not.
   bake(run,D,id){
     if(D.done)return'The stand is closed.';
     const o=D.wiping>0?-1:D.ovens.findIndex(x=>!x);
-    if(o<0&&D.queue.length>=CFG.queueMax)return'The ovens and the queue are full.';
+    if(o<0&&D.queue.length>=this.queueMax(run))return this.queueMax(run)?'The ovens and trays are full.':D.wiping>0?'The ovens are stopped while wiping.':'The ovens are full.';
     if(!this.canBake(D,id))return`Not enough stock for a ${recipeOf(id).name} pie.`;
     let stale=false;for(const k of [...BASE,...recipeOf(id).tops])stale=this.take(D.inv,k,run.day).stale||stale;
     D.pies++;D.piesBy[id]=(D.piesBy[id]||0)+1;
@@ -839,11 +850,12 @@ const Sim={
   },
   avail(D,id){return D.counter[id]&&D.counter[id].n>0;},
   otherAvail(D,id){return Object.keys(D.counter).find(k=>k!==id&&D.counter[k].n>0);},
-  // Does this visitor buy? Rolled against the buy chance right now (cleanliness and supplies change during the day).
+  // What this visitor does: 'buy', 'pass' (walks on), or 'grossed' (would have bought, but the dirt or a rat put them off).
+  // Rolled against the buy chance right now. Everyone the dirt costs you is grossed out, so dirt is only ever counted once.
   decide(run,D,a){
-    const now=this.chanceNow(run,D);
-    const ch=a.bus?Math.min(CFG.buy.max,now+0.15):a.critic?Math.max(now,0.8):now;
-    return a.roll<ch;
+    const put=Math.min(0,this.cleanAdj(D.clean))+(D.ratLeft>0?CFG.rats.buy:0),sum=this.factors(run,D.act,D).reduce((t,[,v])=>t+v,0);
+    const at=(x,off)=>{const c=clamp(x,CFG.buy.min,CFG.buy.max);return a.bus?Math.min(CFG.buy.max,c+0.15):a.critic?Math.max(c,0.8+off):c;};
+    return a.roll<at(sum,put)?'buy':a.roll<at(sum-put,0)?'grossed':'pass';
   },
   serve(run,D,a,id,fallback,ev){
     const C=D.counter[id];C.n--;const stale=C.stale>0;if(stale)C.stale--;
@@ -851,15 +863,15 @@ const Sim={
     if(has(D.inv,'plates'))this.take(D.inv,'plates',run.day);
     const price=this.priceOf(run,id),M=CFG.mood;
     D.c.bought++;D.revenue+=price;const b=D.byRecipe[id]||(D.byRecipe[id]={n:0,revenue:0});b.n++;b.revenue+=price;
-    const dirty=D.clean<25;D.clean=Math.max(0,D.clean-CFG.clean.perSale);
-    const disgust=M.disgust+(stale?M.stale:0)+(fallback?M.fallback:0)+(dirty?M.dirty:0);
+    D.clean=Math.max(0,D.clean-CFG.clean.perSale);
+    const disgust=M.disgust+(stale?M.stale:0)+(fallback?M.fallback:0);
     const delight=Math.min(0.6,M.delight+recipeOf(id).delight+run.rep*M.perRep+run.skill*M.perSkill+(this.today(run).jobs.dough?CFG.dough.delight:0)+(run.price<=D.going-100?M.bargain:0)+((a.waited||0)<1?M.fast:0));
     const r=a.moodRoll,mood=r<disgust?'disgusted':r<disgust+delight?'delighted':r<disgust+delight+0.6?'satisfied':'neutral';
     D.c[mood]++;const dr=a.critic?{delighted:8,satisfied:2,neutral:-2,disgusted:-8}[mood]:CFG.rep[mood];D.repDelta+=dr;
     // Pop: only with a slice, only if there's a can to sell.
     let pop=false;
     if(a.popRoll<D.popChance&&has(D.inv,'pop')){this.take(D.inv,'pop',run.day);pop=true;D.c.pops++;D.popRevenue+=run.popPrice;}
-    const why=mood==='disgusted'?(stale?'stale':fallback?'fallback':dirty?'dirty':''):mood==='delighted'?((a.waited||0)<1?'fast':run.price<=D.going-100?'bargain':recipeOf(id).delight>0?'recipe':''):'';
+    const why=mood==='disgusted'?(stale?'stale':fallback?'fallback':''):mood==='delighted'?((a.waited||0)<1?'fast':run.price<=D.going-100?'bargain':recipeOf(id).delight>0?'recipe':''):'';
     if(why){D.why=D.why||{};D.why[why]=(D.why[why]||0)+1;}
     ev.push({type:'sold',a,id,price,pop,mood,why,fallback,face:{delighted:'delighted',satisfied:'happy',neutral:'neutral',disgusted:'unhappy'}[mood],rep:dr});
   },
@@ -868,19 +880,26 @@ const Sim={
     const ev=[];if(D.done)return ev;
     D.t+=dt;
     // A wipe-down stops the ovens.
-    if(D.wiping>0){D.wiping-=dt;if(D.wiping<=0){D.wiping=0;D.clean=Math.min(100,D.clean+CFG.clean.wipe);ev.push({type:'wiped'});}}
+    if(D.wiping>0){D.wiping-=dt;if(D.wiping<=0){D.wiping=0;D.clean=Math.min(100,D.clean+CFG.clean.wipe);if(D.ratLeft>0){D.ratLeft=0;ev.push({type:'ratgone',chased:true});}ev.push({type:'wiped'});}}
     else D.ovens.forEach((o,i)=>{if(!o)return;o.left-=dt;if(o.left<=0){const C=D.counter[o.id]||(D.counter[o.id]={n:0,stale:0});C.n+=CFG.slicesPerBatch;if(o.stale)C.stale+=CFG.slicesPerBatch;D.ovens[i]=null;ev.push({type:'baked',id:o.id});}});
     this.fillFromQueue(D,ev);
     // Surprise.
     if(D.surprise&&!D.surpriseDone&&D.t>=D.at){D.surpriseDone=true;const s=D.surprise;ev.push({type:'event',s});
       if(s.id==='dog'){let k=3;for(const id in D.counter){const C=D.counter[id];const n=Math.min(k,C.n);C.n-=n;C.stale=Math.min(C.stale,C.n);k-=n;D.stolen+=n;}}
       if(s.id==='tipper')D.tips+=1000;if(s.id==='scratch')D.tips+=1500;if(s.id==='news')D.repDelta+=5;}
+    // A rat: eats slices from the fullest case, makes a mess, and stays until a wipe-down or until it leaves.
+    if(D.ratLeft>0){D.ratLeft-=dt;if(D.ratLeft<=0){D.ratLeft=0;ev.push({type:'ratgone'});}}
+    if(D.rat&&!D.rat.done&&D.t>=D.rat.at){D.rat.done=true;D.ratLeft=CFG.rats.stay;
+      const C=Object.values(D.counter).sort((x,y)=>y.n-x.n)[0];if(C){D.ratAte=Math.min(CFG.rats.eats,C.n);C.n-=D.ratAte;C.stale=Math.min(C.stale,C.n);}
+      D.clean=Math.max(0,D.clean-CFG.rats.mess);ev.push({type:'rat',ate:D.ratAte});}
     // Arrivals.
     while(D.next<D.arrivals.length&&D.arrivals[D.next].t<=D.t){
       const a=D.arrivals[D.next++];if(a.skip)continue;
       D.arrived++;a.waited=0;
       // The buy roll happens as they reach the stand, against the buy chance at that moment.
-      if(!this.decide(run,D,a)){D.c.passed++;ev.push({type:'pass',a,face:'neutral'});continue;}
+      const does=this.decide(run,D,a);
+      if(does==='pass'){D.c.passed++;ev.push({type:'pass',a,face:'neutral'});continue;}
+      if(does==='grossed'){D.c.grossed++;D.repDelta+=CFG.rep.grossed-(a.critic?4:0);ev.push({type:'grossed',a,face:'grossed',rat:D.ratLeft>0});continue;}
       if(this.avail(D,a.want)&&!D.line.length){this.serve(run,D,a,a.want,false,ev);continue;}
       if(D.line.length>=this.lineSpots(run)){D.c.busy++;D.repDelta+=CFG.rep.busy;ev.push({type:'busy',a,face:'left'});continue;}
       const other=!D.line.length&&!this.avail(D,a.want)&&this.otherAvail(D,a.want);
@@ -898,6 +917,8 @@ const Sim={
         else{D.c.gaveup++;D.repDelta+=CFG.rep.gaveup;if(a.critic)D.repDelta-=4;ev.push({type:'gaveup',a,face:'left'});}
       }
     }
+    // Time an oven stood empty while someone waited for a pie nobody had started. Baking trays close this gap.
+    if(D.t<CFG.dayLength&&D.ovens.some(o=>!o)&&D.line.some(a=>!D.ovens.some(o=>o&&o.id===a.want)))D.gap+=dt;
     if(D.auto)ev.push(...this.autoBake(run,D));
     if(D.t>=CFG.dayLength&&D.next>=D.arrivals.length&&!D.line.length){D.done=true;ev.push({type:'closed'});}
     return ev;
@@ -919,12 +940,12 @@ const Sim={
     for(const s of STOCK){const keep=[];for(const l of run.inv[s.id]){if(l.exp<=run.day+1)spoiled[s.id]=(spoiled[s.id]||0)+l.q;else keep.push(l);}run.inv[s.id]=keep;}
     const unlocks=[];const newPicks=CFG.ingAt.filter(a=>before.sold<a&&run.sold>=a).length;
     if(newPicks)unlocks.push(newPicks>1?`${newPicks} topping unlocks`:'a topping unlock');
-    if(this.slots(run)>before.slots)unlocks.push('a new menu slot');
+    if(this.slots(run)>before.slots)unlocks.push('a new menu slot and display case');
     for(const id of run.known)if(id!=='plain'&&!run.menu.includes(id)&&run.menu.length<this.slots(run)){run.menu.push(id);if(run.mix[id]==null)run.mix[id]=1;}
     const redeemed=run.today&&run.today.redeemed?run.today.redeemed.cash:0;
     run.history.push({day:run.day,net:res.revenue+res.popRevenue+res.tips+redeemed-(run.spent||0),sold:res.c.bought,pops:res.c.pops,rep:run.rep,
-      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0),tossed:res.tossed,pies:res.pies,bad:STOCK.reduce((n,x)=>n+(x.cold&&spoiled[x.id]||0),0),clean:run.clean,cash:run.cash,sales:res.revenue+res.popRevenue+res.tips+redeemed,
-      reactions:{delighted:res.c.delighted,satisfied:res.c.satisfied,neutral:res.c.neutral,passed:res.c.passed,disgusted:res.c.disgusted,gaveup:res.c.gaveup,busy:res.c.busy}});
+      visitors:res.arrived,revenue:res.revenue+res.popRevenue+res.tips,happy:(res.c.delighted||0)+(res.c.satisfied||0),lost:(res.c.gaveup||0)+(res.c.busy||0)+(res.c.grossed||0),gap:res.gap,tossed:res.tossed,pies:res.pies,bad:STOCK.reduce((n,x)=>n+(x.cold&&spoiled[x.id]||0),0),clean:run.clean,cash:run.cash,sales:res.revenue+res.popRevenue+res.tips+redeemed,
+      reactions:{delighted:res.c.delighted,satisfied:res.c.satisfied,neutral:res.c.neutral,passed:res.c.passed,disgusted:res.c.disgusted,gaveup:res.c.gaveup,busy:res.c.busy,grossed:res.c.grossed}});
     run.spent=0;run.day++;
     if(this.seasonDay(run.day)===1)run.seasonEnd=this.season(run.day-1); // the summary to show; kept in the save until it's been seen
     return{spoiled,unlocks,canDirt};
@@ -982,6 +1003,7 @@ function header(){
 const U=l=>['','u1','u2','u3'][l];
 const daysLvl=d=>d<=1?3:d===2?2:d===3?1:0;
 const cleanLvl=c=>c<25?3:c<50?2:c<80?1:0;
+const ratLvl=r=>r>=0.3?3:r>=0.15?2:r>0?1:0;
 const supplyLvl=(have,need)=>have<=0?3:have<need?2:have<need*1.5?1:0;
 // Ranges shown in the morning (and counted against during the day).
 const lo=x=>Math.max(0,Math.round(x*0.75)),hi=x=>Math.round(x*1.3);
@@ -994,10 +1016,10 @@ function eventsHTML(f,morning='this morning'){
 }
 // On the night tally: the next day's weather and events. The day has already moved on, so run.day is tomorrow.
 function tomorrowHTML(){
-  const f=Sim.forecast(run),w=f.wx,pc=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+'%',g=v=>v?(v>0?'pos':'neg'):'';
-  return`<h3>Tomorrow</h3><div class="fc" id="tomorrow"><div class="wx">${pix(w.id)} ${w.name}, ${f.temp}°</div>
+  const rats=Sim.ratRisk(run),f=Sim.forecast(run),w=f.wx,pc=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+'%',g=v=>v?(v>0?'pos':'neg'):'';
+  return`<div class="fc" id="tomorrow"><div class="wx">${pix(w.id)} ${w.name}, ${f.temp}°</div>
    <div class="wxfx"><div><small>Traffic</small><b class="${g(w.traffic-1)}">×${w.traffic}</b></div><div><small>Buy chance</small><b class="${g(w.buy)}">${pc(w.buy)}</b></div><div><small>Pop chance</small><b class="${g(w.pop)}">${pc(w.pop)}</b></div></div>
-   ${eventsHTML(f,'tomorrow morning')||''}</div>`;
+   ${eventsHTML(f,'tomorrow morning')||''}${rats.total?`<div class="ev">Rat risk ${Math.round(rats.total*100)}%<p style="font-weight:400;color:var(--ink)">${[rats.dirt?`Dirt ${Math.round(rats.dirt*100)}%`:'',rats.trash?`${rats.tossed} tossed slice${rats.tossed===1?'':'s'} ${Math.round(rats.total*100)-Math.round(rats.dirt*100)}%`:''].filter(Boolean).join(', ')}.</p></div>`:''}</div>`;
 }
 // Breakdowns in Today's outlook can be hidden. The choice is remembered on this browser, across days and games.
 let folds={};try{folds=JSON.parse(localStorage.getItem('ppt.stand.folds'))||{}}catch(e){}
@@ -1026,8 +1048,9 @@ function renderPrep(){
   const can=id=>{const j=JOBS.find(x=>x.id===id);return !t.jobs[id]&&t.actions>=1&&run.cash>=j.cost&&!(id==='practice'&&run.skill>=CFG.maxSkill&&run.bake>=CFG.maxBake)&&!(id==='clean'&&run.clean>=100)&&!(id==='redeem'&&!run.cans);};
   const pop=Sim.have(run,'pop'),spop=stockOf('pop'),pcNow=Sim.popChance(run,fc),needPop=hi(vis*ch*pcNow);
   const job=(id,label)=>t.jobs[id]?'<span class="done">Done ✓</span>':`<button class="btn ${can(id)&&JOBS.find(j=>j.id===id).cost?'can':''}" data-job="${id}" ${can(id)?'':'disabled'}>${label}</button>`;
+  const rats=Sim.ratRisk(run);
   $('jobs').innerHTML=
-    row({icon:'spray',on:true,done:!!t.jobs.clean,warn:run.clean<80},`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`${sgn(Sim.cleanAdj(run.clean))} buy chance.`,job('clean','Scrub'))+
+    row({icon:'spray',on:true,done:!!t.jobs.clean,warn:run.clean<80},`<span class="${U(cleanLvl(run.clean))}">Cleanliness: ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</span>`,`${sgn(Sim.cleanAdj(run.clean))} buy chance.${rats.tossed?` ${rats.tossed} slice${rats.tossed===1?'':'s'} tossed last night.`:''}`,job('clean','Scrub'),qtyCell(Math.round(rats.total*100)+'%','rat risk',ratLvl(rats.total)))+
     row({icon:'recycle',on:can('redeem'),done:!!t.jobs.redeem},`<span class="${U(canDirt>=3?2:canDirt>=1?1:0)}">Cans collected</span>`,t.redeemed?`Redeemed for ${money(t.redeemed.cash)}.`:run.cans?`Worth ${money(Sim.redeemValue(run,fc))}${recNow?` (can drive, ${recNow}×)`:''}.${canDirt?` −${canDirt} cleanliness tonight.`:''}`:'From pop you sell.',job('redeem','Redeem'),qtyCell(run.cans,'cans',canDirt>=3?2:canDirt>=1?1:0))+
     row({icon:'megaphone',on:can('flyers'),done:!!t.jobs.flyers},'Hand out flyers','+25% visitors today.',job('flyers',`Flyers · ${money(JOBS.find(j=>j.id==='flyers').cost)}`))+
     row({icon:'pin',on:can('dough'),done:!!t.jobs.dough},'Prep dough','Faster pies and happier buyers today.',job('dough','Prep'))+
@@ -1087,7 +1110,7 @@ function renderPrep(){
    <div class="factors" id="fold-chance" ${folds.chance?'hidden':''}><span>Starting point</span><span>${Math.round(CFG.buy.base*100)}%</span>${Sim.factors(run,fc).filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k}</span><span class="${v<0?'neg':'pos'}">${sgn(v)}</span>`).join('')}</div>
    ${pies*CFG.slicesPerBatch<lb?`<div class="neg"><span>Stock bakes only</span><b>${pies*CFG.slicesPerBatch} slices</b></div>`:''}`;
   if(changed){const br=$('buyersTop');br.classList.remove('bump');void br.offsetWidth;br.classList.add('bump');}
-  $('mboard').hidden=true;$('upOpen').hidden=!shopList().length;
+  $('upOpen').hidden=!shopList().length;
   const ready=pies>0;
   $('open').disabled=!ready;$('openScene').hidden=!ready;$('scene').closest('.world').classList.remove('canopen');
   $('open').textContent=ready?'Open the stand →':'Buy flour, sauce and cheese first';
@@ -1096,17 +1119,14 @@ function renderPrep(){
 // Every upgrade on sale. A storage upgrade goes on sale once the one before it is owned.
 const shopList=()=>EQUIPMENT.filter(u=>!run.ups.includes(u.id)&&!(u.needs&&!run.ups.includes(u.needs))).sort((a,b)=>a.cost-b.cost);
 const buyUp=(r,u)=>{r.cash-=u.cost;r.ups.push(u.id);};
-const bs=(l,v,c,x)=>`<div><small>${l}</small><b class="${c||''}">${v}</b>${x||''}</div>`;
 const signed=v=>(v<0?'−':'+')+money(Math.abs(v)),happyPct=d=>d&&d.sold?Math.round(d.happy/d.sold*100):null;
 // A small arrow for a change. dir -1: lower is better.
 const chg=(now,was,m,dir=1)=>{if(now==null||was==null)return'';const d=now-was;return Math.abs(d)<0.5?'':`<small class="vs ${d*dir>0?'pos':'neg'}">${d>0?'▲':'▼'}${m?money(Math.abs(d)):Math.round(Math.abs(d))}</small>`;};
-// One day in four numbers. The night adds the change since the day before (was).
-const dayStats=(title,y,was)=>`<h3>${title}</h3><div class="mbs">${bs('Buyers',y.sold,'',was&&chg(y.sold,was.sold))}${bs('Happy buyers',y.sold?happyPct(y)+'%':'–','',was&&chg(happyPct(y),happyPct(was)))}${bs('Slices left',y.tossed??'–','',was&&chg(y.tossed,was.tossed,false,-1))}${bs('Net',signed(y.net),y.net<0?'neg':'pos')}</div>`;
 // Upgrades, in the same window as the recipe book. Each row carries the one number that upgrade would change.
 function showUpgrades(){
   const y=run.history[run.history.length-1]||{},rx=y.reactions||{},room=['Room per ingredient',Sim.cap(run,'flour')];
-  const STAT={sign:['Visitors yesterday',y.visitors],bench:['Line was full',rx.busy],fridge:['Cheese, toppings went bad',y.bad],oven2:['Gave up waiting',rx.gaveup],
-    board:['Specialties on menu',`${Sim.menu(run).length} of ${Sim.slots(run)}`],prep:['Pies you baked',y.pies],shelf:room,rack:room,storeroom:room};
+  const STAT={bin:['Slices tossed last night',y.tossed],sign:['Visitors yesterday',y.visitors],bench:['Line was full',rx.busy],fridge:['Cheese, toppings went bad',y.bad],oven2:['Gave up waiting',rx.gaveup],
+    board:['Specialties on menu',`${Sim.menu(run).length} of ${Sim.slots(run)}`],prep:['Pies you baked',y.pies],trays:['Oven empty, line waiting',y.gap==null?null:y.gap<0.1?'0 min':`${gameMin(y.gap)} min`],shelf:room,rack:room,storeroom:room};
   $('card').innerHTML=`<h2>Upgrades</h2><div class="uphead"><span>Upgrade</span><span>Right now</span><span>Cash ${money(run.cash)}</span></div>${shopList().map(u=>{const p=money(u.cost).replace('.00',''),[l,v]=STAT[u.id];
     return`<div class="uprow"><span><b>${u.name}</b><small>${u.desc}</small></span><span class="upstat"><b>${v??'–'}</b><small>${l}</small></span><button class="btn" data-up="${u.id}" aria-label="Buy ${u.name} for ${p}" ${run.cash<u.cost?'disabled':''}>Buy ${p}</button></div>`;}).join('')}<button class="go plain" id="closeUp">Back to the morning</button>`;
   $('overlay').hidden=false;$('closeUp').onclick=()=>{$('overlay').hidden=true;$('upOpen').focus({preventScroll:true});};
@@ -1148,16 +1168,6 @@ function freshCell(groups,byDay,when,cap,have){
   const label=!groups.length?'':groups.length===1&&have>1?`All ${verb} bad ${w0}`:`${n0} ${verb} bad ${w0}`;
   return`<span class="stkt" title="${tip}"><span class="fbs">${slots.join('')}</span><b>${have}<small>/${cap}</small></b></span>${label?`<span class="fl">${label}</span>`:''}`;
 }
-// Day over day: today against yesterday, from run.history.
-function dayOverDay(){
-  const h=run.history,t=h[h.length-1],y=h[h.length-2];if(!t)return'';
-  const rows=[['Visitors','visitors',1],['Buyers','sold',1],['Pops sold','pops',1],['Sales','revenue',1,true],['Net','net',1,true],['Happy buyers','happy',1],['Lost customers','lost',-1],['Reputation','rep',1],['Cleanliness','clean',1]];
-  const f=(v,m)=>v==null?'–':m?money(v):Math.round(v);
-  const body=rows.filter(([,k])=>t[k]!=null).map(([label,k,dir,m])=>{const a=y?y[k]:null,b=t[k];const d=a==null?null:b-a;const good=d==null||Math.abs(d)<0.5?null:d*dir>0;
-    return`<div class="dod"><span>${label}</span><span>${y?f(a,m):''}</span><span>${f(b,m)}</span><b class="${good==null?'':good?'pos':'neg'}">${d==null?'':Math.abs(d)<0.5?'same':(d>0?'▲ ':'▼ ')+(m?money(Math.abs(d)):Math.round(Math.abs(d)))}</b></div>`;}).join('');
-  return`<div class="dodbox"><div class="dod head"><span></span><span>${y?`Day ${Sim.seasonDay(y.day)}`:''}</span><span>Day ${Sim.seasonDay(t.day)}</span><span>${y?'Change':''}</span></div>${body}</div>`;
-}
-
 // ---- Recipe notebook ----
 let nbPick=[],nbMsg='',nbNew='';
 function showNotebook(){
@@ -1233,7 +1243,7 @@ function endTest(){test=null;$('prepPanel').inert=false;$('scene').closest('.wor
 
 // ---- Open ----
 let paused=false;
-const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left'};
+const FACE_NAMES={delighted:'Delighted',happy:'Happy',neutral:'Neutral',unhappy:'Unhappy',left:'Left',grossed:'Grossed out'};
 $('upOpen').onclick=showUpgrades;
 // Clicking the scene moves a recipe test or the night along. In the morning it does nothing: only the button opens the stand.
 $('scene').addEventListener('click',()=>{if(test)testClick();else if(phase==='closed'&&!$('nightPanel').hidden)$('next').click();});
@@ -1242,8 +1252,8 @@ $('open').onclick=()=>{
   fadeScene();$('openScene').hidden=$('upOpen').hidden=true;$('scene').closest('.world').classList.remove('canopen');
   const vis=Sim.visitors(run,Sim.forecast(run));
   res=Sim.startDay(run);res.auto=!!run.autoRun&&run.ups.includes('prep');res.range=[lo(vis),hi(vis)];
-  phase='open';paused=false;sprites=[];lineSig='';
-  live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0}};
+  phase='open';paused=false;sprites=[];rat=null;lineSig='';
+  live={cash:run.cash,rep:run.rep,c:{bought:0,pops:0,passed:0,gaveup:0,busy:0,grossed:0},faces:{delighted:0,happy:0,neutral:0,unhappy:0,left:0,grossed:0}};
   $('prepPanel').hidden=true;$('livePanel').hidden=false;$('log').innerHTML='';
   setOpenLayout(true);
   sfx('ding');renderControls();renderLive(true);header();
@@ -1255,7 +1265,7 @@ function renderControls(){
 }
 // Open-day layout: clock and speed move into the header, the scene gets shorter, the service strip sits under it.
 function setOpenLayout(on){
-  $('dayctl').hidden=!on;$('speeds').hidden=!on;if(on)$('mboard').hidden=true;
+  $('dayctl').hidden=!on;$('speeds').hidden=!on;
   document.querySelector('.mast').classList.toggle('opening',on);document.querySelector('.world').classList.toggle('short',on);
 }
 // Each recipe's colour, for its slice icon everywhere on the day screen.
@@ -1271,7 +1281,7 @@ $('auto').onclick=()=>{if(phase!=='open'||!run.ups.includes('prep'))return;res.a
   if(res.auto)for(const e of Sim.autoBake(run,res))logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie in the oven`,false,null,'auto','k');
   renderControls();renderLive(true);};
 $('wipe').onclick=()=>{if(phase!=='open')return;const err=Sim.wipe(res);if(err)ovenFlash(err);else sfx('tap');renderLive(true);};
-function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){ovenFlash(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`${sliceIco(id)} ${shortName(id)} pie queued`:`${sliceIco(id)} ${shortName(id)} pie in the oven`,false,null,res.queue.length>q?'goes in when an oven frees':paused?'starts on resume':'','k');}renderLive(true);}
+function bakeNow(id){const q=res.queue.length,err=Sim.bake(run,res,id);if(err){ovenFlash(err);sfx('bad');}else{sfx('tap');logLine(res.queue.length>q?`${sliceIco(id)} ${shortName(id)} pie on a tray`:`${sliceIco(id)} ${shortName(id)} pie in the oven`,false,null,res.queue.length>q?'goes in when an oven frees':paused?'starts on resume':'','k');}renderLive(true);}
 $('livePanel').addEventListener('click',e=>{const b=e.target.closest('[data-bake]');if(!b||phase!=='open')return;bakeNow(b.dataset.bake);});
 document.addEventListener('keydown',e=>{if(phase!=='open'||e.target.closest('input,select'))return;const n=+e.key;
   if(n>=1&&n<=9){const ids=['plain',...res.menu];if(ids[n-1])bakeNow(ids[n-1]);}
@@ -1282,7 +1292,7 @@ function logLine(t,ev,face,note,cls){if(cls==='k')return;const li=document.creat
   li.className=(ev?'ev ':'')+(cls||'')+' new';setTimeout(()=>li.classList.remove('new'),1600);$('log').prepend(li);while($('log').children.length>60)$('log').lastChild.remove();}
 function banner(t){$('banner').textContent=t;$('banner').hidden=false;clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').hidden=true,3500);}
 function clockText(t){const m=Math.round(11*60+t/CFG.dayLength*8*60),h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return`${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`;}
-function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy};}
+function faceCounts(c){return{delighted:c.delighted,happy:c.satisfied,neutral:c.neutral+c.passed,unhappy:c.disgusted,left:c.gaveup+c.busy,grossed:c.grossed||0};}
 function facesRow(c,counts){const f=counts||faceCounts(c);return Object.keys(FACE_NAMES).map(k=>`<span title="${FACE_NAMES[k]}"><img class="face" src="${faceURL(k)}" alt="${FACE_NAMES[k]}">${f[k]}</span>`).join('');}
 function renderLive(force){
   const D=res,ids=['plain',...D.menu],S=CFG.slicesPerBatch;
@@ -1293,10 +1303,10 @@ function renderLive(force){
   // Who is covered: slices on the counter first, then each pie in an oven (8 slices), then queued pies. The line goes first, then whoever is walking up.
   const cover={};for(const id of ids)cover[id]=(D.counter[id]?D.counter[id].n:0);
   const coming=[];D.ovens.forEach((o,i)=>{if(o)coming.push({id:o.id,left:S,label:`in oven ${i+1}`});});
-  D.queue.forEach(q=>coming.push({id:q.id,left:S,label:'queued'}));
+  D.queue.forEach(q=>coming.push({id:q.id,left:S,label:'on a tray'}));
   const uncovered={},want={};
   const cueFor=id=>{want[id]=(want[id]||0)+1;
-    if(cover[id]>0){cover[id]--;return['on counter','ok'];}
+    if(cover[id]>0){cover[id]--;return['in the case','ok'];}
     const c=coming.find(c=>c.id===id&&c.left>0);if(c){c.left--;return[c.label,'wait'];}
     uncovered[id]=(uncovered[id]||0)+1;return['not baking','no'];};
   const spots=Sim.lineSpots(run);
@@ -1318,8 +1328,8 @@ function renderLive(force){
     if(!o)return`<div class="ovr idle"><b>Oven ${i+1}</b><span class="what">Empty<span class="pbar"></span></span><span>free</span></div>`;
     const tot=o.total||CFG.bakeTime,setOnly=paused&&o.left>=tot;
     return`<div class="ovr"><b>Oven ${i+1}</b><span class="what"><span>${sliceIco(o.id)} ${shortName(o.id)}${setOnly?' <small>starts on resume</small>':D.wiping>0?' <small>stopped, wiping</small>':''}</span><span class="pbar"><i style="width:${(1-o.left/tot)*100}%"></i></span></span><span>${gameMin(o.left)} min</span></div>`;}).join('');
-  const free=D.wiping>0?false:D.ovens.some(o=>!o),canQueue=D.queue.length<CFG.queueMax;
-  $('ovenNote').className=flash&&performance.now()<flash.until?'u3':'';$('ovenNote').textContent=flash&&performance.now()<flash.until?flash.t:D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?'Full: a pick waits in the queue':'';
+  const free=D.wiping>0?false:D.ovens.some(o=>!o),trays=Sim.queueMax(run)>0,canQueue=D.queue.length<Sim.queueMax(run);
+  $('ovenNote').className=flash&&performance.now()<flash.until?'u3':'';$('ovenNote').textContent=flash&&performance.now()<flash.until?flash.t:D.queue.length?`Next in: ${D.queue.map(q=>shortName(q.id)).join(', ')}`:D.done?'Closed':D.wiping>0?'Stopped while wiping':paused?'Paused: pick pies now':!free?(trays?'Full: a pick waits on a tray':'Full'):'';
   // Counter: what is ready of each type, who wants it, and the bake button for it, in one card.
   const inOv=id=>D.ovens.filter(o=>o&&o.id===id).length+D.queue.filter(q=>q.id===id).length;
   const total=ids.reduce((a,id)=>a+(D.counter[id]?D.counter[id].n:0),0);
@@ -1331,20 +1341,20 @@ function renderLive(force){
         <div class="pn"><b>${n}</b><span>slice${n===1?'':'s'} ready${C.stale?`, <span class="u2">${C.stale} stale</span>`:''}</span></div>
         <div class="ts">${Array.from({length:Math.min(n,8)},()=>sliceIco(id)).join('')}${n>8?` +${n-8}`:''}</div>
         <div class="pd"><span>${w?`${w} want${w===1?'s':''} it`:'nobody waiting'}${ov?` · ${ov} baking`:''}</span>${u?`<b class="cue-no">need ${u} more</b>`:''}</div>
-        <button class="btn bk ${u&&np?'hot':''}" data-bake="${id}" ${off?'disabled':''}><span class="bt"><b>Bake a pie</b><kbd>${i+1}</kbd></span><small>${np?`${np} pie${np===1?'':'s'} of stock${!free&&canQueue?', goes in the queue':''}`:'out of stock'}</small></button>
+        <button class="btn bk ${u&&np?'hot':''}" data-bake="${id}" ${off?'disabled':''}><span class="bt"><b>Bake a pie</b><kbd>${i+1}</kbd></span><small>${!np?'out of stock':!free&&!canQueue?(trays?'trays full':D.wiping>0?'wiping':D.ovens.length>1?'ovens full':'oven full'):free?`${np} pie${np===1?'':'s'} of stock`:'waits on a tray'}</small></button>
       </div>`;}).join('');}
   $('trayNote').textContent=`${total} slice${total===1?'':'s'} ready`;
   $('autoNote').textContent=D.auto?(D.t>=CFG.dayLength*CFG.auto.stopAt?'no new pies this late':'bakes your mix'):'you pick every pie';
-  $('wipe').innerHTML=`${pix('spray')}Wipe <b class="${U(cleanLvl(D.clean))}">${D.wiping>0?'wiping':Math.round(D.clean)}</b>`;
+  $('wipe').classList.toggle('hot',D.ratLeft>0&&!D.wiping);$('wipe').innerHTML=`${pix('spray')}${D.ratLeft>0?'Wipe, chase rat':'Wipe'} <b class="${U(cleanLvl(D.clean))}">${D.wiping>0?'wiping':Math.round(D.clean)}</b>`;
   $('wipe').title=`Cleanliness ${Math.round(D.clean)} (${Sim.cleanWord(D.clean).toLowerCase()}). A wipe adds ${CFG.clean.wipe} and stops the ovens ${CFG.clean.wipeTime}s.`;
-  $('wipe').disabled=D.wiping>0||D.clean>=100;
+  $('wipe').disabled=D.wiping>0||D.clean>=100&&!(D.ratLeft>0);
   // Buy chance as it stands right now: cleanliness and supplies change during the day.
   const fs=Sim.factors(run,D.act,D),ch=Sim.chanceNow(run,D);
   $('chanceHead').textContent=`${Math.round(ch*100)}%`;
   const csig=fs.map(f=>f[1].toFixed(3)).join()+D.popChance;
   if(force||csig!==chanceSig){chanceSig=csig;const sgn=v=>(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%';
     $('chanceLive').innerHTML=`<span>Starting point <b>${Math.round(CFG.buy.base*100)}%</b></span>${fs.filter(([k,v])=>k!=='Base'&&Math.abs(v)>0.004).map(([k,v])=>`<span>${k} <b class="${v<0?'neg':'pos'}">${sgn(v)}</b></span>`).join('')}<span class="pop">Pop chance per slice <b>${Math.round(D.popChance*100)}%</b></span>`;}
-  const v=live.c,off=v.gaveup+v.busy;
+  const v=live.c,off=v.gaveup+v.busy+v.grossed;
   $('tally').innerHTML=[['Visitors',`${D.arrived}<small>/${D.range[0]}–${D.range[1]}</small>`,''],['Buyers',v.bought,'good'],['Pops',v.pops,'good'],['Walked off',off,off?'bad':'']].map(([l,v,k])=>`<span class="${k}"><b>${v}</b> ${l}</span>`).join('');
   const hap=live.faces.delighted+live.faces.happy,buy=live.c.bought,y=run.history[run.history.length-1],yp=y&&y.sold?Math.round(y.happy/y.sold*100):null,tp=buy?Math.round(hap/buy*100):null;
   $('faces').innerHTML=`<span class="rxh">Reactions</span>${facesRow(null,live.faces)}<span class="hp">Happy buyers <b>${tp==null?'–':tp+'%'}</b>${yp!=null?` <small class="${tp==null||tp===yp?'':tp>yp?'pos':'neg'}">yesterday ${yp}%</small>`:''}</span>`;
@@ -1359,6 +1369,8 @@ function stepOpen(dt){
     if(e.type==='baked'){sfx('ding');logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie out`,false,null,`+${CFG.slicesPerBatch} slices`,'k');dirty=true;continue;}
     if(e.type==='oven'){logLine(`${sliceIco(e.id)} ${shortName(e.id)} pie in the oven`,false,null,e.queued?'from the queue':'auto','k');dirty=true;continue;}
     if(e.type==='closed')continue;
+    if(e.type==='rat'){ratStart();banner(`A rat got in.${e.ate?` It ate ${e.ate} slice${e.ate===1?'':'s'}.`:''}`);logLine('A rat got in',true,null,e.ate?`ate ${e.ate} slice${e.ate===1?'':'s'}`:'');sfx('bad');dirty=true;continue;}
+    if(e.type==='ratgone'){if(rat)rat.out=true;logLine(e.chased?'Wiped down, the rat ran off':'The rat ran off',true);dirty=true;continue;}
     if(e.type==='wiped'){sfx('ding');logLine(`Wiped down`,false,null,`cleanliness ${Math.round(res.clean)}`,"k");dirty=true;continue;}
     // Customer outcomes play out when that customer's sprite gets to the window (or walks off), not when the sim decides them.
     spriteEvent(e,reaction(e));
@@ -1369,16 +1381,17 @@ function stepOpen(dt){
 }
 // What the player sees and hears for one customer's outcome: face count, log line, sound, cash and stars.
 function reaction(e){
-  if(!['sold','pass','gaveup','busy'].includes(e.type))return null;
+  if(!['sold','pass','gaveup','busy','grossed'].includes(e.type))return null;
   const L=live,popPrice=res.popPrice;
   return()=>{
     if(!L||L!==live)return;
     L.faces[e.face]++;
-    const WHY={stale:'stale slice',fallback:'not what they wanted',dirty:'dirty stand',fast:'served right away',bargain:'good price',recipe:'loved the recipe'};
+    const WHY={stale:'stale slice',fallback:'not what they wanted',fast:'served right away',bargain:'good price',recipe:'loved the recipe'};
     if(e.type==='sold'){L.cash+=e.price+(e.pop?popPrice:0);L.rep+=e.rep;L.c.bought++;if(e.pop)L.c.pops++;sfx(e.mood==='disgusted'?'bad':'coin');
       const note=e.why?WHY[e.why]:e.fallback?`wanted ${shortName(e.a.want)}`:'';
       logLine(`${sliceIco(e.id)} ${e.a.critic?'Critic · ':''}${shortName(e.id)} ${money(e.price)}${e.pop?` + pop`:''}`,false,e.face,note,e.mood==='disgusted'?'bad':e.mood==='delighted'?'good':'');}
     else if(e.type==='pass'){L.c.passed++;logLine('Walked on',false,'neutral','didn\'t buy');}
+    else if(e.type==='grossed'){L.rep+=CFG.rep.grossed-(e.a.critic?4:0);L.c.grossed++;sfx('bad');logLine(`${e.a.critic?'Critic · ':''}Grossed out, left`,false,'grossed',e.rat?'saw the rat':'dirty stand','bad');}
     else{L.rep+=CFG.rep[e.type]+(e.type==='gaveup'&&e.a.critic?-4:0);L.c[e.type]++;sfx('bad');
       logLine(e.type==='gaveup'?`${sliceIco(e.a.want)} Left the line`:'Line full, walked off',false,'left',e.type==='gaveup'?`waited too long for ${shortName(e.a.want)}`:'no room in line','bad');}
     L.rep=clamp(L.rep,0,100);
@@ -1392,7 +1405,7 @@ function spriteEvent(e,show){
   let sp=sprites.find(s=>s.id===e.a.id);
   if(!sp){sp={id:e.a.id,x:-14,critic:e.a.critic,want:e.a.want,look:makeLook(e.a),face:null,faceT:0};sprites.push(sp);}
   if(show){sp.face=e.face;sp.faceT=2;show();}
-  if(e.type==='join'){sp.state='wait';}else{sp.state='go';/* only buyers stop at the window */sp.after=e.type==='sold'?1.2:0;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
+  if(e.type==='join'){sp.state='wait';}else if(e.type==='grossed'){sp.state='balk';sp.after=1.3;/* stops where they are, then leaves */}else{sp.state='go';/* only buyers stop at the window */sp.after=e.type==='sold'?1.2:0;sp.slice=e.type==='sold';sp.pop=!!e.pop;}
 }
 // dt moves the sprites (scaled by game speed); real is wall-clock time, so a face stays up just as long at 4×.
 // Visitors start walking early, timed so they reach the stand (or the back of the line) at the moment the sim deals with them.
@@ -1413,6 +1426,7 @@ function updateSprites(dt,real){
     if(sp.state==='approach'&&(!res||phase!=='open')){sp.state='go';sp.after=0;}
     if(sp.state==='approach'){const want=Math.max(-14,SPOT(sp.a)-Math.max(0,sp.a.t-res.t)*sp.v),d=want-sp.x;
       sp.x+=Math.sign(d)*Math.min(Math.abs(d),1.8*sp.v*dt);sp.walking=dt>0&&Math.abs(d)>0.5;continue;}
+    if(sp.state==='balk'){sp.walking=false;sp.after-=dt;if(sp.after<=0){sp.state='go';sp.after=0;}continue;}
     const li=waiting.indexOf(sp.id);
     if(li>=0)target=310-li*24,sp.state='wait';
     else if(sp.state==='wait')sp.state='go',sp.after=0;
@@ -1429,9 +1443,10 @@ const FACES={
   happy:{fill:'#d9e27c',px:[[3,3],[5,3],[2,5],[6,5],[3,6],[4,6],[5,6]]},
   neutral:{fill:'#e8d089',px:[[3,3],[5,3],[3,6],[4,6],[5,6]]},
   unhappy:{fill:'#e79a5a',px:[[3,3],[5,3],[3,5],[4,5],[5,5],[2,6],[6,6]]},
-  left:{fill:'#c9c3b0',px:[[2,3],[3,3],[5,3],[6,3],[3,6],[4,6],[5,6]]}
+  left:{fill:'#c9c3b0',px:[[2,3],[3,3],[5,3],[6,3],[3,6],[4,6],[5,6]]},
+  grossed:{fill:'#6fae98',px:[[2,2],[3,3],[2,4],[6,2],[5,3],[6,4],[2,5],[3,5],[4,5],[5,5],[6,5]],tongue:[[4,6],[5,6],[4,7],[5,7]]}
 };
-function drawFace(r,kind,x0,y0,s){const f=FACES[kind];FACE_BASE.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')r(x0+i*s,y0+j*s,s,s,v==='1'?'#263b2e':f.fill);}));for(const [i,j] of f.px)r(x0+i*s,y0+j*s,s,s,'#263b2e');}
+function drawFace(r,kind,x0,y0,s){const f=FACES[kind];FACE_BASE.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')r(x0+i*s,y0+j*s,s,s,v==='1'?'#263b2e':f.fill);}));for(const [i,j] of f.px)r(x0+i*s,y0+j*s,s,s,'#263b2e');for(const [i,j] of f.tongue||[])r(x0+i*s,y0+j*s,s,s,'#d9577a');}
 const faceCache={};
 function faceURL(kind){if(faceCache[kind])return faceCache[kind];const cv=document.createElement('canvas');cv.width=cv.height=18;const x=cv.getContext('2d');
   drawFace((a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);},kind,0,0,2);return faceCache[kind]=cv.toDataURL();}
@@ -1444,42 +1459,48 @@ function closeDay(){
   const st=Sim.settle(run,res);
   save();live=null;header();
   const c=res.c;
-  const bars=[['Buyers',c.bought,'#31593e'],['Walked on',c.passed,'#a3aa8e'],['Gave up waiting',c.gaveup,'#9d4431'],['Line full',c.busy,'#9d4431']];
-  const max=Math.max(1,...bars.map(b=>b[1]));
   const spoiled=Object.entries(st.spoiled).map(([id,q])=>`${q} ${stockOf(id).name.toLowerCase()}`).join(', ');
   const hist=run.history,td=hist[hist.length-1],yd=hist[hist.length-2],net=td.net;
-  const W={stale:'stale slice',fallback:'not what they wanted',dirty:'dirty stand',fast:'served right away',bargain:'good price',recipe:'loved the recipe'};
-  const whys=ks=>ks.filter(k=>res.why&&res.why[k]).map(k=>`${res.why[k]} ${W[k]}`).join(', '),good=whys(['fast','bargain','recipe']),bad=whys(['stale','fallback','dirty']);
-  showNight(dayStats(`Day ${Sim.seasonDay(td.day)}`,td,yd),tomorrowHTML(),[[
+  const W={stale:'stale slice',fallback:'not what they wanted',fast:'served right away',bargain:'good price',recipe:'loved the recipe'};
+  const whys=ks=>ks.filter(k=>res.why&&res.why[k]).map(k=>`${res.why[k]} ${W[k]}`).join(', '),good=whys(['fast','bargain','recipe']),bad=whys(['stale','fallback']);
+  // Every number appears once, with the change from yesterday beside it.
+  const Y=yd||{},yr=Y.reactions||{},ch=(now,was,dir,m)=>yd?chg(now,was,m,dir):'';
+  const bars=[['Buyers',c.bought,'#31593e',Y.sold,1],['Walked on',c.passed,'#a3aa8e',yr.passed,-1],['Gave up waiting',c.gaveup,'#9d4431',yr.gaveup,-1],['Line full',c.busy,'#9d4431',yr.busy,-1],['Grossed out',c.grossed,'#4f8a76',yr.grossed,-1]];
+  const max=Math.max(1,...bars.map(b=>b[1]));
+  const felt=[['delighted',c.delighted],['happy',c.satisfied],['neutral',c.neutral],['unhappy',c.disgusted]];
+  showNight([[
    ['Money',`<div class="receipt">
    ${Object.entries(res.byRecipe).map(([id,b])=>`<div><span>${recipeOf(id).name}: ${b.n} × ${money(Sim.priceOf({...run,price:res.price},id))}</span><b>${money(b.revenue)}</b></div>`).join('')||'<div><span>No slices sold</span><b>$0.00</b></div>'}
    ${c.pops?`<div><span>Pop: ${c.pops} × ${money(res.popPrice)}</span><b>${money(res.popRevenue)}</b></div>`:''}
    ${res.tips?`<div><span>Tips and luck</span><b>${money(res.tips)}</b></div>`:''}
    ${redeemed?`<div><span>Cans: ${redeemed.cans} redeemed</span><b>${money(redeemed.cash)}</b></div>`:''}
    ${spentToday?`<div class="neg"><span>Bought this morning</span><b>−${money(spentToday)}</b></div>`:''}
-   <div class="tot"><span>Net</span><span class="${net<0?'neg':'pos'}">${signed(net)}</span></div></div>`],
-   ['Customers',`<div class="faces">${facesRow(c)}</div>
-   <div class="why">${bars.map(([l,v,col])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b></div>`).join('')}</div>
+   <div class="tot"><span>Net</span><span class="${net<0?'neg':'pos'}">${ch(net,Y.net,1,true)} ${signed(net)}</span></div></div>`],
+   ['Customers',`<div class="why night">${bars.map(([l,v,col,was,dir])=>`<div><span>${l}</span><i style="width:${v/max*100}%;background:${col}"></i><b>${v}</b><span>${ch(v,was,dir)}</span></div>`).join('')}</div>
+   <div class="receipt"><div><span>Visitors</span><b>${ch(td.visitors,Y.visitors,1)} ${td.visitors}</b></div>
+   <div><span>Reputation</span><b class="${res.repDelta<0?'neg':'pos'}">${res.repDelta<0?'−':'+'}${Math.abs(res.repDelta).toFixed(1)}</b></div>
+   <div class="tot"><span>Happy buyers</span><span>${ch(happyPct(td),happyPct(yd),1)} ${c.bought?happyPct(td)+'%':'–'}</span></div></div>
+   ${c.bought?`<div class="faces">${felt.map(([k,n])=>`<span title="${FACE_NAMES[k]}"><img class="face" src="${faceURL(k)}" alt="${FACE_NAMES[k]}">${n}</span>`).join('')}</div>`:''}
    ${good||bad?`<div class="whyr">${good?`<div><span>Delighted because</span><b class="pos">${good}</b></div>`:''}${bad?`<div><span>Unhappy because</span><b class="neg">${bad}</b></div>`:''}</div>`:''}`]],[
-   ['The day',dayOverDay()],
+   ['Tomorrow',tomorrowHTML()],
    ['The stand',`<div class="receipt">
-   <div><span>Pies baked</span><b>${res.pies}${res.inOven?` (${res.inOven} left in the oven)`:''}</b></div>
-   <div><span>Slices tossed</span><b>${res.tossed}${res.stolen?` (${res.stolen} stolen)`:''}</b></div>
+   <div><span>Pies baked</span><b>${ch(res.pies,Y.pies,1)} ${res.pies}${res.inOven?` (${res.inOven} unfinished)`:''}</b></div>
+   <div><span>Slices tossed</span><b>${ch(res.tossed,Y.tossed,-1)} ${res.tossed}</b></div>
+   ${res.ratAte?`<div class="neg"><span>Slices eaten by a rat</span><b>${res.ratAte}</b></div>`:''}
+   ${res.stolen?`<div class="neg"><span>Slices stolen</span><b>${res.stolen}</b></div>`:''}
    ${spoiled?`<div class="neg"><span>Went bad</span><b>${spoiled}</b></div>`:''}
-   <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</b></div>
+   <div><span>Cleanliness</span><b class="${U(cleanLvl(run.clean))}">${ch(run.clean,Y.clean,1)} ${Math.round(run.clean)} (${Sim.cleanWord(run.clean).toLowerCase()})</b></div>
    ${st.canDirt?`<div><span>Dirt from cans</span><b class="neg">−${st.canDirt}</b></div>`:''}
-   <div><span>Cans collected</span><b>${run.cans}${c.pops?` (+${c.pops})`:''}</b></div>
-   <div><span>Lifetime slices sold</span><b>${run.sold}</b></div>
+   <div><span>Cans held</span><b>${run.cans}</b></div>
    ${Sim.ingPicks(run)>0?'<div><span>Topping unlock</span><b class="pos">ready</b></div>':Sim.nextIngAt(run)!=null&&STOCK.some(x=>x.top&&!Sim.unlocked(run,x.id))?`<div><span>Next topping unlock</span><b>${Sim.nextIngAt(run)} sold</b></div>`:''}
    </div>`]]],
    run.seasonEnd?`Season ${run.seasonEnd} summary →`:`Day ${Sim.seasonDay(run.day)} morning →`,toMorning);
   if(st.unlocks.length){clearTimeout(banner.t);$('banner').textContent=`New: ${st.unlocks.map(u=>u.replace(/^a (new )?/,'')).join(', ')}`;$('banner').hidden=false;}
 }
-// The stand after close: two cards on the night scene, the details in panels under it, and one way on. Used by the tally and the season summary.
-function showNight(left,right,cols,label,next){
+// The stand after close: the scene stays clear, the numbers are in panels under it. Used by the tally and the season summary.
+function showNight(cols,label,next){
   fadeScene();clearTimeout(banner.t);$('banner').hidden=true;$('overlay').hidden=true;
   $('prepPanel').hidden=$('livePanel').hidden=true;$('nightPanel').hidden=false;setOpenLayout(false);
-  $('mboard').hidden=$('mbDay').hidden=$('mbEquip').hidden=false;$('mbDay').innerHTML=left;$('mbEquip').innerHTML=right;
   $('nightPanel').innerHTML=cols.map(c=>`<section class="col">${c.map(([t,h])=>`<div class="stepbox"><h3>${t}</h3>${h}</div>`).join('')}</section>`).join('')+`<div class="openbar"><div></div><button class="go" id="next">${label}</button></div>`;
   $('next').onclick=next;$('upOpen').hidden=true;$('openScene').textContent=label;$('openScene').hidden=false;$('scene').closest('.world').classList.add('canopen');
   window.scrollTo(0,0);
@@ -1499,11 +1520,9 @@ function showSeason(){
     return`<div class="dod"><span>${label}</span><span>${pct(a)}</span><span>${pct(b)}</span><b class="${d?(d*dir>0?'pos':'neg'):''}">${d==null?'':d?`${d>0?'▲':'▼'} ${Math.abs(d)} pts`:'same'}</b></div>`;};
   const add=d=>d>0?` <small class="pos">+${d}</small>`:'';
   const tops=STOCK.filter(x=>x.top).length;
-  const left=`<h3>Season ${n}</h3><div class="mbs">${bs('Buyers',T.sold,'',PT&&chg(T.sold,PT.sold))}${bs('Happy buyers',pct(T.happyPct),'',PT&&chg(T.happyPct,PT.happyPct))}${bs('Reputation',Math.round(S.rep),'',chg(S.rep,was.rep))}${bs('Net',signed(T.net),T.net<0?'neg':'pos')}</div>`;
-  const right=best?`<h3>Best day</h3><div class="fc"><div class="wx">${pix(bf.wx.id)} Day ${Sim.seasonDay(best.day)}, ${bf.wx.name.toLowerCase()}</div>
-   <div class="wxfx"><div><small>Sales</small><b>${money(sales(best))}</b></div><div><small>Buyers</small><b>${best.sold}</b></div><div><small>Pops</small><b>${best.pops||0}</b></div></div>${bf.planned?`<div class="ev">${bf.planned.name}</div>`:''}</div>`:'';
-  showNight(left,right,[[
-   ['Sales each day',`<div class="sbars" role="img" aria-label="${S.days.map(d=>`Day ${Sim.seasonDay(d.day)}: ${money(sales(d))}`).join(', ')}">${S.days.map(d=>`<div title="Day ${Sim.seasonDay(d.day)}: ${money(sales(d))}, ${d.sold} buyers"><span><i class="${d===best?'best':''}" style="height:${Math.max(2,sales(d)/top*100)}%"></i></span><small>${Sim.seasonDay(d.day)}</small></div>`).join('')}</div>`],
+  showNight([[
+   [`Season ${n}: sales each day`,`<div class="sbars" role="img" aria-label="${S.days.map(d=>`Day ${Sim.seasonDay(d.day)}: ${money(sales(d))}`).join(', ')}">${S.days.map(d=>`<div title="Day ${Sim.seasonDay(d.day)}: ${money(sales(d))}, ${d.sold} buyers"><span><i class="${d===best?'best':''}" style="height:${Math.max(2,sales(d)/top*100)}%"></i></span><small>${Sim.seasonDay(d.day)}</small></div>`).join('')}</div>
+   ${best?`<div class="receipt"><div><span>Best day: Day ${Sim.seasonDay(best.day)}, ${(bf.planned?bf.planned.name:bf.wx.name).toLowerCase()}</span><b>${money(sales(best))}</b></div></div>`:''}`],
    ['Money',`<div class="receipt">
    <div><span>Sales</span><b>${money(T.sales)}</b></div>
    <div class="neg"><span>Stock, jobs and recipes</span><b>−${money(T.sales-T.net)}</b></div>
@@ -1511,9 +1530,10 @@ function showSeason(){
    ${PT?`<div><span>Season ${n-1} net</span><b>${signed(PT.net)}</b></div>`:''}
    ${upCost?`<div><span>Spent on upgrades (not in net)</span><b>${money(upCost)}</b></div>`:''}</div>`]],[
    ['Customers',`${T.reactions?`<div class="faces">${facesRow(T.reactions)}</div>`:''}
-   <div class="receipt"><div><span>Visitors</span><b>${T.visitors}${PT?' '+chg(T.visitors,PT.visitors):''}</b></div><div><span>Lost customers</span><b class="${T.lost?'neg':''}">${T.lost} (${pct(T.lostPct)})</b></div></div>
+   <div class="receipt"><div><span>Visitors</span><b>${T.visitors}${PT?' '+chg(T.visitors,PT.visitors):''}</b></div><div><span>Buyers</span><b>${T.sold}${PT?' '+chg(T.sold,PT.sold):''}</b></div><div><span>Happy buyers</span><b>${pct(T.happyPct)}${PT?' '+chg(T.happyPct,PT.happyPct):''}</b></div><div><span>Lost customers</span><b class="${T.lost?'neg':''}">${T.lost} (${pct(T.lostPct)})</b></div></div>
    <div class="dodbox"><div class="dod head"><span></span><span>Week 1</span><span>Week 2</span><span>Change</span></div>${wk('Happy buyers','happyPct',1)}${wk('Unhappy buyers','unhappyPct',-1)}${wk('Lost customers','lostPct',-1)}</div>`],
    [`Carried into Season ${n+1}`,`<div class="receipt">
+   <div><span>Reputation</span><b>${Math.round(S.rep)} ${chg(S.rep,was.rep)}</b></div>
    <div><span>Recipes found</span><b>${run.known.length-1} of ${RECIPES.length-1}${add(run.known.length-was.known)}</b></div>
    <div><span>Recipe upgrades</span><b>${Sim.levels(run)} of ${RECIPES.length*CFG.recipeUp.costs.length}${add(Sim.levels(run)-(was.lvls||0))}</b></div>
    <div><span>Toppings unlocked</span><b>${run.ings.length} of ${tops}${add(run.ings.length-was.ings)}</b></div>
@@ -1653,6 +1673,24 @@ function drawTest(r,T,now){
     else if(!out.found)for(let i=0;i<3;i++){const f=(now/1500+i*.33)%1;r(PX-7+i*7+Math.sin(f*6)*2,PY-14-f*12,2,3,'#7a7466');}
   }
 }
+// Display cases on the counter: one for plain and one per menu slot, in the same order as the panel. Each holds up to 8 slices in view.
+const CASE={w:23,step:25,right:322,y:133,h:17};
+const caseX=k=>CASE.right-(Sim.slots(run)-k)*CASE.step;
+function drawCases(r){
+  const D=phase==='open'&&res,ids=D?['plain',...D.menu]:[];
+  for(let k=0;k<=Sim.slots(run);k++){const x=caseX(k),{y,w,h}=CASE,n=D&&ids[k]&&D.counter[ids[k]]?D.counter[ids[k]].n:0,c=SLICE_C[ids[k]]||'#e8b53a';
+    r(x,y,w,h,'#354d37');r(x+1,y+2,w-2,h-4,'#d3dfcf');r(x+1,y+h-2,w-2,2,'#8d6a43');r(x+1,y+8,w-2,1,'#8a9c8c');
+    for(let i=0;i<Math.min(8,n);i++){const a=x+2+i%4*5,b=y+(i<4?11:4);r(a,b,4,1,'#8f5f30');r(a,b+1,4,2,c);r(a+1,b+3,2,1,c);}
+    r(x+w-4,y+3,1,3,'#f7f6ea');r(x+w-5,y+5,1,3,'#f7f6ea');}
+}
+// A rat runs along the counter and over the cases while it's in the stand, then off the left end. t only moves while the day does.
+let rat=null;
+function ratStart(){rat={x:214,dir:1,t:0,out:false};}
+function stepRat(dt){if(!rat)return;if(phase!=='open'){rat=null;return;}rat.t+=dt;if(rat.t%2.2>1.5&&!rat.out)return;
+  if(rat.out)rat.dir=-1;rat.x+=rat.dir*(rat.out?110:55)*dt;if(rat.x>330)rat.dir=-1;if(rat.x<216&&!rat.out)rat.dir=1;if(rat.x<196)rat=null;}
+function drawRat(r){if(!rat)return;
+  const L=caseX(0),mid=rat.x+6,y=(mid>L&&mid<CASE.right+CASE.w?CASE.y:150)-6,x=rat.x,f=rat.dir>0,at=(a,b,w,h,c)=>r(f?x+a:x+13-a-w,y+b,w,h,c),leg=Math.floor(rat.t*9)%2;
+  at(-5,3,6,1,'#d98a9a');at(-7,2,2,1,'#d98a9a');at(0,1,9,4,'#4b433c');at(1,0,6,1,'#4b433c');at(9,2,4,3,'#5d5349');at(9,0,2,2,'#d98a9a');at(11,2,1,1,'#f7f1e0');at(13,3,1,1,'#d98a9a');at(leg?1:2,5,2,1,'#d98a9a');at(leg?7:6,5,2,1,'#d98a9a');}
 function draw(now){
   const cv=$('scene'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;
   const wx=(res&&res.act&&phase!=='prep'?res.act.wx.id:fc?fc.wx.id:'sunny');
@@ -1689,7 +1727,8 @@ function draw(now){
   
   r(217,101,178,50,p.roof);r(221,104,170,45,p.window);r(225,120,162,3,p.roof);
   if(own('shelf')){for(const [a,c] of [[302,'#a3432d'],[309,'#e8d089'],...(own('rack')?[[318,'#5f8a4a'],[325,'#a3432d'],[334,'#e8d089']]:[])]){r(a,113,5,7,c);r(a,112,5,1,'#f0ead2');}}
-  if(own('prep')){r(257,143,18,3,'#b07a45');r(258,146,2,4,'#7d5a35');r(272,146,2,4,'#7d5a35');r(260,139,6,4,'#f3e6c0');r(268,141,6,2,'#d9a066');}
+  // The prep board sits higher once a display case stands in front of it.
+  if(own('prep')){const y=Sim.slots(run)>=3?-13:0;r(257,143+y,18,3,'#b07a45');r(258,146+y,2,4-y,'#7d5a35');r(272,146+y,2,4-y,'#7d5a35');r(260,139+y,6,4,'#f3e6c0');r(268,141+y,6,2,'#d9a066');}
   // The cook: watches the oven during a test, arms up for a new recipe.
   {const won=test&&test.shown&&test.r.found,by=won?-Math.abs(Math.round(Math.sin(now/130)*3)):0;
    r(280,124+by,12,12,'#d3a174');r(279,121+by,14,5,'#a3432d');r(276,137+by,21,14-by,'#ece0b7');
@@ -1698,19 +1737,20 @@ function draw(now){
   if(own('oven2')){r(349,104,33,18,'#c6c8ab');r(352,107,21,12,p.roof);r(354,109,17,8,'#65806d');}
   if(own('fridge')){r(232,126,22,22,'#dfe3dc');r(234,128,18,1,'#9aa39a');r(250,132,2,6,'#9aa39a');}
   if(own('board')){r(226,106,30,14,'#2f3b33');r(229,109,22,1,'#e9e0c0');r(229,112,18,1,'#e9e0c0');r(229,115,20,1,'#e9e0c0');}
-  const stock=phase==='open'&&res?Object.values(res.counter).reduce((a,C)=>a+C.n,0):0;
   if(phase==='open'&&res)res.ovens.forEach((o,i)=>{if(o){const g=Math.floor(now/250)%2?'#f09a45':'#d9772f';const y=i?109:129;r(354,y,17,i?8:13,g);r(357,y+(i?4:7),11,3,'#b9793a');r(358,y+(i?3:6),9,1,SLICE_C[o.id]||'#ecc055');
     // Steam, thicker as the pie gets close to done. It holds still while paused.
     if(!paused&&!(res.wiping>0)){const k=1-o.left/(o.total||CFG.bakeTime);for(let j=0;j<1+k*3;j++){const f=(now/1100+j*.37)%1;steam(r,(i?378:353)+j*6%22,(i?100:123)-f*13,Math.round(2+k*1.4*(1-f)));}}}});
-  r(300,147,40,3,'#d2c795');if(stock){const all=Object.entries(res.counter).flatMap(([id,C])=>Array(C.n).fill(id)),n=Math.min(10,Math.ceil(stock/2));
-    for(let i=0;i<n;i++){r(301+i*4,144,3,3,SLICE_C[all[Math.floor(i*all.length/n)]]||'#ecc567');r(301+i*4,143,3,1,'#b98244');}}
+  // Baking trays, beside the oven: a pie waiting for the oven sits on one.
+  if(own('trays'))for(let i=0;i<2;i++){const q=phase==='open'&&res&&res.queue[i],y=135+i*8;r(383,y,8,2,'#7f8a80');if(q){r(384,y-2,6,2,'#e9d6a6');r(385,y-3,4,1,SLICE_C[q.id]);}}
   r(215,150,182,6,p.roof);r(213,156,186,25,p.front);r(218,178,176,1,p.roof);
+  drawCases(r);
+  drawRat(r);
   for(const gx of [223,249,278,306,335,365,389])r(gx,157,1,20,'#ac8755');
   if(own('bench')){r(440,170,40,4,'#8d6a43');r(443,174,3,16,'#6b4f33');r(474,174,3,16,'#6b4f33');r(446,165,10,5,'#ecc567');}
   const open=phase==='open';r(349,164,42,11,open?'#3d6a40':'#a04530');txt(open?'OPEN':'CLOSED',open?358:352,166,1,'#f0e2ad');
   if(own('sign')){r(140,160,3,30,'#6b4f33');r(156,160,3,30,'#6b4f33');r(132,150,36,20,'#eee1b1');r(132,150,36,2,'#3c503c');txt('PIZZA',136,156,1,'#9c4630');}
   if(test)drawTest(r,T,now);
-  r(428,164,17,25,'#526e54');r(425,161,23,4,'#718769');
+  r(428,164,17,25,'#526e54');r(425,161,23,4,'#718769');if(own('bin')){r(427,157,19,4,'#9aa39a');r(424,160,25,2,'#7f8a80');r(434,154,5,3,'#7f8a80');}
   x.restore();
   // Visitors.
   for(const sp of sprites){
@@ -1731,6 +1771,7 @@ function loop(now){
   const dt=Math.min(0.1,(now-last)/1000||0);last=now;
   if(phase==='open')stepOpen(dt);
   stepTest(dt);
+  if(!paused)stepRat(dt*speed);
   updateSprites(phase==='open'&&paused?0:dt*(phase==='open'?speed:1),paused?0:dt);
   draw(now);drawFade(dt);requestAnimationFrame(loop);
 }
@@ -1753,7 +1794,7 @@ function welcome(){
    <dt>Open</dt><dd>Bake pies while customers come by. Pause any time.</dd>
    <dt>Night</dt><dd>See how the day went and what's coming tomorrow.</dd>
   </dl>
-  <p>Stock carries over but goes stale. The stand gets dirtier with every sale. Test toppings in the recipe book to find slices that sell for more.</p>
+  <p>Stock carries over but goes stale. The stand gets dirtier with every sale, and dirt and tossed slices bring rats. Test toppings in the recipe book to find slices that sell for more.</p>
   <p>You get a summary every ${CFG.seasonDays} days, and everything carries over. The game ends when you can't make another pie.</p>
   <button class="go" id="startGame">Start Day 1 →</button>`;
   $('overlay').hidden=false;$('startGame').onclick=()=>{$('overlay').hidden=true;};
